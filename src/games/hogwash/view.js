@@ -178,8 +178,8 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
         const short = best - g.scores[me] - g.pot;
         return short >= 0 ? `Last turn: ${short + 1} more takes the lead.` : 'Last turn: bank now to lead.';
       }
-      if (climb) return `Next roll ×${g.streak + 1}. About 1 in 5 loses the pot.`;
-      return 'About 1 roll in 5 wipes out your turn points.';
+      if (climb) return `Next roll ×${g.streak + 1}. About 1 in 6 loses the pot.`;
+      return 'About 1 roll in 6 wipes out your turn points.';
     };
     return html`<div class="card pot"><span>Not banked yet</span><b>${g.pot}</b></div>
       <p class="centre">${advice()}</p>

@@ -10,7 +10,8 @@
     "dev": "vite",
     "build": "vite build",
     "e2e": "playwright test",
-    "check-relays": "node scripts/check-relays.mjs"
+    "check-relays": "node scripts/check-relays.mjs",
+    "simulate": "node scripts/simulate.mjs"
   },
   "keywords": [],
   "author": "",

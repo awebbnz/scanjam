@@ -1,16 +1,22 @@
 // Hogwash rules. Pure functions only: no DOM, no network, so every rule is unit tested.
 // The host runs these; other phones only see the resulting state.
 
-// Per-pig landing odds, from the table of observed rolls on Wikipedia's "Pass the Pigs" page.
+// Per-pig landing odds. They started from the observed rolls on Wikipedia's "Pass the Pigs" page
+// (0.35, 0.302, 0.224, 0.088, 0.03, 0.006), then moved off the sides and towards the rare poses,
+// so Splits are 22% rarer (about 28% with the help below) and the big combinations turn up more.
 export const POSE_ODDS = [
-  ['sidePlain', 0.35],
-  ['sideSpot', 0.302],
-  ['back', 0.224],
-  ['feet', 0.088],
-  ['nose', 0.03],
-  ['cheek', 0.006],
+  ['sidePlain', 0.3085],
+  ['sideSpot', 0.2665],
+  ['back', 0.229],
+  ['feet', 0.117],
+  ['nose', 0.057],
+  ['cheek', 0.022],
 ];
 export const PILE_CHANCE = 0.01; // our choice: no published figure found
+
+// Rubber banding: how much likelier a pig is to land off its side, which scores more and splits
+// less, for the top half, the bottom half and the bottom quarter of the table. Never shown in play.
+export const HELP = [1, 1.1, 1.2];
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 8;
 
@@ -25,17 +31,17 @@ export const MODES = {
   scratchings: { name: 'Pork Scratchings', target: 100, start: 20, bets: true },
 };
 
-export const STAKES = { half: 2, pint: 5 };
+export const STAKES = { half: 2, pint: 4 };
 export const BET_MS = 15_000; // then the roller stops waiting
 
 // `pays` is the winnings per point staked, set close to fair for the odds above. A Pig Pile beats
 // every bet. winnings() rounds to whole points.
 export const BETS = {
-  side: { name: 'Any side', pays: 0.5, wins: (first, second) => isSide(second) },
-  split: { name: 'Split', pays: 2, wins: (first, second) => isSide(second) && second !== first },
-  same: { name: 'Same Side', pays: 2, wins: (first, second) => second === first },
+  side: { name: 'Any side', pays: 1, wins: (first, second) => isSide(second) },
+  split: { name: 'Split', pays: 2.5, wins: (first, second) => isSide(second) && second !== first },
+  same: { name: 'Same Side', pays: 2.5, wins: (first, second) => second === first },
   back: { name: 'Back Flop', pays: 3.5, wins: (first, second) => second === 'back' },
-  better: { name: 'Feet or better', pays: 7, wins: (first, second) => ['feet', 'nose', 'cheek'].includes(second) },
+  better: { name: 'Feet or better', pays: 4, wins: (first, second) => ['feet', 'nose', 'cheek'].includes(second) },
 };
 export const winnings = (on, stake) => Math.round(stake * BETS[on].pays);
 export const betsOn = (first) => (isSide(first) ? ['split', 'same', 'back', 'better'] : ['side', 'back', 'better']);
@@ -51,10 +57,21 @@ export const POSES = {
 
 const isSide = (pose) => pose === 'sidePlain' || pose === 'sideSpot';
 
-function pickPose(random) {
-  const total = POSE_ODDS.reduce((sum, [, odds]) => sum + odds, 0);
-  let r = random() * total;
-  for (const [pose, odds] of POSE_ODDS) {
+/** 0, 1 or 2: how far down the table someone is, by banked points. Ties count as the higher place,
+ * so nobody is helped while everyone is level. */
+export function helpLevel(g, playerId) {
+  const n = g.order.length;
+  const ahead = g.order.filter((id) => g.scores[id] > g.scores[playerId]).length;
+  if (ahead >= n - Math.floor(n / 4)) return 2;
+  return ahead >= n - Math.floor(n / 2) ? 1 : 0;
+}
+
+function pickPose(random, help) {
+  const off = POSE_ODDS.reduce((sum, [pose, odds]) => (isSide(pose) ? sum : sum + odds), 0);
+  const sides = (1 - off * help) / (1 - off);
+  let r = random();
+  for (const [pose, base] of POSE_ODDS) {
+    const odds = base * (isSide(pose) ? sides : help);
     if (r < odds) return pose;
     r -= odds;
   }
@@ -87,9 +104,9 @@ export function combinations() {
   };
 }
 
-export function rollPigs(random) {
+export function rollPigs(random, help = 1) {
   const touching = random() < PILE_CHANCE;
-  const pigs = [pickPose(random), pickPose(random)];
+  const pigs = [pickPose(random, help), pickPose(random, help)];
   return { pigs, touching, ...scoreRoll(...pigs, touching) };
 }
 
@@ -209,11 +226,12 @@ export function act(g, playerId, action, at, random) {
   if (playerId !== currentPlayer(g)) return g;
 
   const { bets } = MODES[g.mode];
-  if (action === 'roll' && g.phase === 'rolling' && !bets) return land(g, rollPigs(random));
+  const roll = () => rollPigs(random, HELP[helpLevel(g, playerId)]);
+  if (action === 'roll' && g.phase === 'rolling' && !bets) return land(g, roll());
 
   // One pig at a time. Both are decided now, just as for 'roll'; the second toss only shows it.
   if ((action === 'toss' || action === 'roll') && g.phase === 'rolling') {
-    const held = rollPigs(random);
+    const held = roll();
     const half = { ...g, phase: 'half', held, first: held.pigs[0], last: null, results: null, rollId: g.rollId + 1 };
     if (!bets || g.streak > 0) return half;
     const able = g.order.filter((id) => id !== playerId && g.scores[id] >= STAKES.half);

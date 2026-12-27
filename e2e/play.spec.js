@@ -324,13 +324,13 @@ test('secret bets on the second pig', async ({ browser }) => {
   await host.getByRole('button', { name: 'Toss the first pig' }).click();
   await expect(host.getByText('0 of 2 decided')).toBeVisible();
   await expect(host.getByRole('button', { name: 'Bets are open' })).toBeDisabled();
-  await mia.getByRole('radio', { name: 'A pint (5)' }).click();
-  await mia.getByRole('button', { name: 'Back Flop win 18' }).click();
+  await mia.getByRole('radio', { name: 'A pint (4)' }).click();
+  await mia.getByRole('button', { name: 'Back Flop win 14' }).click();
   await expect(mia.getByText('A pint on Back Flop')).toBeVisible();
   await expect(host.getByText('1 of 2 decided')).toBeVisible();
   await expect(tom.getByText('A pint on')).toBeHidden();
   await tom.getByRole('button', { name: 'No bet' }).click();
   await host.getByRole('button', { name: 'Toss the second pig' }).click();
-  for (const p of [host, tom]) await expect(p.locator('.results')).toHaveText(/^\s*Mia: Back Flop (\+18|−5)\s*$/);
+  for (const p of [host, tom]) await expect(p.locator('.results')).toHaveText(/^\s*Mia: Back Flop (\+14|−4)\s*$/);
   await expect(mia.locator('.results')).toContainText('You: Back Flop');
 });

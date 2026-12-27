@@ -56,11 +56,21 @@ On your turn, roll two pigs as often as you like. Points add up in a pot. **Bank
 | Pork Scratchings | Someone banks to reach 100 | Everyone starts with 20 and bets secretly on other people's second pig (below) |
 | Hog Wild | Someone banks 200 | Each scoring roll in a turn is multiplied: ×1, ×2, ×3 and so on. It starts again every turn |
 
-Targets were set by simulating thousands of four-player games: Hog Wild to 200 lasts slightly less than Classic. "Play again" keeps the type and moves the starting player round. To add a type, edit `MODES` in `rules.js` and `ABOUT` in `view.js`.
+Targets were set by simulating thousands of four-player games: Hog Wild to 200 lasts slightly less than Classic. The later change of odds shortened Classic, Swift Half and Hog Wild by about a quarter to a third. "Play again" keeps the type and moves the starting player round. To add a type, edit `MODES` in `rules.js` and `ABOUT` in `view.js`.
 
 - Left out: the rare "Piggyback" rule, where a player is eliminated.
 
-**Odds.** Per pig: plain side 35%, spot side 30.2%, back 22.4%, feet 8.8%, nose 3%, cheek 0.6%, from the table on [Wikipedia](https://en.wikipedia.org/wiki/Pass_the_Pigs). Other samples differ. No figure was found for touching pigs, so 1% is our choice. Together, about 1 roll in 5 loses the turn.
+**Odds.** Per pig: plain side 30.85%, spot side 26.65%, back 22.9%, feet 11.7%, nose 5.7%, cheek 2.2%. These started from the table on [Wikipedia](https://en.wikipedia.org/wiki/Pass_the_Pigs) (35, 30.2, 22.4, 8.8, 3 and 0.6), then moved off the sides so that Splits are rarer and big combinations are common enough to matter. No figure was found for touching pigs, so 1% is our choice. Together, about 1 roll in 6 loses the turn.
+
+**Rubber banding.** Pigs land off their sides 1.1 times as often for the bottom half of the table and 1.2 times for the bottom quarter, judged on banked points at the moment of the toss. Ties count as the higher place, so nobody is helped at the start. In a group of 2 or 3, only last place gets the smaller boost. It isn't mentioned in the game. Players see no sign of it, but anyone reading this repository can.
+
+| | Original | Now | Bottom half | Bottom quarter |
+|---|---|---|---|---|
+| Split | 20.9% | 16.3% | 13.9% | 11.8% |
+| Roll worth 15 or more | 8.9% | 15.1% | 17.7% | 20.8% |
+| Average roll | 4.7 | 6.1 | 6.8 | 7.4 |
+
+`npm run simulate` plays thousands of games of every type with 2 to 8 players and compares the original odds, these odds, and these odds with rubber banding. Run it after changing any odds.
 
 ## Tap or shake
 
@@ -81,9 +91,9 @@ It applies to all four Hogwash types. Tests play the same games both ways and ch
 
 ## Pork Scratchings: secret bets
 
-- Betting opens once per turn, after the first pig of the turn's first roll. Everyone else with at least 2 points can bet a half (2) or a pint (5), or choose "No bet". A bet can't be changed.
+- Betting opens once per turn, after the first pig of the turn's first roll. Everyone else with at least 2 points can bet a half (2) or a pint (4), or choose "No bet". A bet can't be changed.
 - The roller can toss the second pig once everyone has decided, or after 15 seconds.
-- Winnings are rounded to whole points: any side wins half the stake, Split or Same Side 2×, Back Flop 3.5×, "Feet or better" 7×. A simulation of 2 million rolls put every bet within about 10% of fair. Losing costs the stake, and a Pig Pile beats every bet.
+- Any side wins the stake again, Split or Same Side 2.5×, Back Flop 3.5×, "Feet or better" 4×. Over whole simulated games a regular bettor gets back slightly more than they stake (1% to 10%, depending on the bet). Losing costs the stake, and a Pig Pile beats every bet.
 - Bets never touch the roller's score. They can take someone past 100, but winning still takes a bank on your own turn.
 - Each phone is sent only its own bet. For the others, it is told only that they have decided. The host's phone holds all of them, as it runs the game, but doesn't show them.
 
