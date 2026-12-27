@@ -21,7 +21,7 @@ export class HostRoom {
       this.data = structuredClone(saved);
       for (const p of this.data.players) p.online = p.id === this.data.hostId;
     } else {
-      this.data = { code, pub: cleanPub(pub), hostId: 'p1', nextId: 1, played: 0, screen: 'lobby', players: [], game: null };
+      this.data = { code, pub: cleanPub(pub), hostId: 'p1', nextId: 1, played: 0, screen: 'lobby', players: [], choice: null, game: null };
       this.addPlayer(profile, null);
     }
   }
@@ -30,8 +30,8 @@ export class HostRoom {
 
   /** What everyone may see. Rejoin tokens stay on this phone. */
   snapshot() {
-    const { code, pub, hostId, screen, players, game } = this.data;
-    return { code, pub, hostId, screen, game, players: players.map(({ token, ...p }) => p) };
+    const { code, pub, hostId, screen, players, choice, game } = this.data;
+    return { code, pub, hostId, screen, choice, game, players: players.map(({ token, ...p }) => p) };
   }
 
   // ---- messages from guests ----
@@ -73,11 +73,29 @@ export class HostRoom {
   showGames() { this.data.screen = 'pick'; this.data.game = null; this.changed(); }
   showLobby() { this.data.screen = 'lobby'; this.data.game = null; this.changed(); }
 
-  startGame(gameId) {
+  /** The two steps before a game: which type, then its rules on everyone's phone. */
+  showModes(gameId) {
+    if (!Object.hasOwn(games, gameId)) return;
+    Object.assign(this.data, { screen: 'modes', choice: { game: gameId, mode: null }, game: null });
+    this.changed();
+  }
+
+  showRules(mode) {
+    const { choice } = this.data;
+    if (!choice || !games[choice.game].modes.some((m) => m.id === mode)) return;
+    Object.assign(this.data, { screen: 'rules', choice: { ...choice, mode } });
+    this.changed();
+  }
+
+  /** Start the chosen game. Also "play again", which keeps the same type. */
+  startGame() {
+    const { choice } = this.data;
+    if (!choice?.mode) return;
+    const { game: gameId, mode } = choice;
     const game = games[gameId];
     const ids = this.data.players.filter((p) => p.online).map((p) => p.id).slice(0, game.max);
     if (ids.length < game.min) return;
-    this.data.game = { id: gameId, state: game.create(ids, { first: this.data.played }) };
+    this.data.game = { id: gameId, state: game.create(ids, { mode, first: this.data.played }) };
     this.data.played += 1;
     this.data.screen = 'game';
     this.changed();

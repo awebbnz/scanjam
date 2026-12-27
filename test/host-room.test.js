@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/games/hogwash/view.js', () => ({ art: null, guide: null, view: null })); // screens need a browser
+vi.mock('../src/games/hogwash/view.js', () => ({ art: null, guide: null, view: null, modes: [{ id: 'classic' }, { id: 'wild' }] })); // screens need a browser
 const { HostRoom, MAX_PLAYERS } = await import('../src/net/host-room.js');
 
 const tokenFor = (name) => name.padEnd(16, '-');
@@ -17,6 +17,7 @@ function setup(saved) {
   };
   return { room, sent, last, join };
 }
+const play = (room, mode = 'classic') => { room.showModes('hogwash'); room.showRules(mode); room.startGame(); };
 const names = (room) => room.data.players.map((p) => p.name);
 
 describe('joining', () => {
@@ -69,7 +70,7 @@ describe('dropping out and coming back', () => {
   it('restores a saved room with the game in progress', () => {
     const { room, join } = setup();
     join('g1', 'Mia');
-    room.startGame('hogwash');
+    play(room);
     room.act('p1', 'roll', 0);
     const again = setup(JSON.parse(JSON.stringify(room.save())));
     expect(again.room.data.game.state.pot).toBe(20);
@@ -81,17 +82,17 @@ describe('dropping out and coming back', () => {
 describe('playing', () => {
   it('needs two online players', () => {
     const { room, join } = setup();
-    room.startGame('hogwash');
+    play(room);
     expect(room.data.game).toBeNull();
     join('g1');
     room.disconnected('g1');
-    room.startGame('hogwash');
+    play(room);
     expect(room.data.game).toBeNull();
   });
   it('only lets a guest act as themselves, on their turn', () => {
     const { room, join } = setup();
     join('g1');
-    room.startGame('hogwash');
+    play(room);
     room.receive('g1', { t: 'act', action: 'roll', at: 0 });
     expect(room.data.game.state.rollId).toBe(0);
     room.act('p1', 'roll', 0);
@@ -99,10 +100,25 @@ describe('playing', () => {
     room.receive('g1', { t: 'act', action: 'roll', at: 1 });
     expect(room.data.game.state).toMatchObject({ rollId: 2, pot: 20, turn: 1, scores: { p1: 20 } });
   });
+  it('shows everyone the choice, and plays again with the same type', () => {
+    const { room, join, last } = setup();
+    join('g1');
+    room.showModes('nope');
+    room.startGame();
+    expect(room.data.screen).toBe('lobby');
+    room.showModes('hogwash');
+    room.showRules('nope');
+    expect(room.data.screen).toBe('modes');
+    room.showRules('wild');
+    expect(last('g1').room).toMatchObject({ screen: 'rules', choice: { game: 'hogwash', mode: 'wild' } });
+    room.startGame();
+    room.startGame();
+    expect(room.data.game.state).toMatchObject({ mode: 'wild', rollId: 0, order: ['p2', 'p1'] });
+  });
   it('leaving mid-game hands the win to the last player', () => {
     const { room, join } = setup();
     join('g1');
-    room.startGame('hogwash');
+    play(room);
     room.receive('g1', { t: 'bye' });
     expect(room.data.game.state).toMatchObject({ phase: 'over', winner: 'p1' });
   });

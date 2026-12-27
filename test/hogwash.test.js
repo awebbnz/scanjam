@@ -74,6 +74,52 @@ describe('turns', () => {
   });
 });
 
+describe('game types', () => {
+  const start = (mode, extra) => ({ ...createGame(['a', 'b', 'c'], { mode }), ...extra });
+  const bank = (g, pot) => { const ready = { ...g, pot }; return act(ready, currentPlayer(g), 'bank', g.rollId); };
+
+  it('Swift Half ends at 50', () => {
+    expect(bank(start('half'), 49).phase).toBe('rolling');
+    expect(bank(start('half'), 50)).toMatchObject({ phase: 'over', winner: 'a' });
+  });
+  it('Hog Wild multiplies each roll and starts again next turn', () => {
+    let g = start('wild');
+    g = act(g, 'a', 'roll', g.rollId, backs());
+    g = act(g, 'a', 'roll', g.rollId, backs());
+    g = act(g, 'a', 'roll', g.rollId, backs());
+    expect(g).toMatchObject({ pot: 20 + 40 + 60, last: { points: 60, times: 3 } });
+    g = act(g, 'a', 'bank', g.rollId);
+    g = act(g, 'b', 'roll', g.rollId, backs());
+    expect(g).toMatchObject({ pot: 20, last: { times: 1 } });
+  });
+  it('Last Orders gives five turns each, and the best score wins', () => {
+    let g = start('orders');
+    for (let i = 0; i < 14; i++) g = bank(g, i === 0 ? 200 : 1);
+    expect(g).toMatchObject({ phase: 'rolling', turn: 2 });
+    expect(bank(g, 1)).toMatchObject({ phase: 'over', winner: 'a' });
+  });
+  it('Last Orders: only level leaders play on, until one is ahead', () => {
+    let g = start('orders');
+    for (let i = 0; i < 15; i++) g = bank(g, i % 3 === 1 ? 1 : 5);
+    expect(g).toMatchObject({ phase: 'rolling', level: ['a', 'c'], turn: 0 });
+    g = bank(g, 5);
+    expect(currentPlayer(g)).toBe('c');
+    g = bank(g, 5);
+    expect(g).toMatchObject({ phase: 'rolling', level: ['a', 'c'], turn: 0 });
+    g = skipTurn(g);
+    expect(bank(g, 1)).toMatchObject({ phase: 'over', winner: 'c' });
+  });
+  it('Last Orders ends properly when the last person to play leaves', () => {
+    let g = start('orders');
+    for (let i = 0; i < 14; i++) g = bank(g, i % 3 === 0 ? 9 : 1);
+    expect(removePlayer(g, 'c')).toMatchObject({ phase: 'over', winner: 'a' });
+  });
+  it('rotates who starts, and rejects unknown types', () => {
+    expect(createGame(['a', 'b', 'c'], { first: 4 }).order).toEqual(['b', 'c', 'a']);
+    expect(() => createGame(['a', 'b'], { mode: 'constructor' })).toThrow();
+  });
+});
+
 describe('leaving', () => {
   it('keeps the turn with the right player', () => {
     const g = { ...createGame(['a', 'b', 'c']), turn: 1, pot: 5 };

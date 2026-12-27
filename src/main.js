@@ -25,7 +25,7 @@ const forget = (key) => localStorage.removeItem(`scanjam.${key}`);
 let token = load('token');
 if (!token) store('token', token = [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, '0')).join(''));
 const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
-const savedRoom = () => { const s = load('host'); return s?.room.pub && Date.now() - s.at < ROOM_LIFE_MS ? s.room : null; };
+const savedRoom = () => { const s = load('host'); return s?.v === 2 && Date.now() - s.at < ROOM_LIFE_MS ? s.room : null; };
 
 // ---- app state ----
 const app = {
@@ -71,7 +71,7 @@ function openRoom(saved) {
     profile: app.form,
     send: (id, msg) => net?.send(id, msg),
     close: (id) => net?.close(id),
-    onChange: (room) => { store('host', { at: Date.now(), room: host.save() }); set({ room }); },
+    onChange: (room) => { store('host', { v: 2, at: Date.now(), room: host.save() }); set({ room }); },
   });
   net = hostTransport(code, {
     onStatus(status, routes) {
@@ -265,11 +265,42 @@ const pickScreen = (players, isHost) => {
     ${Object.values(games).map((game) => html`<section class="game" style="background:${game.colour}">
       ${game.art()}<h2>${game.name}</h2><p>${game.blurb}</p>
       <ul class="tags">${game.tags.map((t) => html`<li>${t}</li>`)}</ul>
-      ${isHost ? html`<button class="btn" ?disabled=${online < game.min} @click=${() => command('startGame', game.id)}>
-        ${online < game.min ? 'Waiting for players' : 'Play'}</button>` : nothing}</section>`)}
+      ${isHost ? html`<button class="btn" ?disabled=${online < game.min} @click=${() => command('showModes', game.id)}>
+        ${online < game.min ? 'Waiting for players' : 'Choose'}</button>` : nothing}</section>`)}
     <div class="soon">More games will land here</div>
     <div class="grow"></div>
     <p class="centre small">${isHost ? 'Only you can pick. Everyone else sees this screen and waits.' : `${hostName} is picking.`}</p>
+  </main>`;
+};
+
+const modesScreen = (players, isHost) => {
+  const game = games[app.room.choice.game];
+  const hostName = players.find((p) => p.id === app.room.hostId)?.name;
+  const card = (m) => html`<h2>${m.name}</h2><span class="tag">${m.tag}</span><p>${m.blurb}</p>`;
+  return html`<main class="screen yellow">
+    ${topBar(app.room.pub, isHost ? backButton('Back to games', () => command('showGames')) : backButton('Leave the pub', leaveRoom))}
+    <h1>${isHost ? `Which ${game.name}?` : game.name}</h1>
+    <ul class="modes">${game.modes.map((m) => html`<li>${isHost
+      ? html`<button class="card" @click=${() => command('showRules', m.id)}>${card(m)}</button>`
+      : html`<div class="card">${card(m)}</div>`}</li>`)}</ul>
+    <div class="grow"></div>
+    <p class="centre small">${isHost ? 'Tap one to see its rules before you start.' : `${hostName} is choosing.`}</p>
+  </main>`;
+};
+
+const rulesScreen = (players, isHost) => {
+  const { game: id, mode } = app.room.choice;
+  const game = games[id];
+  const online = players.filter((p) => p.online).length;
+  const hostName = players.find((p) => p.id === app.room.hostId)?.name;
+  return html`<main class="screen white">
+    ${topBar(app.room.pub, isHost ? backButton('Back to game types', () => command('showModes', id)) : backButton('Leave the pub', leaveRoom))}
+    ${game.guide(mode)}
+    <div class="grow"></div>
+    <div class="actions">${isHost
+      ? html`<button class="btn" ?disabled=${online < game.min} @click=${() => command('startGame')}>
+          ${online < game.min ? 'Waiting for players' : 'Start the game'}</button>`
+      : html`<p class="centre">Have a read. ${hostName} will start the game.</p>`}</div>
   </main>`;
 };
 
@@ -280,7 +311,7 @@ const guideDialog = () => {
   const over = game.state.phase === 'over';
   return html`<dialog class="screen white" aria-label="How to play">
     ${topBar(games[game.id].name, backButton('Back to the game', close))}
-    ${games[game.id].guide()}
+    ${games[game.id].guide(game.state.mode)}
     ${picker('guide')}
     <div class="grow"></div>
     <div class="actions"><button class="btn" @click=${close}>Got it</button></div>
@@ -325,7 +356,7 @@ const screen = () => {
   if (app.view !== 'room') return homeScreen();
   const isHost = app.role === 'host';
   const players = app.room.players.map((p) => ({ ...p, hex: COLOURS[p.colour][1] }));
-  const by = { lobby: lobbyScreen, pick: pickScreen, game: gameScreen }[app.room.screen];
+  const by = { lobby: lobbyScreen, pick: pickScreen, modes: modesScreen, rules: rulesScreen, game: gameScreen }[app.room.screen];
   return by(players, isHost);
 };
 

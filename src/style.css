@@ -136,14 +136,27 @@ legend { padding: 0 0 10px; }
 dialog.screen { border: 0; max-height: none; height: 100dvh; overflow: auto; color: inherit; }
 dialog:not([open]) { display: none; }
 dialog::backdrop { background: #2a123099; }
-dialog h1 { font-size: 42px; }
+.guide h1 { font-size: 42px; }
 dialog .round { background: #f1ebf2; }
-dialog table { width: 100%; border-collapse: collapse; }
-dialog thead { font-size: 16px; } dialog thead th { font-weight: inherit; padding: 0; } dialog thead th:first-child { text-align: left; }
-dialog tbody th { padding: 0; text-align: left; font: 21px/1 var(--display); }
-dialog tbody th div { display: flex; align-items: center; gap: 12px; } dialog tbody .pig { width: 72px; }
-dialog td { width: 66px; text-align: center; font: 28px/1 var(--display); }
-dialog p { font-size: 17px; }
+.guide table { width: 100%; border-collapse: collapse; }
+.guide thead { font-size: 16px; } .guide thead th { font-weight: inherit; padding: 0; } .guide thead th:first-child { text-align: left; }
+.guide tbody th { padding: 0; text-align: left; font: 21px/1 var(--display); }
+.guide tbody th div { display: flex; align-items: center; gap: 12px; } .guide tbody .pig { width: 72px; }
+.guide td { width: 66px; text-align: center; font: 28px/1 var(--display); }
+.guide p { font-size: 17px; }
+dialog .actions { flex: none; }
+.guide { display: flex; flex-direction: column; gap: 12px; }
+.guide .goal { font-size: 21px; padding: 0; text-wrap: balance; }
+.guide h2 { padding-top: 6px; }
+.twist { background: var(--yellow); display: flex; flex-direction: column; gap: 4px; } .guide .twist h2 { font-size: 21px; padding: 0; }
+.steps { counter-reset: step; display: flex; flex-direction: column; gap: 10px; }
+.steps li { counter-increment: step; display: flex; gap: 12px; font-size: 17px; }
+.steps li::before { content: counter(step); flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font: 18px/30px var(--display); text-align: center; }
+.modes { display: flex; flex-direction: column; gap: 12px; }
+.modes .card { width: 100%; text-align: left; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; }
+.modes h2 { font-size: 27px; } .modes p { grid-column: 1 / -1; font-size: 17px; line-height: 1.3; }
+.tag { background: var(--green); border-radius: 99px; padding: 4px 12px; font-size: 16px; }
+.turns { font-size: 17px; }
 .warn { background: var(--tomato); display: flex; flex-direction: column; gap: 6px; } .warn p { font-size: 16px; } .warn b { font: 20px/1 var(--display); }
 
 .notice { position: fixed; inset: auto 12px calc(12px + env(safe-area-inset-bottom)); max-width: 406px; margin: 0 auto; background: var(--ink); color: #fff; border-radius: 20px; padding: 16px 18px 8px; z-index: 2; }

@@ -14,6 +14,15 @@ export const PILE_CHANCE = 0.01; // our choice: no published figure found
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 8;
 
+// Every type shares the rolling and scoring. `target` ends the game when banked; `turns` gives
+// everyone that many turns instead; `climb` multiplies each roll by its place in the turn.
+export const MODES = {
+  classic: { name: 'Classic', target: 100 },
+  half: { name: 'Swift Half', target: 50 },
+  orders: { name: 'Last Orders', turns: 5 },
+  wild: { name: 'Hog Wild', target: 200, climb: true },
+};
+
 export const POSES = {
   sidePlain: { name: 'Side', points: 0 },
   sideSpot: { name: 'Side', points: 0 },
@@ -55,15 +64,21 @@ export function rollPigs(random) {
   return { pigs, touching, ...scoreRoll(...pigs, touching) };
 }
 
-export function createGame(playerIds, { target = 100, first = 0 } = {}) {
+export function createGame(playerIds, { mode = 'classic', first = 0 } = {}) {
+  if (!Object.hasOwn(MODES, mode)) throw new Error(`No such game type: ${mode}`);
   if (playerIds.length < MIN_PLAYERS || playerIds.length > MAX_PLAYERS) {
     throw new Error(`Hogwash needs ${MIN_PLAYERS} to ${MAX_PLAYERS} players`);
   }
+  const start = first % playerIds.length;
   return {
-    target,
-    order: [...playerIds],
+    mode,
+    order: [...playerIds.slice(start), ...playerIds.slice(0, start)],
     scores: Object.fromEntries(playerIds.map((id) => [id, 0])),
-    turn: first % playerIds.length,
+    turn: 0,
+    taken: Object.fromEntries(playerIds.map((id) => [id, 0])), // turns finished
+    allowed: MODES[mode].turns ?? null, // turns each, if limited
+    level: null, // who is still playing, once a tie needs extra turns
+    streak: 0, // scoring rolls so far this turn
     phase: 'rolling', // 'rolling' | 'lost' | 'over'
     pot: 0, // points this turn, not banked yet
     lost: 0, // points just lost, for the message
@@ -75,9 +90,28 @@ export function createGame(playerIds, { target = 100, first = 0 } = {}) {
 
 export const currentPlayer = (g) => g.order[g.turn];
 
-const nextTurn = (g) => ({
-  ...g, turn: (g.turn + 1) % g.order.length, phase: 'rolling', pot: 0, lost: 0, last: null,
-});
+const fresh = { phase: 'rolling', pot: 0, lost: 0, last: null, streak: 0 };
+
+/** Start the turn at seat `from`, or the next seat with a turn left. Ends the game if none has. */
+function seatFrom(g, from) {
+  const n = g.order.length;
+  if (g.allowed === null) return { ...g, ...fresh, turn: from % n };
+  const playing = g.level ?? g.order;
+  for (let i = 0; i < n; i++) {
+    const turn = (from + i) % n;
+    const id = g.order[turn];
+    if (playing.includes(id) && g.taken[id] < g.allowed) return { ...g, ...fresh, turn };
+  }
+  const best = Math.max(...playing.map((id) => g.scores[id]));
+  const leaders = playing.filter((id) => g.scores[id] === best);
+  if (leaders.length === 1) return { ...g, ...fresh, phase: 'over', winner: leaders[0] };
+  return seatFrom({ ...g, level: leaders, allowed: g.allowed + 1 }, 0);
+}
+
+const nextTurn = (g) => {
+  const id = currentPlayer(g);
+  return seatFrom({ ...g, taken: { ...g.taken, [id]: g.taken[id] + 1 } }, g.turn + 1);
+};
 
 /**
  * Apply one player's action. Anything out of turn or invalid returns the same state.
@@ -89,7 +123,11 @@ export function act(g, playerId, action, at, random) {
   if (action === 'roll' && g.phase === 'rolling') {
     const last = rollPigs(random);
     const next = { ...g, last, rollId: g.rollId + 1 };
-    if (last.kind === 'score') return { ...next, pot: g.pot + last.points };
+    if (last.kind === 'score') {
+      const times = MODES[g.mode].climb ? g.streak + 1 : 1;
+      const points = last.points * times;
+      return { ...next, last: { ...last, points, times }, streak: g.streak + 1, pot: g.pot + points };
+    }
     if (last.kind === 'split') return { ...next, phase: 'lost', lost: g.pot, pot: 0 };
     return {
       ...next, phase: 'lost', lost: g.pot + g.scores[playerId], pot: 0,
@@ -100,7 +138,7 @@ export function act(g, playerId, action, at, random) {
   if (action === 'bank' && g.phase === 'rolling' && g.pot > 0) {
     const total = g.scores[playerId] + g.pot;
     const banked = { ...g, scores: { ...g.scores, [playerId]: total } };
-    return total >= g.target
+    return total >= (MODES[g.mode].target ?? Infinity)
       ? { ...banked, pot: 0, phase: 'over', winner: playerId }
       : nextTurn(banked);
   }
@@ -117,11 +155,11 @@ export function removePlayer(g, playerId) {
   const at = g.order.indexOf(playerId);
   if (at < 0 || g.phase === 'over') return g;
   const order = g.order.filter((id) => id !== playerId);
-  const scores = { ...g.scores };
-  delete scores[playerId];
-  if (order.length === 1) return { ...g, order, scores, turn: 0, pot: 0, phase: 'over', winner: order[0] };
-  if (at === g.turn) {
-    return { ...g, order, scores, turn: at % order.length, phase: 'rolling', pot: 0, lost: 0, last: null };
-  }
-  return { ...g, order, scores, turn: at < g.turn ? g.turn - 1 : g.turn };
+  const { [playerId]: _, ...scores } = g.scores;
+  const level = g.level?.filter((id) => id !== playerId) ?? null;
+  const left = { ...g, order, scores, level };
+  const last = order.length === 1 ? order[0] : level?.length === 1 ? level[0] : null;
+  if (last) return { ...left, ...fresh, turn: 0, phase: 'over', winner: last };
+  if (at === g.turn) return seatFrom(left, at);
+  return { ...left, turn: at < g.turn ? g.turn - 1 : g.turn };
 }

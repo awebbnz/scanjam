@@ -22,7 +22,7 @@ Remaining choices are made without check-ins, unless one would cost money, need 
 1. **Home**: open a pub or join one. The host enters their name, the pub's name and a colour.
 2. **Lobby** (host): pub sign, QR code, four-character room code, players appearing as they join.
 3. **Join** (guest): scanning opens this screen with the room filled in. Enter a name, pick a colour.
-4. **Pick a game** (host picks, others see it).
+4. **Pick a game**, then a **game type** (host picks, others see it). The type's rules page shows on every phone until the host starts.
 5. **Play**, then **winner**, then play again or return to the games.
 
 ## The pub
@@ -33,7 +33,7 @@ The theme stays light: the name hangs as a sign in the lobby, free places are st
 
 ## Hogwash rules
 
-On your turn, roll two pigs as often as you like. Points add up in a pot. **Bank** to keep them and pass the turn. First player to bank a total of 100 or more wins immediately.
+On your turn, roll two pigs as often as you like. Points add up in a pot. **Bank** to keep them and pass the turn. In Classic, the first player to bank a total of 100 or more wins immediately.
 
 | Pose | Original name | One pig | Both pigs |
 |---|---|---|---|
@@ -46,6 +46,17 @@ On your turn, roll two pigs as often as you like. Points add up in a pot. **Bank
 - Two different poses: add their one-pig scores. A pig on its side adds 0.
 - **Split** (Pig Out): opposite sides up. Lose the pot; the turn ends.
 - **Pig Pile** (Makin' Bacon): pigs touching. Lose the pot and all banked points; the turn ends.
+### Game types
+
+| Type | Ends when | What's different |
+|---|---|---|
+| Classic | Someone banks 100 | The standard rules |
+| Swift Half | Someone banks 50 | Takes less than half the rolls of Classic |
+| Last Orders | Everyone has had 5 turns | Highest score wins. If the leaders are level, only they play on, one more turn each, until one is ahead |
+| Hog Wild | Someone banks 200 | Each scoring roll in a turn is multiplied: ×1, ×2, ×3 and so on. It starts again every turn |
+
+Targets were set by simulating thousands of four-player games: Hog Wild to 200 lasts slightly less than Classic. "Play again" keeps the type and moves the starting player round. To add a type, edit `MODES` in `rules.js` and `ABOUT` in `view.js`.
+
 - Left out: the rare "Piggyback" rule, where a player is eliminated.
 
 **Odds.** Per pig: plain side 35%, spot side 30.2%, back 22.4%, feet 8.8%, nose 3%, cheek 0.6%, from the table on [Wikipedia](https://en.wikipedia.org/wiki/Pass_the_Pigs). Other samples differ. No figure was found for touching pigs, so 1% is our choice. Together, about 1 roll in 5 loses the turn.

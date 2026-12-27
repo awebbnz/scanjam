@@ -26,21 +26,23 @@ async function join(page, link, name) {
   await expect(page.getByText('in the pub')).toBeVisible();
 }
 
-async function startHogwash(host) {
+async function startHogwash(host, type = 'Classic') {
   await host.getByRole('button', { name: 'Choose a game' }).click();
-  await host.getByRole('button', { name: 'Play', exact: true }).click();
+  await host.getByRole('button', { name: 'Choose', exact: true }).click();
+  await host.getByRole('button', { name: type }).click();
+  await host.getByRole('button', { name: 'Start the game' }).click();
 }
 
 const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
-test('three phones play a whole game, then another', async ({ browser }) => {
+for (const type of ['Classic', 'Last Orders', 'Hog Wild']) test(`three phones play a whole game of ${type}, then another`, async ({ browser }) => {
   test.setTimeout(120_000); // a full game takes a while on GitHub's machines
   const [host, mia, tom] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
   const link = await openRoom(host);
   await join(mia, link, 'Mia');
   await join(tom, link, 'Tom');
   await expect(host.getByText('3 in the pub')).toBeVisible();
-  await startHogwash(host);
+  await startHogwash(host, type);
 
   const all = [host, mia, tom];
   // A button can vanish as we reach for it, when the last roll's result arrives. Look again if so.
@@ -49,7 +51,7 @@ test('three phones play a whole game, then another', async ({ browser }) => {
   const over = host.getByRole('button', { name: 'Play again' });
   for (let i = 0; i < 600 && !(await over.isVisible()); i++) {
     for (const p of all) {
-      const pass = p.getByRole('button', { name: /^Pass to/ });
+      const pass = p.getByRole('button', { name: /^(Pass to|See who won)/ });
       const bank = p.getByRole('button', { name: /^Bank/ });
       const roll = p.getByRole('button', { name: /^Roll/ });
       if (await pass.isVisible()) await tap(pass);
@@ -62,7 +64,7 @@ test('three phones play a whole game, then another', async ({ browser }) => {
   const scores = await Promise.all(all.map((p) => p.locator('.ranks').innerText()));
   expect(new Set(scores).size).toBe(1);
 
-  await expect(mia.getByText('Champion of The White Swan')).toBeVisible();
+  await expect(mia.getByText(/[Cc]hampion of The White Swan/)).toBeVisible();
 
   await over.click();
   await expect(mia.getByRole('heading', { name: 'Your turn, Mia' })).toBeVisible(); // first turn moves round
@@ -265,4 +267,23 @@ test('says why when nothing gets through', async ({ browser }) => {
   await expect(tom.getByText('Can’t get online')).toBeVisible({ timeout: 25_000 });
   await expect(mia.getByRole('heading', { name: 'Can’t connect' })).toBeVisible({ timeout: 25_000 });
   await expect(mia.getByText('Details: direct')).toBeVisible();
+});
+
+test('everyone sees the rules of the type the host picks', async ({ browser }) => {
+  const [host, mia] = await Promise.all([phone(browser), phone(browser)]);
+  await join(mia, await openRoom(host), 'Mia');
+  await host.getByRole('button', { name: 'Choose a game' }).click();
+  await host.getByRole('button', { name: 'Choose', exact: true }).click();
+  await expect(mia.getByText('Sam is choosing')).toBeVisible();
+  for (const [type, goal] of [['Classic', '100 points'], ['Swift Half', '50 points'], ['Last Orders', '5 turns each'], ['Hog Wild', '200 points']]) {
+    await host.getByRole('button', { name: type }).click();
+    await expect(mia.getByRole('heading', { name: type })).toBeVisible();
+    await expect(mia.locator('.goal')).toContainText(goal);
+    expect(await noSideScroll(mia)).toBe(true);
+    if (type !== 'Hog Wild') await host.getByRole('button', { name: 'Back to game types' }).click();
+  }
+  await host.getByRole('button', { name: 'Start the game' }).click();
+  await expect(mia.getByText('Hog Wild @ The White Swan')).toBeVisible();
+  await mia.getByRole('button', { name: 'How scoring works' }).click();
+  await expect(mia.locator('dialog').getByText('Rolls get bigger')).toBeVisible();
 });
