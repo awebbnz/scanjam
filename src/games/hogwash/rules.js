@@ -1,35 +1,50 @@
 // Hogwash rules. Pure functions only: no DOM, no network, so every rule is unit tested.
 // The host runs these; other phones only see the resulting state.
 
+import { DEFAULT_LENGTH, targetFor } from '../length.js';
+
 // Per-pig landing odds. They started from the observed rolls on Wikipedia's "Pass the Pigs" page
 // (0.35, 0.302, 0.224, 0.088, 0.03, 0.006), then moved off the sides and towards the rare poses,
-// so Splits are 22% rarer (about 28% with the help below) and the big combinations turn up more.
+// so Splits are 25% rarer and the big combinations turn up more.
 export const POSE_ODDS = [
-  ['sidePlain', 0.3085],
-  ['sideSpot', 0.2665],
-  ['back', 0.229],
-  ['feet', 0.117],
-  ['nose', 0.057],
-  ['cheek', 0.022],
+  ['sidePlain', 0.303],
+  ['sideSpot', 0.2615],
+  ['back', 0.235],
+  ['feet', 0.12],
+  ['nose', 0.058],
+  ['cheek', 0.0225],
 ];
 export const PILE_CHANCE = 0.01; // our choice: no published figure found
 
-// Rubber banding: how much likelier a pig is to land off its side, which scores more and splits
-// less, for the top half, the bottom half and the bottom quarter of the table. Never shown in play.
-export const HELP = [1, 1.1, 1.2];
+// Rubber banding, for the top half, the bottom half and the bottom quarter of the table: how much
+// likelier the strong poses are, and how much likelier a side is. Back and feet make up the
+// difference, so it mostly swaps small scores for big ones. Never shown in play.
+export const HELP = [
+  { strong: 1, sides: 1 },
+  { strong: 2, sides: 0.98 },
+  { strong: 3, sides: 0.96 },
+];
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 8;
 
-// Every type shares the rolling and scoring. `target` ends the game when banked; `turns` gives
-// everyone that many turns instead; `climb` multiplies each roll by its place in the turn; `bets`
-// lets the others bet on the second pig of each turn's first roll; `start` is everyone's first score.
+// Every type shares the rolling and scoring. `times` scales the length's target; `turns` gives
+// everyone that many turns instead of a target; `climb` multiplies each roll by its place in the
+// turn; `bets` lets the others bet on the second pig of each turn's first roll; `start` is
+// everyone's first score, as a share of the target.
 export const MODES = {
-  classic: { name: 'Classic', target: 100 },
-  half: { name: 'Swift Half', target: 50 },
-  orders: { name: 'Last Orders', turns: 5 },
-  wild: { name: 'Hog Wild', target: 200, climb: true },
-  scratchings: { name: 'Pork Scratchings', target: 100, start: 20, bets: true },
+  classic: { name: 'Classic' },
+  orders: { name: 'Last Orders', turns: { short: 3, medium: 5, long: 7 } },
+  wild: { name: 'Hog Wild', times: 2, climb: true },
+  scratchings: { name: 'Pork Scratchings', start: 0.2, bets: true },
 };
+
+/** What a type comes to at this length, with this many players. */
+export function settings(mode, length, players) {
+  const { times = 1, turns, start = 0 } = MODES[mode];
+  if (turns) return { target: null, turns: turns[length], start: 0 };
+  const target = targetFor(length, players) * times;
+  return { target, turns: null, start: Math.round(target * start) };
+}
 
 export const STAKES = { half: 2, pint: 4 };
 export const BET_MS = 15_000; // then the roller stops waiting
@@ -66,16 +81,24 @@ export function helpLevel(g, playerId) {
   return ahead >= n - Math.floor(n / 2) ? 1 : 0;
 }
 
-function pickPose(random, help) {
-  const off = POSE_ODDS.reduce((sum, [pose, odds]) => (isSide(pose) ? sum : sum + odds), 0);
-  const sides = (1 - off * help) / (1 - off);
+const isStrong = (pose) => POSES[pose].points >= 10;
+
+/** The landing odds for one pig, with help applied. They always add up to 1. */
+export function poseOdds(help = HELP[0]) {
+  const factor = (pose) => (isSide(pose) ? help.sides : isStrong(pose) ? help.strong : null);
+  const sum = (list) => list.reduce((total, odds) => total + odds, 0);
+  const set = sum(POSE_ODDS.map(([pose, odds]) => odds * (factor(pose) ?? 0)));
+  const rest = sum(POSE_ODDS.filter(([pose]) => factor(pose) === null).map(([, odds]) => odds));
+  return POSE_ODDS.map(([pose, odds]) => [pose, odds * (factor(pose) ?? (1 - set) / rest)]);
+}
+
+function pickPose(random, odds) {
   let r = random();
-  for (const [pose, base] of POSE_ODDS) {
-    const odds = base * (isSide(pose) ? sides : help);
-    if (r < odds) return pose;
-    r -= odds;
+  for (const [pose, chance] of odds) {
+    if (r < chance) return pose;
+    r -= chance;
   }
-  return POSE_ODDS[0][0];
+  return odds[0][0];
 }
 
 /** Score two poses. kind: 'score' | 'split' | 'pile' */
@@ -104,25 +127,30 @@ export function combinations() {
   };
 }
 
-export function rollPigs(random, help = 1) {
+export function rollPigs(random, help) {
+  const odds = poseOdds(help);
   const touching = random() < PILE_CHANCE;
-  const pigs = [pickPose(random, help), pickPose(random, help)];
+  const pigs = [pickPose(random, odds), pickPose(random, odds)];
   return { pigs, touching, ...scoreRoll(...pigs, touching) };
 }
 
-export function createGame(playerIds, { mode = 'classic', first = 0 } = {}) {
+export function createGame(playerIds, { mode = 'classic', length = DEFAULT_LENGTH, first = 0 } = {}) {
   if (!Object.hasOwn(MODES, mode)) throw new Error(`No such game type: ${mode}`);
   if (playerIds.length < MIN_PLAYERS || playerIds.length > MAX_PLAYERS) {
     throw new Error(`Hogwash needs ${MIN_PLAYERS} to ${MAX_PLAYERS} players`);
   }
-  const start = first % playerIds.length;
+  const seat = first % playerIds.length;
+  const { target, turns, start } = settings(mode, length, playerIds.length);
   return {
     mode,
-    order: [...playerIds.slice(start), ...playerIds.slice(0, start)],
-    scores: Object.fromEntries(playerIds.map((id) => [id, MODES[mode].start ?? 0])),
+    target, // banking this many starts the last round...
+    turns, // ...or everyone gets this many turns
+    start, // everyone's first score
+    order: [...playerIds.slice(seat), ...playerIds.slice(0, seat)],
+    scores: Object.fromEntries(playerIds.map((id) => [id, start])),
     turn: 0,
     taken: Object.fromEntries(playerIds.map((id) => [id, 0])), // turns finished
-    allowed: MODES[mode].turns ?? null, // turns each, if limited
+    allowed: turns, // turns each, once that is known: from the last round on, or from the start
     level: null, // who is still playing, once a tie needs extra turns
     streak: 0, // scoring rolls so far this turn
     phase: 'rolling', // 'rolling' | 'betting' (one pig tossed, bets open) | 'half' (one pig tossed) | 'lost' | 'over'
@@ -131,8 +159,8 @@ export function createGame(playerIds, { mode = 'classic', first = 0 } = {}) {
     last: null, // latest roll
     held: null, // the whole roll, while only its first pig has been tossed
     first: null, // that first pig's pose
-    bets: null, // on the second pig: { id: null (deciding) | { on: null (no bet) | bet, stake } }
-    results: null, // how the bets on the latest roll went: [{ id, on, stake, change }]
+    bets: null, // on the second pig: { id: null (deciding) | { on: null (no bet) | bet, stake, free } }
+    results: null, // how the bets on the latest roll went: [{ id, on, stake, change, free }]
     rollId: 0, // changes on every toss, so phones know when to animate
     winner: null,
   };
@@ -168,11 +196,11 @@ function settleBets(g, roll) {
   if (!g.bets) return { ...g, results: null };
   const [first, second] = roll.pigs;
   const scores = { ...g.scores };
-  const results = Object.entries(g.bets).filter(([, bet]) => bet?.on).map(([id, { on, stake }]) => {
+  const results = Object.entries(g.bets).filter(([, bet]) => bet?.on).map(([id, { on, stake, free }]) => {
     const won = roll.kind !== 'pile' && BETS[on].wins(first, second);
-    const change = won ? winnings(on, stake) : -stake;
+    const change = won ? winnings(on, stake) : free ? 0 : -stake;
     scores[id] += change;
-    return { id, on, stake, change };
+    return { id, on, stake, change, free };
   });
   return { ...g, scores, bets: null, results };
 }
@@ -205,6 +233,9 @@ const closeIfAllIn = (g) => (g.bets && Object.values(g.bets).every(Boolean) ? cl
 /** Something the host must do by itself after `ms`. `key` changes when the wait starts afresh. */
 export const deadline = (g) => (g.phase === 'betting' ? { key: g.rollId, ms: BET_MS, then: closeBets } : null);
 
+/** Someone who can't cover a half bets one for nothing, so nobody is left with nothing to do. */
+export const onTheHouse = (g, playerId) => g.scores[playerId] < STAKES.half;
+
 /** `action` is 'bet:none' or, say, 'bet:split:pint'. A bet can't be changed. */
 function placeBet(g, playerId, action) {
   if (g.phase !== 'betting' || !Object.hasOwn(g.bets, playerId) || g.bets[playerId]) return g;
@@ -212,8 +243,9 @@ function placeBet(g, playerId, action) {
   if (on === 'none') return closeIfAllIn({ ...g, bets: { ...g.bets, [playerId]: { on: null } } });
   if (!betsOn(g.first).includes(on) || !Object.hasOwn(STAKES, size)) return g;
   const stake = STAKES[size];
-  if (g.scores[playerId] < stake) return g;
-  return closeIfAllIn({ ...g, bets: { ...g.bets, [playerId]: { on, stake } } });
+  const free = onTheHouse(g, playerId) && size === 'half';
+  if (g.scores[playerId] < stake && !free) return g;
+  return closeIfAllIn({ ...g, bets: { ...g.bets, [playerId]: { on, stake, free } } });
 }
 
 /**
@@ -226,7 +258,8 @@ export function act(g, playerId, action, at, random) {
   if (playerId !== currentPlayer(g)) return g;
 
   const { bets } = MODES[g.mode];
-  const roll = () => rollPigs(random, HELP[helpLevel(g, playerId)]);
+  // A roll that people bet on always has the normal odds, so the payouts stay fair.
+  const roll = () => rollPigs(random, HELP[bets && g.streak === 0 ? 0 : helpLevel(g, playerId)]);
   if (action === 'roll' && g.phase === 'rolling' && !bets) return land(g, roll());
 
   // One pig at a time. Both are decided now, just as for 'roll'; the second toss only shows it.
@@ -234,17 +267,17 @@ export function act(g, playerId, action, at, random) {
     const held = roll();
     const half = { ...g, phase: 'half', held, first: held.pigs[0], last: null, results: null, rollId: g.rollId + 1 };
     if (!bets || g.streak > 0) return half;
-    const able = g.order.filter((id) => id !== playerId && g.scores[id] >= STAKES.half);
-    return closeIfAllIn({ ...half, phase: 'betting', bets: Object.fromEntries(able.map((id) => [id, null])) });
+    const others = g.order.filter((id) => id !== playerId);
+    return { ...half, phase: 'betting', bets: Object.fromEntries(others.map((id) => [id, null])) };
   }
   if ((action === 'toss' || action === 'roll') && g.phase === 'half') return land(g, g.held);
 
   if (action === 'bank' && g.phase === 'rolling' && g.pot > 0) {
     const total = g.scores[playerId] + g.pot;
     const banked = { ...g, scores: { ...g.scores, [playerId]: total } };
-    return total >= (MODES[g.mode].target ?? Infinity)
-      ? { ...banked, pot: 0, phase: 'over', winner: playerId }
-      : nextTurn(banked);
+    // Reaching the target starts the last round: everyone else gets as many turns as this player.
+    const last = g.allowed === null && total >= g.target;
+    return nextTurn(last ? { ...banked, allowed: g.taken[playerId] + 1 } : banked);
   }
 
   if (action === 'pass' && g.phase === 'lost') return nextTurn(g);

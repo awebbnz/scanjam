@@ -12,7 +12,7 @@ A website for playing party games on phones in the same room. One person starts 
 |---|---|---|---|
 | 1 | Name and artwork | Our own names, pose names and pig drawings | "Pass the Pigs" is a commercial product. Rules can generally be reused; its name, artwork and wording are the risky part. This is not legal advice. |
 | 2 | Connection | Phones connect directly to the host's phone (PeerJS), with an encrypted public relay as the automatic fallback | Free, no server to run, works from GitHub Pages. Trade-offs are under Connecting. |
-| 3 | Rules | As listed below, first to 100 | Matches the standard scoring. |
+| 3 | Rules | As listed below, racing to a target | Matches the standard scoring. |
 | 4 | Look | As in the mock-ups | Full-screen colour, one large message, one main action per screen. |
 
 Remaining choices are made without check-ins, unless one would cost money, need an account, or change this table.
@@ -20,7 +20,7 @@ Remaining choices are made without check-ins, unless one would cost money, need 
 ## Flow
 
 1. **Home**: open a pub or join one. The host enters their name, the pub's name and a colour.
-2. **Lobby** (host): pub sign, QR code, four-character room code, players appearing as they join.
+2. **Lobby** (host): pub sign, QR code, four-character room code, players appearing as they join, and a swipeable game length. Guests see the length too.
 3. **Join** (guest): scanning opens this screen with the room filled in. Enter a name, pick a colour.
 4. **Pick a game**, then a **game type** (host picks, others see it). The type's rules page shows on every phone until the host starts.
 5. **Play**, then **winner**, then play again or return to the games.
@@ -33,7 +33,7 @@ The theme stays light: the name hangs as a sign in the lobby, free places are st
 
 ## Hogwash rules
 
-On your turn, roll two pigs as often as you like. Points add up in a pot. **Bank** to keep them and pass the turn. In Classic, the first player to bank a total of 100 or more wins immediately.
+On your turn, roll two pigs as often as you like. Points add up in a pot. **Bank** to keep them and pass the turn. When someone banks their way to the target, everyone else finishes the round, so all get the same number of turns. The highest score wins, and level leaders play on.
 
 | Pose | Original name | One pig | Both pigs |
 |---|---|---|---|
@@ -50,25 +50,34 @@ On your turn, roll two pigs as often as you like. Points add up in a pot. **Bank
 
 | Type | Ends when | What's different |
 |---|---|---|
-| Classic | Someone banks 100 | The standard rules |
-| Swift Half | Someone banks 50 | Takes less than half the rolls of Classic |
-| Last Orders | Everyone has had 5 turns | Highest score wins. If the leaders are level, only they play on, one more turn each, until one is ahead |
-| Pork Scratchings | Someone banks to reach 100 | Everyone starts with 20 and bets secretly on other people's second pig (below) |
-| Hog Wild | Someone banks 200 | Each scoring roll in a turn is multiplied: ×1, ×2, ×3 and so on. It starts again every turn |
+| Classic | Someone banks the target | The standard rules |
+| Last Orders | Everyone has had 3, 5 or 7 turns | Highest score wins. If the leaders are level, only they play on, one more turn each, until one is ahead |
+| Pork Scratchings | Someone banks the target | Everyone starts with a fifth of it and bets secretly on other people's second pig (below) |
+| Hog Wild | Someone banks twice the target | Each scoring roll in a turn is multiplied: ×1, ×2, ×3 and so on. It starts again every turn |
 
-Targets were set by simulating thousands of four-player games: Hog Wild to 200 lasts slightly less than Classic. The later change of odds shortened Classic, Swift Half and Hog Wild by about a quarter to a third. "Play again" keeps the type and moves the starting player round. To add a type, edit `MODES` in `rules.js` and `ABOUT` in `view.js`.
+The target depends on the length the host picks and how many are playing when the game starts:
+
+| Players | Swift half (short) | The usual (medium) | Lock-in (long) |
+|---|---|---|---|
+| 2 to 4 | 50 | 100 | 150 |
+| 5 or 6 | 30 | 60 | 90 |
+| 7 or 8 | 20 | 40 | 60 |
+
+Low targets are why there is a last round. Without it, an 8-player game to 40 often ended before everyone had taken a turn.
+
+"Play again" keeps the type and length and moves the starting player round. To add a type, edit `MODES` in `rules.js` and `ABOUT` in `view.js`.
 
 - Left out: the rare "Piggyback" rule, where a player is eliminated.
 
-**Odds.** Per pig: plain side 30.85%, spot side 26.65%, back 22.9%, feet 11.7%, nose 5.7%, cheek 2.2%. These started from the table on [Wikipedia](https://en.wikipedia.org/wiki/Pass_the_Pigs) (35, 30.2, 22.4, 8.8, 3 and 0.6), then moved off the sides so that Splits are rarer and big combinations are common enough to matter. No figure was found for touching pigs, so 1% is our choice. Together, about 1 roll in 6 loses the turn.
+**Odds.** Per pig: plain side 30.3%, spot side 26.15%, back 23.5%, feet 12%, nose 5.8%, cheek 2.25%. These started from the table on [Wikipedia](https://en.wikipedia.org/wiki/Pass_the_Pigs) (35, 30.2, 22.4, 8.8, 3 and 0.6), then moved off the sides so that Splits are rarer and big combinations are common enough to matter. No figure was found for touching pigs, so 1% is our choice. Together, about 1 roll in 6 loses the turn.
 
-**Rubber banding.** Pigs land off their sides 1.1 times as often for the bottom half of the table and 1.2 times for the bottom quarter, judged on banked points at the moment of the toss. Ties count as the higher place, so nobody is helped at the start. In a group of 2 or 3, only last place gets the smaller boost. It isn't mentioned in the game. Players see no sign of it, but anyone reading this repository can.
+**Rubber banding.** The strong poses (Nose Dive and Cheeky Lean) are twice as likely for the bottom half of the table and three times for the bottom quarter, judged on banked points at the moment of the toss. Backs and feet make up most of the difference, so big rolls go up a lot and Splits only drop slightly. Ties count as the higher place, so nobody is helped at the start. In a group of 2 or 3, only last place gets the smaller boost. Rolls that people bet on always use the normal odds, so the payouts stay fair. It isn't mentioned in the game. Players see no sign of it, but anyone reading this repository can.
 
 | | Original | Now | Bottom half | Bottom quarter |
 |---|---|---|---|---|
-| Split | 20.9% | 16.3% | 13.9% | 11.8% |
-| Roll worth 15 or more | 8.9% | 15.1% | 17.7% | 20.8% |
-| Average roll | 4.7 | 6.1 | 6.8 | 7.4 |
+| Split | 20.8% | 15.7% | 15.1% | 14.5% |
+| Roll worth 15 or more | 8.9% | 15.8% | 21.1% | 25.8% |
+| Average roll | 4.7 | 6.3 | 7.4 | 8.7 |
 
 `npm run simulate` plays thousands of games of every type with 2 to 8 players and compares the original odds, these odds, and these odds with rubber banding. Run it after changing any odds.
 
@@ -91,10 +100,10 @@ It applies to all four Hogwash types. Tests play the same games both ways and ch
 
 ## Pork Scratchings: secret bets
 
-- Betting opens once per turn, after the first pig of the turn's first roll. Everyone else with at least 2 points can bet a half (2) or a pint (4), or choose "No bet". A bet can't be changed.
+- Betting opens once per turn, after the first pig of the turn's first roll. Everyone else can bet a half (2) or a pint (4), or choose "No bet". Anyone with fewer than 2 points gets a free half, on the house. A bet can't be changed.
 - The roller can toss the second pig once everyone has decided, or after 15 seconds.
-- Any side wins the stake again, Split or Same Side 2.5×, Back Flop 3.5×, "Feet or better" 4×. Over whole simulated games a regular bettor gets back slightly more than they stake (1% to 10%, depending on the bet). Losing costs the stake, and a Pig Pile beats every bet.
-- Bets never touch the roller's score. They can take someone past 100, but winning still takes a bank on your own turn.
+- Any side wins the stake again, Split or Same Side 2.5×, Back Flop 3.5×, "Feet or better" 4×. Over whole simulated games a regular bettor gets back slightly more than they stake (up to about 7%, depending on the bet). Losing costs the stake, and a Pig Pile beats every bet.
+- Bets never touch the roller's score. They can take someone past the target, but only a bank starts the last round.
 - Each phone is sent only its own bet. For the others, it is told only that they have decided. The host's phone holds all of them, as it runs the game, but doesn't show them.
 
 ## Help for new players

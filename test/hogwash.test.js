@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  act, createGame, currentPlayer, removePlayer, MODES, rollPigs, scoreRoll, skipTurn, visible, BETS, betsOn, combinations, helpLevel, HELP, POSE_ODDS, closeBets, deadline,
+  act, createGame, currentPlayer, removePlayer, MODES, rollPigs, scoreRoll, skipTurn, visible, BETS, betsOn, combinations, helpLevel, HELP, poseOdds, POSE_ODDS, closeBets, deadline,
 } from '../src/games/hogwash/rules.js';
 
 // Random source that replays fixed values: [touching?, pig one, pig two]
@@ -64,13 +64,23 @@ describe('turns', () => {
     const g = { ...createGame(['a', 'b']), pot: 9, scores: { a: 5, b: 0 } };
     expect(skipTurn(g)).toMatchObject({ turn: 1, pot: 0, scores: { a: 5 } });
   });
-  it('wins only on banking the target', () => {
-    let g = { ...createGame(['a', 'b']), scores: { a: 80, b: 0 } };
-    g = act(g, 'a', 'roll', g.rollId, backs());
-    expect(g.winner).toBeNull();
+  it('banking the target starts the last round, and the highest score wins', () => {
+    const at = (scores, extra) => ({ ...createGame(['a', 'b', 'c']), scores, ...extra });
+    const bank = (g, pot) => act({ ...g, pot }, currentPlayer(g), 'bank', g.rollId);
+    let g = act({ ...at({ a: 80, b: 95, c: 0 }) }, 'a', 'roll', 0, backs());
+    expect(g.allowed).toBeNull();
     g = act(g, 'a', 'bank', g.rollId);
-    expect(g).toMatchObject({ phase: 'over', winner: 'a', scores: { a: 100 } });
-    expect(act(g, 'a', 'roll', g.rollId, backs())).toBe(g);
+    expect(g).toMatchObject({ phase: 'rolling', turn: 1, allowed: 1, scores: { a: 100 }, winner: null });
+    g = bank(g, 20); // passes the target too: no extra round
+    expect(g).toMatchObject({ turn: 2, allowed: 1 });
+    const done = skipTurn(g);
+    expect(done).toMatchObject({ phase: 'over', winner: 'b' });
+    expect(act(done, 'a', 'roll', done.rollId, backs())).toBe(done);
+    // The last in the round wins at once. Level leaders play on.
+    const late = at({ a: 90, b: 0, c: 95 }, { turn: 2, taken: { a: 1, b: 1, c: 0 } });
+    expect(bank(late, 5)).toMatchObject({ phase: 'over', winner: 'c' });
+    expect(bank(bank(at({ a: 95, b: 95, c: 0 }), 5), 5)).toMatchObject({ phase: 'rolling', turn: 2 });
+    expect(skipTurn(bank(bank(at({ a: 95, b: 95, c: 0 }), 5), 5))).toMatchObject({ level: ['a', 'b'], turn: 0 });
   });
 });
 
@@ -78,9 +88,19 @@ describe('game types', () => {
   const start = (mode, extra) => ({ ...createGame(['a', 'b', 'c'], { mode }), ...extra });
   const bank = (g, pot) => { const ready = { ...g, pot }; return act(ready, currentPlayer(g), 'bank', g.rollId); };
 
-  it('Swift Half ends at 50', () => {
-    expect(bank(start('half'), 49).phase).toBe('rolling');
-    expect(bank(start('half'), 50)).toMatchObject({ phase: 'over', winner: 'a' });
+  it('sets the target from the length and the number of players', () => {
+    const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+    const targets = (length, mode) => [2, 4, 5, 6, 7, 8].map((n) => createGame(ids.slice(0, n), { mode, length }).target);
+    expect(targets('short')).toEqual([50, 50, 30, 30, 20, 20]);
+    expect(targets('medium')).toEqual([100, 100, 60, 60, 40, 40]);
+    expect(targets('long')).toEqual([150, 150, 90, 90, 60, 60]);
+    expect(targets('medium', 'wild')).toEqual([200, 200, 120, 120, 80, 80]);
+    expect(createGame(ids, { mode: 'scratchings' }).scores.a).toBe(8);
+    expect(createGame(ids, { mode: 'orders', length: 'short' })).toMatchObject({ target: null, turns: 3, allowed: 3 });
+    const g = start('classic', { target: 50 });
+    expect(bank(g, 49).phase).toBe('rolling');
+    expect(bank(g, 49).allowed).toBeNull();
+    expect(bank(g, 50).allowed).toBe(1);
   });
   it('Hog Wild multiplies each roll and starts again next turn', () => {
     let g = start('wild');
@@ -168,11 +188,19 @@ describe('odds', () => {
     return count / n;
   };
   it('add up to one', () => expect(POSE_ODDS.reduce((sum, [, odds]) => sum + odds, 0)).toBeCloseTo(1, 9));
-  it('split less often the more help someone gets', () => {
+  it('help means many more strong poses but only slightly fewer splits', () => {
     const [none, some, most] = HELP.map((help) => splits(help));
-    expect(none).toBeCloseTo(0.163, 2);
-    expect(some).toBeLessThan(none - 0.01);
-    expect(most).toBeLessThan(some - 0.01);
+    expect(none).toBeCloseTo(0.156, 2);
+    expect(some).toBeLessThan(none);
+    expect(most).toBeGreaterThan(none - 0.025);
+    const strong = HELP.map((help) => poseOdds(help).slice(4).reduce((sum, [, odds]) => sum + odds, 0));
+    expect(strong[1] / strong[0]).toBeCloseTo(2, 6);
+    expect(strong[2] / strong[0]).toBeCloseTo(3, 6);
+    for (const help of HELP) {
+      const odds = poseOdds(help).map(([, chance]) => chance);
+      expect(odds.reduce((a, b) => a + b)).toBeCloseTo(1, 9);
+      expect(Math.min(...odds)).toBeGreaterThan(0);
+    }
   });
   it('help the bottom half, and the bottom quarter more', () => {
     const levels = (...scores) => {
@@ -188,10 +216,13 @@ describe('odds', () => {
     expect(levels(50, 50, 0, 0)).toEqual([0, 0, 1, 1]);
   });
   it('are applied in play, but never shown to phones', () => {
-    // 0.3 lands on a side normally... and just past the plain side for someone in last place.
-    const at = (scores) => act({ ...createGame(['a', 'b']), scores }, 'a', 'toss', 0, seq(0.5, 0.3, 0.3));
-    expect(at({ a: 50, b: 0 }).first).toBe('sidePlain');
-    expect(at({ a: 0, b: 50 }).first).toBe('sideSpot');
+    // 0.89 is a pig on its feet normally, but a nose dive for someone in last place.
+    const at = (scores, mode, extra) => act({ ...createGame(['a', 'b'], { mode }), scores, ...extra }, 'a', 'toss', 0, seq(0.5, 0.89, 0.1));
+    expect(at({ a: 50, b: 0 }).first).toBe('feet');
+    expect(at({ a: 0, b: 50 }).first).toBe('nose');
+    // A roll that can be bet on keeps the normal odds. Later rolls in the turn don't.
+    expect(at({ a: 0, b: 50 }, 'scratchings').first).toBe('feet');
+    expect(at({ a: 0, b: 50 }, 'scratchings', { streak: 1, pot: 5 }).first).toBe('nose');
     expect(Object.keys(visible(at({ a: 0, b: 50 }), 'a')).join()).not.toMatch(/help/i);
   });
 });
@@ -215,12 +246,10 @@ describe('Pork Scratchings', () => {
   const bet = (g, id, what) => act(g, id, `bet:${what}`, g.rollId);
   const toss = (g) => act(g, 'a', 'toss', g.rollId);
 
-  it('opens bets on the first roll of a turn only, for those who can pay', () => {
+  it('opens bets on the first roll of a turn only, for everyone else', () => {
     const start = createGame(['a', 'b', 'c'], { mode: 'scratchings' });
     expect(start.scores).toEqual({ a: 20, b: 20, c: 20 });
-    const poor = { ...start, scores: { a: 0, b: 20, c: 1 } };
-    expect(act(poor, 'a', 'toss', 0, Math.random)).toMatchObject({ phase: 'betting', bets: { b: null } });
-    expect(act({ ...start, scores: { a: 20, b: 0, c: 0 } }, 'a', 'toss', 0, Math.random).phase).toBe('half');
+    expect(act(start, 'a', 'toss', 0, Math.random)).toMatchObject({ phase: 'betting', bets: { b: null, c: null } });
     expect(act({ ...start, streak: 1, pot: 5 }, 'a', 'toss', 0, Math.random)).toMatchObject({ phase: 'half', bets: null });
   });
   it('waits for everyone, then pays winners and charges losers, not the roller', () => {
@@ -239,13 +268,20 @@ describe('Pork Scratchings', () => {
     expect(bet(placed, 'b', 'better:half')).toBe(placed);
     expect(act(g, 'b', 'bet:back:half', 0)).toBe(g);
   });
+  it('gives a free half to anyone who cannot cover one', () => {
+    const broke = () => open('back', 'back', { scores: { a: 20, b: 1, c: 0 } });
+    let g = bet(bet(broke(), 'b', 'back:half'), 'c', 'better:half');
+    expect(toss(g)).toMatchObject({ scores: { b: 8, c: 0 }, results: [{ change: 7, free: true }, { change: 0, free: true }] });
+    g = broke();
+    expect(bet(g, 'c', 'back:pint')).toBe(g);
+  });
   it('a pile beats every bet', () => {
     const g = bet(bet(open('back', 'back', { held: held('back', 'back', true) }), 'b', 'back:pint'), 'c', 'none');
     expect(toss(g)).toMatchObject({ scores: { a: 0, b: 16, c: 20 }, results: [{ id: 'b', change: -4 }] });
   });
   it('shows each player only their own bet', () => {
     const g = bet(open('back', 'nose'), 'b', 'better:pint');
-    expect(visible(g, 'b').bets.b).toEqual({ on: 'better', stake: 4 });
+    expect(visible(g, 'b').bets.b).toEqual({ on: 'better', stake: 4, free: false });
     for (const id of ['a', 'c']) expect(visible(g, id).bets).toEqual({ b: 'in', c: null });
   });
   it('closes after a while, or when the last undecided player leaves', () => {
@@ -255,12 +291,12 @@ describe('Pork Scratchings', () => {
     expect(removePlayer(g, 'c').phase).toBe('half');
     expect(toss(closeBets(g)).results).toHaveLength(1);
   });
-  it('bets alone cannot win the game', () => {
+  it('a bet cannot start the last round', () => {
     let g = bet(bet(open('back', 'feet', { scores: { a: 20, b: 95, c: 20 } }), 'b', 'better:pint'), 'c', 'none');
     g = toss(g);
-    expect(g).toMatchObject({ phase: 'rolling', scores: { b: 111 }, winner: null });
+    expect(g).toMatchObject({ phase: 'rolling', scores: { b: 111 }, allowed: null });
     g = act(g, 'a', 'bank', g.rollId);
-    expect(act({ ...g, pot: 1 }, 'b', 'bank', g.rollId)).toMatchObject({ phase: 'over', winner: 'b' });
+    expect(act({ ...g, pot: 1 }, 'b', 'bank', g.rollId)).toMatchObject({ phase: 'rolling', allowed: 1 });
   });
   it('pays close to fair odds, leaning towards the bettor', () => {
     let seed = 7;

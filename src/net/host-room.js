@@ -1,6 +1,7 @@
 // The room, as run by the host's phone. It knows nothing about the network: messages come in
 // through receive() and go out through the send/close callbacks, so it can be tested directly.
 import { games } from '../games/index.js';
+import { DEFAULT_LENGTH, LENGTHS } from '../games/length.js';
 
 export const MAX_PLAYERS = 8;
 export const COLOURS = [
@@ -21,7 +22,7 @@ export class HostRoom {
       this.data = structuredClone(saved);
       for (const p of this.data.players) p.online = p.id === this.data.hostId;
     } else {
-      this.data = { code, pub: cleanPub(pub), hostId: 'p1', nextId: 1, played: 0, screen: 'lobby', players: [], choice: null, game: null };
+      this.data = { code, pub: cleanPub(pub), hostId: 'p1', nextId: 1, played: 0, length: DEFAULT_LENGTH, screen: 'lobby', players: [], choice: null, game: null };
       this.addPlayer(profile, null);
     }
   }
@@ -30,9 +31,9 @@ export class HostRoom {
 
   /** What one player may see. Rejoin tokens stay on this phone. */
   snapshot(playerId = this.data.hostId) {
-    const { code, pub, hostId, screen, players, choice, game } = this.data;
+    const { code, pub, hostId, length, screen, players, choice, game } = this.data;
     const shown = game && { ...game, state: games[game.id].visible(game.state, playerId) };
-    return { code, pub, hostId, screen, choice, game: shown, players: players.map(({ token, ...p }) => p) };
+    return { code, pub, hostId, length, screen, choice, game: shown, players: players.map(({ token, ...p }) => p) };
   }
 
   // ---- messages from guests ----
@@ -74,6 +75,12 @@ export class HostRoom {
   showGames() { this.data.screen = 'pick'; this.data.game = null; this.changed(); }
   showLobby() { this.data.screen = 'lobby'; this.data.game = null; this.changed(); }
 
+  setLength(length) {
+    if (!LENGTHS.some((l) => l.id === length)) return;
+    this.data.length = length;
+    this.changed();
+  }
+
   /** The two steps before a game: which type, then its rules on everyone's phone. */
   showModes(gameId) {
     if (!Object.hasOwn(games, gameId)) return;
@@ -96,7 +103,7 @@ export class HostRoom {
     const game = games[gameId];
     const ids = this.data.players.filter((p) => p.online).map((p) => p.id).slice(0, game.max);
     if (ids.length < game.min) return;
-    this.data.game = { id: gameId, state: game.create(ids, { mode, first: this.data.played }) };
+    this.data.game = { id: gameId, state: game.create(ids, { mode, length: this.data.length, first: this.data.played }) };
     this.data.played += 1;
     this.data.screen = 'game';
     this.changed();

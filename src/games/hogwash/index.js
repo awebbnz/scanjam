@@ -1,15 +1,17 @@
-import { act, createGame, deadline, MAX_PLAYERS, MIN_PLAYERS, removePlayer, skipTurn, visible } from './rules.js';
-import { art, guide, modes, view } from './view.js';
+import { act, createGame, deadline, MAX_PLAYERS, MIN_PLAYERS, removePlayer, settings, skipTurn, visible } from './rules.js';
+import { art, guide, modes, tag, view } from './view.js';
 
 export const hogwash = {
   id: 'hogwash',
   name: 'Hogwash',
   blurb: 'Score how two pigs land. Stop before they wipe you out.',
-  tags: ['2–8 players', '5 ways to play'],
+  tags: ['2–8 players', '4 ways to play'],
   colour: 'var(--green)',
   min: MIN_PLAYERS,
   max: MAX_PLAYERS,
-  modes, // [{ id, name, blurb, tag }]: the host picks one, then everyone sees guide(id)
+  modes, // [{ id, name, blurb }]: the host picks one, then everyone sees its guide
+  settings, // (mode, length, players): the target and so on. Goes to tag(settings) and guide(mode, settings)
+  tag,
   create: createGame,
   act,
   skip: skipTurn,

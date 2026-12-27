@@ -159,6 +159,12 @@ dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom));
 .duo { display: flex; } .duo .pig { width: 50px; } .duo.touching .pig + .pig { margin-left: -16px; transform: rotate(-14deg) translateY(-8%); }
 .combos b { font: 27px/1 var(--display); } .combos span { grid-column: 1 / -1; font-size: 16px; line-height: 1.2; }
 .combos .split, .combos .pile { background: var(--tomato); grid-template-columns: 1fr; } .combos .split b, .combos .pile b { font-size: 21px; }
+.carousel { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; background: #ffffff8c; border-radius: 16px; touch-action: pan-y; }
+.carousel button { height: 60px; border: 0; background: none; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.carousel button::before { content: ''; width: 11px; height: 11px; border: solid currentColor; border-width: 4px 4px 0 0; transform: rotate(45deg); }
+.carousel .prev::before { transform: rotate(-135deg); } .carousel button:disabled { opacity: .2; cursor: default; }
+.slide { text-align: center; line-height: 1.2; } .slide b { display: block; font: 22px/1.1 var(--display); } .slide span { font-size: 16px; }
+.dots { display: flex; justify-content: center; gap: 5px; padding-top: 4px; } .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); opacity: .25; } .dots .on { opacity: 1; }
 .clock { height: 6px; border-radius: 99px; background: var(--ink); transform-origin: left; }
 .results { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .results li { background: #ffffff8c; border-radius: 99px; padding: 4px 12px; font-size: 16px; } .results .won { background: var(--yellow); }
@@ -211,3 +217,12 @@ dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom));
 @keyframes drain { to { transform: scaleX(0); } }
 @keyframes land { from { transform: scale(1.12, .86); } }
 @keyframes hop { to { transform: translateY(-26px); } }
+
+/* Short phones: the code goes beside the QR code, so the players stay in view. */
+.invite > div:last-child { display: flex; flex-direction: column; align-items: center; gap: inherit; }
+@media (max-height: 700px) {
+  .invite { flex-direction: row; justify-content: center; gap: 16px; align-self: stretch; padding: 12px 16px; }
+  .invite > div:last-child { flex: 1; text-align: center; gap: 8px; }
+  .invite .qr { width: 21vh; min-width: 124px; }
+}
+.people + .routes { margin-top: 8px; }

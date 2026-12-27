@@ -49,3 +49,15 @@ export const tossPicker = (shake, choose, where) => {
     <div class="options"><i aria-hidden="true">Toss by</i>${option('Tap', false)}${option('Shake', true)}</div>
     ${note ? html`<p role="status">${note}</p>` : nothing}</fieldset>`;
 };
+
+/** One choice at a time: swipe it or use the arrows. go(-1) and go(1) move it. */
+let touchX = null;
+export const carousel = ({ label, at, count, go, slide }) => html`<div class="carousel" role="group" aria-label=${label}
+  @touchstart=${(e) => { touchX = e.touches[0].clientX; }}
+  @touchend=${(e) => {
+    const moved = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(moved) > 40) go(moved < 0 ? 1 : -1);
+  }}>
+  <button class="prev" aria-label="Shorter" ?disabled=${at === 0} @click=${() => go(-1)}></button>
+  <div class="slide" role="status">${slide}<i class="dots" aria-hidden="true">${Array.from({ length: count }, (_, i) => html`<i class=${i === at ? 'on' : ''}></i>`)}</i></div>
+  <button class="next" aria-label="Longer" ?disabled=${at === count - 1} @click=${() => go(1)}></button></div>`;

@@ -4,10 +4,11 @@ import './style.css';
 import { html, nothing, render } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { games } from './games/index.js';
+import { LENGTHS, targetFor } from './games/length.js';
 import { pigSVG } from './games/hogwash/pigs.js';
 import { cleanName, cleanPub, COLOURS, HostRoom, MAX_PLAYERS } from './net/host-room.js';
 import { guestTransport, hostTransport, isCode, newCode } from './net/transport.js';
-import { backButton, people, pubSign, qr, topBar, tossPicker } from './ui/parts.js';
+import { backButton, carousel, people, pubSign, qr, topBar, tossPicker } from './ui/parts.js';
 import { shakeControl } from './ui/shake.js';
 
 const NAME = 'ScanJam';
@@ -25,7 +26,7 @@ const forget = (key) => localStorage.removeItem(`scanjam.${key}`);
 let token = load('token');
 if (!token) store('token', token = [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, '0')).join(''));
 const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
-const savedRoom = () => { const s = load('host'); return s?.v === 2 && Date.now() - s.at < ROOM_LIFE_MS ? s.room : null; };
+const savedRoom = () => { const s = load('host'); return s?.v === 3 && Date.now() - s.at < ROOM_LIFE_MS ? s.room : null; };
 
 // ---- app state ----
 const app = {
@@ -71,7 +72,7 @@ function openRoom(saved) {
     profile: app.form,
     send: (id, msg) => net?.send(id, msg),
     close: (id) => net?.close(id),
-    onChange: (room) => { store('host', { v: 2, at: Date.now(), room: host.save() }); set({ room }); },
+    onChange: (room) => { store('host', { v: 3, at: Date.now(), room: host.save() }); set({ room }); },
   });
   net = hostTransport(code, {
     onStatus(status, routes) {
@@ -234,6 +235,17 @@ const profileScreen = () => {
 const routeCheck = () => (app.routes && app.status === 'open' ? html`<p class="centre small routes">
   ${[['Direct', app.routes.direct], ['Relay', app.routes.relay]].map(([label, up]) => html`<span>${label} ${up ? 'ready' : 'not ready'}</span>`)}</p>` : nothing);
 
+// How long to play. The score depends on how many are in, so it changes as people arrive.
+const lengthPicker = (online) => {
+  const at = LENGTHS.findIndex((l) => l.id === app.room.length);
+  const go = (step) => LENGTHS[at + step] && command('setLength', LENGTHS[at + step].id);
+  return carousel({
+    label: 'Game length', at, count: LENGTHS.length, go,
+    slide: html`<b>${LENGTHS[at].name}</b><span>${lengthNote(online)}</span>`,
+  });
+};
+const lengthNote = (online) => `${LENGTHS.find((l) => l.id === app.room.length).note}, race to ${targetFor(app.room.length, online)}`;
+
 const lobbyScreen = (players, isHost) => {
   const online = players.filter((p) => p.online).length;
   const left = MAX_PLAYERS - players.length;
@@ -242,16 +254,18 @@ const lobbyScreen = (players, isHost) => {
     ${topBar(isHost ? 'Your pub' : `${hostName}’s pub`, backButton(isHost ? 'Close the pub' : 'Leave the pub', isHost ? closeRoom : leaveRoom))}
     ${pubSign(app.room.pub)}
     <div class="card invite">${isHost && app.status === 'connecting' ? html`<div class="qr wait">Opening…</div>` : qr(joinLink())}
-      <span>Scan to come in, or enter code</span><b>${app.code}</b></div>
+      <div><span>Scan to come in, or enter code</span><b>${app.code}</b></div></div>
     <div class="count" role="status"><h2>${players.length} in the pub</h2>
       <span>${left ? `${left} ${left === 1 ? 'stool' : 'stools'} free` : 'Full house'}</span></div>
     ${people(players, app.me, isHost ? removePlayer : null)}
+    ${isHost ? routeCheck() : nothing}
     <div class="grow"></div>
-    ${isHost ? html`<div class="actions"><button class="btn" ?disabled=${online < 2} @click=${() => command('showGames')}>${online < 2 ? 'Waiting for players' : 'Choose a game'}</button>
+    ${isHost ? html`<div class="actions">${lengthPicker(online)}<button class="btn" ?disabled=${online < 2} @click=${() => command('showGames')}>${online < 2 ? 'Waiting for players' : 'Choose a game'}</button>
       <p class="centre small" role="status">${app.status === 'offline'
         ? 'Can’t reach the connection service. New players can’t join until it’s back.'
-        : 'Keep this phone open. It runs the pub.'}</p>${routeCheck()}</div>`
+        : 'Keep this phone open. It runs the pub.'}</p></div>`
     : html`<p class="centre">Waiting for ${hostName} to choose a game.</p>
+      <p class="centre small">${lengthNote(online)}</p>
       <p class="centre small">Connected ${app.detail === 'relay' ? 'through the relay' : 'directly'}.</p>`}
   </main>`;
 };
@@ -276,7 +290,8 @@ const pickScreen = (players, isHost) => {
 const modesScreen = (players, isHost) => {
   const game = games[app.room.choice.game];
   const hostName = players.find((p) => p.id === app.room.hostId)?.name;
-  const card = (m) => html`<h2>${m.name}</h2><span class="tag">${m.tag}</span><p>${m.blurb}</p>`;
+  const online = players.filter((p) => p.online).length;
+  const card = (m) => html`<h2>${m.name}</h2><span class="tag">${game.tag(game.settings(m.id, app.room.length, online))}</span><p>${m.blurb}</p>`;
   return html`<main class="screen yellow">
     ${topBar(app.room.pub, isHost ? backButton('Back to games', () => command('showGames')) : backButton('Leave the pub', leaveRoom))}
     <h1>${isHost ? `Which ${game.name}?` : game.name}</h1>
@@ -295,7 +310,7 @@ const rulesScreen = (players, isHost) => {
   const hostName = players.find((p) => p.id === app.room.hostId)?.name;
   return html`<main class="screen white">
     ${topBar(app.room.pub, isHost ? backButton('Back to game types', () => command('showModes', id)) : backButton('Leave the pub', leaveRoom))}
-    ${game.guide(mode)}
+    ${game.guide(mode, game.settings(mode, app.room.length, online))}
     <div class="grow"></div>
     <div class="actions">${isHost
       ? html`<button class="btn" ?disabled=${online < game.min} @click=${() => command('startGame')}>
@@ -311,7 +326,7 @@ const guideDialog = () => {
   const over = game.state.phase === 'over';
   return html`<dialog class="screen white" aria-label="How to play">
     ${topBar(games[game.id].name, backButton('Back to the game', close))}
-    ${games[game.id].guide(game.state.mode)}
+    ${games[game.id].guide(game.state.mode, game.state)}
     ${picker('guide')}
     <div class="grow"></div>
     <div class="actions"><button class="btn" @click=${close}>Got it</button></div>

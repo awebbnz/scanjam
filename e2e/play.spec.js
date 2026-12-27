@@ -288,7 +288,7 @@ test('everyone sees the rules of the type the host picks', async ({ browser }) =
   await host.getByRole('button', { name: 'Choose a game' }).click();
   await host.getByRole('button', { name: 'Choose', exact: true }).click();
   await expect(mia.getByText('Sam is choosing')).toBeVisible();
-  for (const [type, goal] of [['Classic', '100 points'], ['Swift Half', '50 points'], ['Last Orders', '5 turns each'], ['Hog Wild', '200 points'], ['Pork Scratchings', 'First to 100']]) {
+  for (const [type, goal] of [['Classic', '100 points'], ['Last Orders', '5 turns each'], ['Hog Wild', '200 points'], ['Pork Scratchings', '100 points']]) {
     await host.getByRole('button', { name: type }).click();
     await expect(mia.getByRole('heading', { name: type })).toBeVisible();
     await expect(mia.locator('.goal')).toContainText(goal);
@@ -333,4 +333,33 @@ test('secret bets on the second pig', async ({ browser }) => {
   await host.getByRole('button', { name: 'Toss the second pig' }).click();
   for (const p of [host, tom]) await expect(p.locator('.results')).toHaveText(/^\s*Mia: Back Flop (\+14|−4)\s*$/);
   await expect(mia.locator('.results')).toContainText('You: Back Flop');
+});
+
+test('the host picks a length, and the score follows the number of players', async ({ browser }) => {
+  const [host, ...guests] = await Promise.all(Array.from({ length: 5 }, () => phone(browser)));
+  const link = await openRoom(host);
+  await join(guests[0], link, 'Mia');
+  await expect(host.getByText('Medium game, race to 100')).toBeVisible();
+  await host.getByRole('button', { name: 'Shorter' }).click();
+  await expect(host.getByText('Swift half')).toBeVisible();
+  await expect(host.getByRole('button', { name: 'Shorter' })).toBeDisabled();
+  await expect(guests[0].getByText('Short game, race to 50')).toBeVisible();
+  // Swipe left twice: on to the longest.
+  for (const name of ['The usual', 'Lock-in']) {
+    await host.evaluate(() => {
+      const box = document.querySelector('.carousel');
+      const touch = (x) => [new Touch({ identifier: 1, target: box, clientX: x, clientY: 0 })];
+      box.dispatchEvent(new TouchEvent('touchstart', { touches: touch(200), bubbles: true }));
+      box.dispatchEvent(new TouchEvent('touchend', { changedTouches: touch(100), bubbles: true }));
+    });
+    await expect(host.locator('.carousel').getByText(name)).toBeVisible();
+  }
+  await expect(host.getByText('Long game, race to 150')).toBeVisible();
+  for (const [i, name] of ['Tom', 'Ana', 'Raj'].entries()) await join(guests[i + 1], link, name);
+  await expect(host.getByText('Long game, race to 90')).toBeVisible();
+  await host.getByRole('button', { name: 'Choose a game' }).click();
+  await host.getByRole('button', { name: 'Choose', exact: true }).click();
+  await expect(guests[0].getByText('Race to 180')).toBeVisible();
+  await host.getByRole('button', { name: 'Classic' }).click();
+  await expect(guests[0].locator('.goal')).toHaveText('Race to 90 points.');
 });

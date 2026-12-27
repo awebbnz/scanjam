@@ -2,7 +2,7 @@ import { html, nothing } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { pigSVG } from './pigs.js';
-import { act as play, BET_MS, BETS, betsOn, combinations, currentPlayer, MODES, POSES, skipTurn, STAKES, winnings } from './rules.js';
+import { act as play, BET_MS, BETS, betsOn, combinations, currentPlayer, MODES, onTheHouse, POSES, skipTurn, STAKES, winnings } from './rules.js';
 import { helpButton } from '../../ui/parts.js';
 
 const ROLL_MS = 900; // matches .tumble in style.css
@@ -71,9 +71,13 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
   const half = Boolean(g.first); // one pig down, whether or not bets are open
   const lost = g.phase === 'lost' && !rolling;
   const pile = g.last?.kind === 'pile';
-  const { climb, turns } = MODES[g.mode];
+  const { turns } = g;
+  const { climb } = MODES[g.mode];
   const after = skipTurn(g); // who's next, if anyone
-  const round = turns && (g.level ? 'Level! One more turn each' : `Turn ${g.taken[active] + 1} of ${turns}`);
+  const lastRound = g.allowed !== null && !g.level && !turns;
+  const round = g.level ? 'Level! One more turn each'
+    : lastRound ? `Last round! ${Math.max(...Object.values(g.scores))} to beat`
+      : turns && `Turn ${g.taken[active] + 1} of ${turns}`;
   const colour = !mine ? 'lilac' : lost ? 'tomato' : 'green';
 
   const rolled = () => `${g.last.name}${g.last.times > 1 ? ` ×${g.last.times}` : ''}`;
@@ -106,10 +110,11 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
   const betCard = () => {
     const pint = size === 'pint' && g.scores[me] >= STAKES.pint;
     const stake = pint ? 'pint' : 'half';
+    const free = onTheHouse(g, me);
     return html`<div class="card bet"><h2>Bet on pig two</h2>${betClock()}
-      <fieldset class="toss"><legend>Your stake</legend><div class="options">${Object.entries(STAKES).map(([id, points]) => html`<label>
+      ${free ? html`<p class="centre">You’re out of points, so this half is on the house.</p>` : html`<fieldset class="toss"><legend>Your stake</legend><div class="options">${Object.entries(STAKES).map(([id, points]) => html`<label>
         <input type="radio" name="stake" .checked=${live(id === stake)} ?disabled=${g.scores[me] < points}
-          @click=${() => { size = id; redraw(); }}><span>${stakeName(points)} (${points})</span></label>`)}</div></fieldset>
+          @click=${() => { size = id; redraw(); }}><span>${stakeName(points)} (${points})</span></label>`)}</div></fieldset>`}
       <div class="choices">${betsOn(g.first).map((on) => html`<button @click=${send(`bet:${on}:${stake}`)}>
         <b>${BETS[on].name}</b><span>win ${winnings(on, STAKES[stake])}</span></button>`)}
         <button class="none" @click=${send('bet:none')}>No bet</button></div></div>`;
@@ -118,15 +123,14 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
   const myBet = () => {
     if (!g.bets) return nothing;
     const bet = g.bets[me];
-    if (bet?.on) return coach(`${stakeName(bet.stake)} on ${BETS[bet.on].name}`, `Win ${winnings(bet.on, bet.stake)} or lose ${bet.stake}. ${betting ? 'Waiting for the other bets.' : `${name(active)} tosses next.`}`);
+    if (bet?.on) return coach(`${stakeName(bet.stake)} on ${BETS[bet.on].name}`, `Win ${winnings(bet.on, bet.stake)} ${bet.free ? 'with nothing to lose' : `or lose ${bet.stake}`}. ${betting ? 'Waiting for the other bets.' : `${name(active)} tosses next.`}`);
     if (bet) return coach('No bet this time', betting ? 'Waiting for the other bets.' : 'Sit back and watch.');
-    return Object.hasOwn(g.bets, me) ? coach('Bets are closed', 'You can bet again next turn.')
-      : coach('No points to bet', `You need at least ${STAKES.half}. Bank some on your turn.`);
+    return coach('Bets are closed', 'You can bet again next turn.');
   };
 
   const betResults = () => (rolling || !g.results?.length ? nothing : html`<ul class="results" aria-label="Bets">${
     g.results.map(({ id, on, change }) => html`<li class=${change > 0 ? 'won' : ''}>
-      ${id === me ? 'You' : name(id)}: ${BETS[on].name} <b>${change > 0 ? '+' : '−'}${Math.abs(change)}</b></li>`)}</ul>`);
+      ${id === me ? 'You' : name(id)}: ${BETS[on].name} <b>${change ? `${change > 0 ? '+' : '−'}${Math.abs(change)}` : 'on the house'}</b></li>`)}</ul>`);
 
   const waitTip = () => {
     if (!playing) return coach('You’re in the next game', 'This one had already started. Watch and learn.');
@@ -141,7 +145,7 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
     let ahead = after;
     while (ahead.phase !== 'over' && currentPlayer(ahead) !== me && away < g.order.length) { ahead = skipTurn(ahead); away += 1; }
     if (g.level && !g.level.includes(me)) return coach('Down to the leaders', text);
-    if (turns && !g.level && g.taken[me] >= g.allowed) return coach('That’s your last turn done', text);
+    if (g.allowed !== null && !g.level && g.taken[me] >= g.allowed) return coach('That’s your last turn done', text);
     return coach(away === 1 ? 'You’re up next' : `You’re up in ${away} turns`, text);
   };
 
@@ -173,7 +177,8 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
     }
     const advice = () => {
       if (play(g, me, 'bank', g.rollId).winner === me) return 'Bank now and you win.';
-      if (turns && g.taken[me] + 1 >= g.allowed) {
+      if (g.target && g.allowed === null && g.scores[me] + g.pot >= g.target) return 'Bank now to start the last round.';
+      if (g.allowed !== null && g.taken[me] + 1 >= g.allowed) {
         const best = Math.max(...(g.level ?? g.order).filter((id) => id !== me).map((id) => g.scores[id]));
         const short = best - g.scores[me] - g.pot;
         return short >= 0 ? `Last turn: ${short + 1} more takes the lead.` : 'Last turn: bank now to lead.';
@@ -235,54 +240,48 @@ const comboGroups = (climb) => {
 };
 
 // What each type says about itself. `goal` and `twist` are the only parts of the rules that differ.
+// `s` is settings(): the target, turns and starting score for this length and number of players.
 const ABOUT = {
   classic: {
-    tag: 'First to 100',
     blurb: 'The full game. Best if you’re new.',
-    goal: 'First to bank 100 points wins.',
-  },
-  half: {
-    tag: 'First to 50',
-    blurb: 'Same rules, less than half the time.',
-    goal: 'First to bank 50 points wins.',
-    twist: ['A quick one', 'Same rules as Classic. A couple of good turns can win it, so be brave.'],
+    goal: (s) => `Race to ${s.target} points.`,
   },
   orders: {
-    tag: '5 turns each',
     blurb: 'Everyone gets the same number of turns. Highest score wins.',
-    goal: 'Highest score after 5 turns each wins.',
-    twist: ['Make them count', 'There’s no score to reach, and losing your points uses up the turn. If the leaders are level at the end, they take one more turn each until someone’s ahead.'],
+    goal: (s) => `Highest score after ${s.turns} turns each wins.`,
+    twist: () => ['Make them count', 'There’s no score to reach, and losing your points uses up the turn. If the leaders are level at the end, they take one more turn each until someone’s ahead.'],
   },
   wild: {
-    tag: 'First to 200',
     blurb: 'Every roll in a turn is worth more than the last.',
-    goal: 'First to bank 200 points wins.',
-    twist: ['Rolls get bigger', 'Your first roll counts once, your second counts double, your third triple, and so on. A Back Flop is 5 on your first roll and 15 on your third. It starts again each turn.'],
+    goal: (s) => `Race to ${s.target} points.`,
+    twist: () => ['Rolls get bigger', 'Your first roll counts once, your second counts double, your third triple, and so on. A Back Flop is 5 on your first roll and 15 on your third. It starts again each turn.'],
   },
   scratchings: {
-    tag: 'Secret bets',
-    blurb: 'Bet on other people’s pigs. First to 100.',
-    goal: 'First to 100 wins. Everyone starts with 20.',
-    twist: ['Bet on pig two', `When the first pig of someone’s turn lands, everyone else has 15 seconds to secretly bet on the second. A half is ${STAKES.half} points, a pint is ${STAKES.pint}. Get it wrong and you lose your stake.`],
-    extra: () => html`<h2>What bets win</h2>
+    blurb: 'Bet in secret on other people’s pigs.',
+    goal: (s) => `Race to ${s.target} points. Everyone starts with ${s.start}.`,
+    twist: () => ['Bet on pig two', `When the first pig of someone’s turn lands, everyone else has 15 seconds to secretly bet on the second. A half is ${STAKES.half} points, a pint is ${STAKES.pint}. Get it wrong and you lose your stake. Out of points? Your half is on the house.`],
+    extra: ({ target }) => html`<h2>What bets win</h2>
       <table><thead><tr><th scope="col">Pig two lands</th><th scope="col">Half</th><th scope="col">Pint</th></tr></thead>
         <tbody>${Object.entries(BETS).map(([on, { name }]) => html`<tr><th scope="row">${name}</th>
           <td>${winnings(on, STAKES.half)}</td><td>${winnings(on, STAKES.pint)}</td></tr>`)}</tbody></table>
       <p>“Feet or better” is On Its Feet, Nose Dive or Cheeky Lean. A Pig Pile beats every bet.</p>
-      <p>Bets can take you past 100, but you have to bank on your own turn to win.</p>`,
+      <p>Bets can take you past ${target}, but only banking on a turn starts the last round.</p>`,
   },
 };
-export const modes = Object.entries(ABOUT).map(([id, { tag, blurb }]) => ({ id, name: MODES[id].name, tag, blurb }));
+export const modes = Object.entries(ABOUT).map(([id, { blurb }]) => ({ id, name: MODES[id].name, blurb }));
+export const tag = ({ target, turns }) => (turns ? `${turns} turns each` : `Race to ${target}`);
 
-export const guide = (mode) => {
-  const { goal, twist, extra } = ABOUT[mode];
+export const guide = (mode, s) => {
+  const { goal, extra } = ABOUT[mode];
+  const twist = ABOUT[mode].twist?.();
   return html`<div class="guide"><h1>${MODES[mode].name}</h1>
-  <p class="lead goal">${goal}</p>
+  <p class="lead goal">${goal(s)}</p>
   ${twist ? html`<div class="card twist"><h2>${twist[0]}</h2><p>${twist[1]}</p></div>` : nothing}
-  ${extra?.() ?? nothing}
+  ${extra?.(s) ?? nothing}
   <h2>On your turn</h2>
   <ol class="steps"><li>Toss the pigs, one at a time. Points for how both land go in your pot.</li>
     <li>Roll again to add more, or bank the pot to keep it and pass the turn.</li>
     <li>If the pigs land on opposite sides, you lose the pot.</li></ol>
+  ${s.target ? html`<h2>How it ends</h2><p>When someone banks their way to ${s.target}, everyone else finishes the round. Highest score wins.</p>` : nothing}
   ${comboGroups(MODES[mode].climb)}</div>`;
 };
