@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  act, createGame, currentPlayer, removePlayer, MODES, rollPigs, scoreRoll, skipTurn, visible, BETS, betsOn, closeBets, deadline,
+  act, createGame, currentPlayer, removePlayer, MODES, rollPigs, scoreRoll, skipTurn, visible, BETS, betsOn, combinations, POSE_ODDS, closeBets, deadline,
 } from '../src/games/hogwash/rules.js';
 
 // Random source that replays fixed values: [touching?, pig one, pig two]
@@ -159,6 +159,17 @@ describe('one pig at a time', () => {
   });
 });
 
+it('the rules page pictures every combination, once', () => {
+  const poses = POSE_ODDS.map(([pose]) => pose);
+  const { bad, ...rest } = combinations();
+  const key = (pigs) => [...pigs].sort().join();
+  const shown = [...Object.values(rest).flat(), bad[0]].map((c) => key(c.pigs));
+  const all = new Set(poses.flatMap((a) => poses.map((b) => key([a, b]))));
+  for (const k of [...all]) if (k.includes('sidePlain') && !/side.*side/.test(k)) all.delete(k); // drawn with the spot side
+  expect(shown.toSorted()).toEqual([...all].toSorted());
+  expect(bad.map((c) => c.kind)).toEqual(['split', 'pile']);
+});
+
 describe('Pork Scratchings', () => {
   const held = (a, b, touching = false) => ({ pigs: [a, b], touching, ...scoreRoll(a, b, touching) });
   const open = (a, b, extra) => ({
@@ -180,11 +191,11 @@ describe('Pork Scratchings', () => {
     expect(toss(g)).toBe(g);
     g = bet(g, 'c', 'back:half');
     expect(g.phase).toBe('half');
-    expect(toss(g)).toMatchObject({ phase: 'lost', scores: { a: 20, b: 28, c: 18 }, bets: null,
-      results: [{ id: 'b', change: 8 }, { id: 'c', change: -2 }] });
+    expect(toss(g)).toMatchObject({ phase: 'lost', scores: { a: 20, b: 30, c: 18 }, bets: null,
+      results: [{ id: 'b', change: 10 }, { id: 'c', change: -2 }] });
   });
   it('rejects bets that are changed, unaffordable, made up, or by the roller', () => {
-    const g = open('back', 'back', { scores: { a: 20, b: 3, c: 20 } });
+    const g = open('back', 'back', { scores: { a: 20, b: 4, c: 20 } });
     for (const what of ['back:pint', 'split:half', 'constructor:half', 'back:toString', 'back', '']) expect(bet(g, 'b', what)).toBe(g);
     expect(bet(g, 'a', 'back:half')).toBe(g);
     const placed = bet(g, 'b', 'back:half');
@@ -193,11 +204,11 @@ describe('Pork Scratchings', () => {
   });
   it('a pile beats every bet', () => {
     const g = bet(bet(open('back', 'back', { held: held('back', 'back', true) }), 'b', 'back:pint'), 'c', 'none');
-    expect(toss(g)).toMatchObject({ scores: { a: 0, b: 16, c: 20 }, results: [{ id: 'b', change: -4 }] });
+    expect(toss(g)).toMatchObject({ scores: { a: 0, b: 15, c: 20 }, results: [{ id: 'b', change: -5 }] });
   });
   it('shows each player only their own bet', () => {
     const g = bet(open('back', 'nose'), 'b', 'better:pint');
-    expect(visible(g, 'b').bets.b).toEqual({ on: 'better', stake: 4 });
+    expect(visible(g, 'b').bets.b).toEqual({ on: 'better', stake: 5 });
     for (const id of ['a', 'c']) expect(visible(g, id).bets).toEqual({ b: 'in', c: null });
   });
   it('closes after a while, or when the last undecided player leaves', () => {
@@ -210,7 +221,7 @@ describe('Pork Scratchings', () => {
   it('bets alone cannot win the game', () => {
     let g = bet(bet(open('back', 'feet', { scores: { a: 20, b: 95, c: 20 } }), 'b', 'better:pint'), 'c', 'none');
     g = toss(g);
-    expect(g).toMatchObject({ phase: 'rolling', scores: { b: 123 }, winner: null });
+    expect(g).toMatchObject({ phase: 'rolling', scores: { b: 130 }, winner: null });
     g = act(g, 'a', 'bank', g.rollId);
     expect(act({ ...g, pot: 1 }, 'b', 'bank', g.rollId)).toMatchObject({ phase: 'over', winner: 'b' });
   });

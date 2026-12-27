@@ -25,11 +25,11 @@ export const MODES = {
   scratchings: { name: 'Pork Scratchings', target: 100, start: 20, bets: true },
 };
 
-export const STAKES = { half: 2, pint: 4 };
+export const STAKES = { half: 2, pint: 5 };
 export const BET_MS = 15_000; // then the roller stops waiting
 
 // `pays` is the winnings per point staked, set close to fair for the odds above. A Pig Pile beats
-// every bet. Stakes are even, so winnings are always whole points.
+// every bet. winnings() rounds to whole points.
 export const BETS = {
   side: { name: 'Any side', pays: 0.5, wins: (first, second) => isSide(second) },
   split: { name: 'Split', pays: 2, wins: (first, second) => isSide(second) && second !== first },
@@ -37,6 +37,7 @@ export const BETS = {
   back: { name: 'Back Flop', pays: 3.5, wins: (first, second) => second === 'back' },
   better: { name: 'Feet or better', pays: 7, wins: (first, second) => ['feet', 'nose', 'cheek'].includes(second) },
 };
+export const winnings = (on, stake) => Math.round(stake * BETS[on].pays);
 export const betsOn = (first) => (isSide(first) ? ['split', 'same', 'back', 'better'] : ['side', 'back', 'better']);
 
 export const POSES = {
@@ -72,6 +73,18 @@ export function scoreRoll(a, b, touching = false) {
   if (a === b) return { kind: 'score', points: pa.points * 4, name: `Double ${pa.name}` };
   const names = [pa, pb].filter((p) => p.points).map((p) => p.name);
   return { kind: 'score', points: pa.points + pb.points, name: names.join(' + ') };
+}
+
+/** Every way two pigs can land, for the rules page. Either pig can be the one in either pose. */
+export function combinations() {
+  const poses = ['back', 'feet', 'nose', 'cheek'];
+  const pair = (a, b, touching = false) => ({ pigs: [a, b], touching, ...scoreRoll(a, b, touching) });
+  return {
+    matching: [pair('sideSpot', 'sideSpot'), pair('sidePlain', 'sidePlain'), ...poses.map((pose) => pair(pose, pose))],
+    oneSide: poses.map((pose) => pair('sideSpot', pose)),
+    mixed: poses.flatMap((a, i) => poses.slice(i + 1).map((b) => pair(a, b))),
+    bad: [pair('sideSpot', 'sidePlain'), pair('sideSpot', 'back', true)],
+  };
 }
 
 export function rollPigs(random) {
@@ -140,7 +153,7 @@ function settleBets(g, roll) {
   const scores = { ...g.scores };
   const results = Object.entries(g.bets).filter(([, bet]) => bet?.on).map(([id, { on, stake }]) => {
     const won = roll.kind !== 'pile' && BETS[on].wins(first, second);
-    const change = won ? stake * BETS[on].pays : -stake;
+    const change = won ? winnings(on, stake) : -stake;
     scores[id] += change;
     return { id, on, stake, change };
   });

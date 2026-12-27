@@ -81,16 +81,16 @@ It applies to all four Hogwash types. Tests play the same games both ways and ch
 
 ## Pork Scratchings: secret bets
 
-- Betting opens once per turn, after the first pig of the turn's first roll. Everyone else with at least 2 points can bet a half (2) or a pint (4), or choose "No bet". A bet can't be changed.
+- Betting opens once per turn, after the first pig of the turn's first roll. Everyone else with at least 2 points can bet a half (2) or a pint (5), or choose "No bet". A bet can't be changed.
 - The roller can toss the second pig once everyone has decided, or after 15 seconds.
-- Any side wins half the stake, Split or Same Side 2×, Back Flop 3.5×, "Feet or better" 7×. A simulation of 2 million rolls put every bet within about 10% of fair. Losing costs the stake, and a Pig Pile beats every bet.
+- Winnings are rounded to whole points: any side wins half the stake, Split or Same Side 2×, Back Flop 3.5×, "Feet or better" 7×. A simulation of 2 million rolls put every bet within about 10% of fair. Losing costs the stake, and a Pig Pile beats every bet.
 - Bets never touch the roller's score. They can take someone past 100, but winning still takes a bank on your own turn.
 - Each phone is sent only its own bet. For the others, it is told only that they have decided. The host's phone holds all of them, as it runs the game, but doesn't show them.
 
 ## Help for new players
 
 - **Coach card** under the pigs, about what is happening now: how a turn works, why points were lost, when you are next. The how-to card shows on a player's first turn, then stops.
-- **? button** on every game screen opens the illustrated scoring guide without interrupting play.
+- **? button** on every game screen opens the rules, with a picture of every way the pigs can land, without interrupting play.
 - **Buttons say what happens**: "Bank 27", not "Hold".
 
 ## Look

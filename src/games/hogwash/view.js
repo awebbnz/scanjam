@@ -2,7 +2,7 @@ import { html, nothing } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { pigSVG } from './pigs.js';
-import { act as play, BET_MS, BETS, betsOn, currentPlayer, MODES, POSES, skipTurn, STAKES } from './rules.js';
+import { act as play, BET_MS, BETS, betsOn, combinations, currentPlayer, MODES, POSES, skipTurn, STAKES, winnings } from './rules.js';
 import { helpButton } from '../../ui/parts.js';
 
 const ROLL_MS = 900; // matches .tumble in style.css
@@ -111,14 +111,14 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
         <input type="radio" name="stake" .checked=${live(id === stake)} ?disabled=${g.scores[me] < points}
           @click=${() => { size = id; redraw(); }}><span>${stakeName(points)} (${points})</span></label>`)}</div></fieldset>
       <div class="choices">${betsOn(g.first).map((on) => html`<button @click=${send(`bet:${on}:${stake}`)}>
-        <b>${BETS[on].name}</b><span>win ${STAKES[stake] * BETS[on].pays}</span></button>`)}
+        <b>${BETS[on].name}</b><span>win ${winnings(on, STAKES[stake])}</span></button>`)}
         <button class="none" @click=${send('bet:none')}>No bet</button></div></div>`;
   };
 
   const myBet = () => {
     if (!g.bets) return nothing;
     const bet = g.bets[me];
-    if (bet?.on) return coach(`${stakeName(bet.stake)} on ${BETS[bet.on].name}`, `Win ${bet.stake * BETS[bet.on].pays} or lose ${bet.stake}. ${betting ? 'Waiting for the other bets.' : `${name(active)} tosses next.`}`);
+    if (bet?.on) return coach(`${stakeName(bet.stake)} on ${BETS[bet.on].name}`, `Win ${winnings(bet.on, bet.stake)} or lose ${bet.stake}. ${betting ? 'Waiting for the other bets.' : `${name(active)} tosses next.`}`);
     if (bet) return coach('No bet this time', betting ? 'Waiting for the other bets.' : 'Sit back and watch.');
     return Object.hasOwn(g.bets, me) ? coach('Bets are closed', 'You can bet again next turn.')
       : coach('No points to bet', `You need at least ${STAKES.half}. Bank some on your turn.`);
@@ -217,10 +217,22 @@ function winner({ g, me, pub, players, name, isHost, command }) {
   </main>`;
 }
 
-const GUIDE = [
-  ['sideSpot', 'Same Side', '–', 1], ['back', 'Back Flop', 5, 20], ['feet', 'On Its Feet', 5, 20],
-  ['nose', 'Nose Dive', 10, 40], ['cheek', 'Cheeky Lean', 15, 60],
-];
+// A picture of every way the pigs can land, with its score.
+const comboGroups = (climb) => {
+  const { matching, oneSide, mixed, bad } = combinations();
+  const tiles = (list) => html`<ul class="combos">${list.map(({ pigs: [a, b], touching, kind, points, name }) => html`
+    <li class=${kind}><div class="duo ${touching ? 'touching' : ''}">${pig(a, 'pink')}${pig(b, 'peach')}</div>
+      <b>${kind === 'score' ? points : kind === 'split' ? 'Lose pot' : 'Lose all'}</b><span>${name}</span></li>`)}</ul>`;
+  return html`<h2>Every way they land</h2>
+    ${climb ? html`<p>These are first-roll scores. Later rolls multiply them.</p>` : nothing}
+    <h3>Both the same</h3>${tiles(matching)}
+    <h3>One on its side</h3>${tiles(oneSide)}
+    <p>Either side counts, spot or plain.</p>
+    <h3>Two different poses</h3>${tiles(mixed)}
+    <h3>Trouble</h3>${tiles(bad)}
+    <p>In a <b>Split</b>, one pig shows its spot and the other doesn’t. You lose this turn’s points.</p>
+    <p>In a <b>Pig Pile</b>, the pigs touch, however they land. It’s about 1 roll in 100, and you lose even your banked points.</p>`;
+};
 
 // What each type says about itself. `goal` and `twist` are the only parts of the rules that differ.
 const ABOUT = {
@@ -251,11 +263,11 @@ const ABOUT = {
     tag: 'Secret bets',
     blurb: 'Bet on other people’s pigs. First to 100.',
     goal: 'First to 100 wins. Everyone starts with 20.',
-    twist: ['Bet on pig two', 'When the first pig of someone’s turn lands, everyone else has 15 seconds to secretly bet on the second. A half is 2 points, a pint is 4. Get it wrong and you lose your stake.'],
+    twist: ['Bet on pig two', `When the first pig of someone’s turn lands, everyone else has 15 seconds to secretly bet on the second. A half is ${STAKES.half} points, a pint is ${STAKES.pint}. Get it wrong and you lose your stake.`],
     extra: () => html`<h2>What bets win</h2>
       <table><thead><tr><th scope="col">Pig two lands</th><th scope="col">Half</th><th scope="col">Pint</th></tr></thead>
-        <tbody>${Object.values(BETS).map(({ name, pays }) => html`<tr><th scope="row">${name}</th>
-          <td>${STAKES.half * pays}</td><td>${STAKES.pint * pays}</td></tr>`)}</tbody></table>
+        <tbody>${Object.entries(BETS).map(([on, { name }]) => html`<tr><th scope="row">${name}</th>
+          <td>${winnings(on, STAKES.half)}</td><td>${winnings(on, STAKES.pint)}</td></tr>`)}</tbody></table>
       <p>“Feet or better” is On Its Feet, Nose Dive or Cheeky Lean. A Pig Pile beats every bet.</p>
       <p>Bets can take you past 100, but you have to bank on your own turn to win.</p>`,
   },
@@ -272,11 +284,5 @@ export const guide = (mode) => {
   <ol class="steps"><li>Toss the pigs, one at a time. Points for how both land go in your pot.</li>
     <li>Roll again to add more, or bank the pot to keep it and pass the turn.</li>
     <li>If the pigs land on opposite sides, you lose the pot.</li></ol>
-  <h2>What pigs score</h2>
-  <table><thead><tr><th scope="col">Landing</th><th scope="col">One pig</th><th scope="col">Both</th></tr></thead>
-    <tbody>${GUIDE.map(([pose, label, one, both], i) => html`<tr>
-      <th scope="row"><div>${pig(pose, i % 2 ? 'peach' : 'pink')}<span>${label}</span></div></th><td>${one}</td><td>${both}</td></tr>`)}</tbody></table>
-  <p>Two different poses? Add their “one pig” scores together.</p>
-  <div class="card warn"><p><b>Split</b> Opposite sides up. Lose this turn’s points.</p>
-    <p><b>Pig Pile</b> Pigs touching, about 1 in 100. Lose everything, even banked points.</p></div></div>`;
+  ${comboGroups(MODES[mode].climb)}</div>`;
 };

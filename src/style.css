@@ -142,8 +142,7 @@ dialog::backdrop { background: #2a123099; }
 dialog .round { background: #f1ebf2; }
 .guide table { width: 100%; border-collapse: collapse; }
 .guide thead { font-size: 16px; } .guide thead th { font-weight: inherit; padding: 0; } .guide thead th:first-child { text-align: left; }
-.guide tbody th { padding: 0; text-align: left; font: 21px/1 var(--display); }
-.guide tbody th div { display: flex; align-items: center; gap: 12px; } .guide tbody .pig { width: 72px; }
+.guide tbody th { padding: 6px 0; text-align: left; font: 21px/1 var(--display); }
 .guide td { width: 66px; text-align: center; font: 28px/1 var(--display); }
 .guide p { font-size: 17px; }
 dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom)); }
@@ -154,7 +153,12 @@ dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom));
 .choices button { min-height: 52px; border: 0; border-radius: 14px; background: var(--ink); color: #fff; font: inherit; font-size: 16px; line-height: 1.2; padding: 4px; cursor: pointer; }
 .choices b { display: block; font: 19px/1.1 var(--display); }
 .choices .none { background: #f1ebf2; color: var(--ink); } .choices .none:nth-child(odd) { grid-column: 1 / -1; min-height: 44px; }
-.guide tbody th:not(:has(div)) { padding: 6px 0; }
+.guide h3 { font: 21px/1 var(--display); padding-top: 6px; }
+.combos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.combos li { background: #f1ebf2; border-radius: 16px; padding: 10px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; }
+.duo { display: flex; } .duo .pig { width: 50px; } .duo.touching .pig + .pig { margin-left: -16px; transform: rotate(-14deg) translateY(-8%); }
+.combos b { font: 27px/1 var(--display); } .combos span { grid-column: 1 / -1; font-size: 16px; line-height: 1.2; }
+.combos .split, .combos .pile { background: var(--tomato); grid-template-columns: 1fr; } .combos .split b, .combos .pile b { font-size: 21px; }
 .clock { height: 6px; border-radius: 99px; background: var(--ink); transform-origin: left; }
 .results { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .results li { background: #ffffff8c; border-radius: 99px; padding: 4px 12px; font-size: 16px; } .results .won { background: var(--yellow); }
@@ -170,7 +174,6 @@ dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom));
 .modes h2 { font-size: 27px; } .modes p { grid-column: 1 / -1; font-size: 17px; line-height: 1.3; }
 .tag { background: var(--green); border-radius: 99px; padding: 4px 12px; font-size: 16px; }
 .turns { font-size: 17px; }
-.warn { background: var(--tomato); display: flex; flex-direction: column; gap: 6px; } .warn p { font-size: 16px; } .warn b { font: 20px/1 var(--display); }
 
 .notice { position: fixed; inset: auto 12px calc(12px + env(safe-area-inset-bottom)); max-width: 406px; margin: 0 auto; background: var(--ink); color: #fff; border-radius: 20px; padding: 16px 18px 8px; z-index: 2; }
 .notice p { padding-bottom: 8px; } .notice :focus-visible { outline-color: #fff; }

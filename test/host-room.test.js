@@ -133,7 +133,7 @@ describe('playing', () => {
       play(room, 'scratchings');
       room.act('p1', 'toss', 0);
       room.receive('g1', { t: 'act', action: 'bet:back:pint', at: 1 });
-      expect(last('g1').room.game.state.bets.p2).toEqual({ on: 'back', stake: 4 });
+      expect(last('g1').room.game.state.bets.p2).toEqual({ on: 'back', stake: 5 });
       expect(last('g2').room.game.state.bets).toEqual({ p2: 'in', p3: null });
       expect(room.onChange.mock.lastCall[0].game.state.bets).toEqual({ p2: 'in', p3: null });
       vi.advanceTimersByTime(14_000);
