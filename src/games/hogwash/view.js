@@ -3,7 +3,7 @@ import { live } from 'lit-html/directives/live.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { pigSVG } from './pigs.js';
 import { act as play, BET_MS, BETS, betsOn, combinations, currentPlayer, MODES, onTheHouse, POSES, skipTurn, STAKES, winnings } from './rules.js';
-import { helpButton } from '../../ui/parts.js';
+import { heading, helpButton } from '../../ui/parts.js';
 import { hideSplash, splash } from '../../ui/splash.js';
 
 const ROLL_MS = 900; // matches .tumble in style.css
@@ -111,17 +111,17 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
   };
 
   const headline = () => {
-    if (rolling) return html`<h1 class="mid">${mine ? (flight.every((pose) => pose === 'air') ? 'Here they go' : 'Here it goes') : `${name(active)} rolls`}</h1>`;
-    if (lost) return html`<h1 class="huge">${pile ? 'Pig Pile!' : 'Split!'}</h1>
+    if (rolling) return heading(mine ? (flight.every((pose) => pose === 'air') ? 'Here they go' : 'Here it goes') : `${name(active)} rolls`, 'mid');
+    if (lost) return html`${heading(pile ? 'Pig Pile!' : 'Split!', 'huge')}
       <p class="sub">${mine ? '' : `${name(active)}: `}${g.lost ? `${g.lost} ${g.lost === 1 ? 'point' : 'points'} gone` : 'no points to lose'}</p>`;
     if (half) {
-      return html`<h1 class="mid">${firstName()}…</h1><p class="hope">${firstHope()}</p>
+      return html`${heading(`${firstName()}…`, 'mid')}<p class="hope">${firstHope()}</p>
         ${mine || betting ? nothing : html`<p>${name(active)} has one pig to go</p>`}`;
     }
-    if (!mine) return html`<h1 class="mid">${name(active)} is rolling</h1>
+    if (!mine) return html`${heading(`${name(active)} is rolling`, 'mid')}
       ${g.last ? html`<p class="big">${g.pot}</p><p>on the line this turn</p>` : nothing}`;
-    if (!g.last) return html`<h1 class="mid">Your turn, ${name(me)}</h1>`;
-    return html`<h1 class="huge">+${g.last.points}</h1><p class="sub">${rolled()}</p>`;
+    if (!g.last) return heading(`Your turn, ${name(me)}`, 'mid');
+    return html`${heading(`+${g.last.points}`, 'huge')}<p class="sub">${rolled()}</p>`;
   };
 
   const betClock = () => html`<div class="clock" style="animation-duration:${BET_MS}ms"></div>`;
@@ -230,7 +230,7 @@ function winner({ g, me, pub, players, name, isHost, command }) {
   return html`<main class="screen pink">
     <div class="bar"><span>${title(g, pub)}</span></div>
     <div class="pigs solo">${pig('feet', 'peach', 'hop')}</div>
-    <h1 class="huge fit" role="status">${g.winner === me ? 'You win!' : `${name(g.winner)} wins!`}</h1>
+    ${heading(g.winner === me ? 'You win!' : `${name(g.winner)} wins!`, 'huge fit', 'status')}
     <p class="centre">${g.mode === 'classic' ? 'Champion' : `${MODES[g.mode].name} champion`} of ${pub}</p>
     <ol class="card ranks">${ranked.map((id, i) => html`<li>
       <b>${i + 1}</b><i class="dot" style="background:${players.find((p) => p.id === id)?.hex}">${name(id)[0]}</i>
@@ -294,7 +294,7 @@ export const tag = ({ target, turns }) => (turns ? `${turns} turns each` : `Race
 export const guide = (mode, s) => {
   const { goal, extra } = ABOUT[mode];
   const twist = ABOUT[mode].twist?.();
-  return html`<div class="guide"><h1>${MODES[mode].name}</h1>
+  return html`<div class="guide">${heading(MODES[mode].name)}
   <p class="lead goal">${goal(s)}</p>
   ${twist ? html`<div class="card twist"><h2>${twist[0]}</h2><p>${twist[1]}</p></div>` : nothing}
   ${extra?.(s) ?? nothing}

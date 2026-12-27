@@ -10,7 +10,8 @@ import { LENGTHS, targetFor } from './games/length.js';
 import { pigSVG } from './games/hogwash/pigs.js';
 import { cleanName, cleanPub, COLOURS, HostRoom, MAX_PLAYERS } from './net/host-room.js';
 import { guestTransport, hostTransport, isCode, newCode } from './net/transport.js';
-import { backButton, carousel, lookSwitch, people, pubSign, qr, topBar, tossPicker } from './ui/parts.js';
+import { backButton, carousel, heading, lookSwitch, people, pubSign, qr, topBar, tossPicker } from './ui/parts.js';
+import { hangPaper } from './ui/paper.js';
 import { hideSplash } from './ui/splash.js';
 import { shakeControl } from './ui/shake.js';
 
@@ -178,7 +179,7 @@ const homeScreen = () => {
   const saved = savedRoom();
   return html`<main class="screen yellow">
     <div class="grow"></div>${pigArt('feet', 'hero')}
-    <h1 class="logo">${NAME}</h1><p class="centre lead">Party games for the phones already in the room.</p>
+    ${heading(NAME, 'logo')}<p class="centre lead">Party games for the phones already in the room.</p>
     <div class="grow"></div>
     ${saved ? html`<button class="btn" @click=${() => openRoom(saved)}>Back to ${saved.pub}</button>` : nothing}
     <button class="btn ${saved ? 'light' : ''}" @click=${() => { setHash('new'); set({ view: 'profile', role: 'host' }); }}>Open a pub</button>
@@ -189,7 +190,7 @@ const homeScreen = () => {
 
 const codeScreen = () => html`<main class="screen yellow">
   ${topBar('Join a pub', backButton('Back', goHome))}
-  <h1>Enter the code</h1>
+  ${heading('Enter the code')}
   <form @submit=${(e) => { e.preventDefault(); if (isCode(app.form.code)) joinRoom(app.form.code); }}>
     <label for="code">The four characters under the QR code</label>
     <input id="code" class="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus
@@ -210,14 +211,14 @@ const profileScreen = () => {
           ? ['Can’t get online', 'This phone can’t reach the service that finds pubs. Check its internet connection, then try again.']
           : ['Can’t connect', 'We tried connecting directly and through a relay, and neither got through. Put both phones on the same home Wi-Fi or one phone’s hotspot, then try again.'];
     return html`<main class="screen yellow">${topBar(`Code ${app.code}`, backButton('Back', goHome))}
-      <h1>${title}</h1><p class="lead" role="status">${text}</p>
+      ${heading(title)}<p class="lead" role="status">${text}</p>
       ${app.detail ? html`<p class="small centre">Details: ${app.detail}</p>` : nothing}<div class="grow"></div>${pigArt('back', 'side')}
       <button class="btn" @click=${() => joinRoom(app.code)}>Try again</button></main>`;
   }
   const waiting = guest && (!app.info || app.joining || app.status !== 'open');
   return html`<main class="screen yellow">
     ${topBar(guest ? `Code ${app.code}` : 'New pub', backButton('Back', goHome))}
-    <h1 class="title">${!guest ? 'Open your pub' : app.info ? html`Join ${app.info.host} <span>@ ${app.info.pub}</span>` : 'Finding the pub…'}</h1>
+    ${guest && app.info ? html`<h1 class="title">Join ${app.info.host} <span>@ ${app.info.pub}</span></h1>` : heading(guest ? 'Finding the pub…' : 'Open your pub', 'title')}
     <form @submit=${submitProfile}>
       <label for="name">Your name</label>
       <input id="name" maxlength="12" autocomplete="given-name" .value=${app.form.name}
@@ -280,7 +281,7 @@ const pickScreen = (players, isHost) => {
   const hostName = players.find((p) => p.id === app.room.hostId)?.name;
   return html`<main class="screen yellow">
     ${topBar(app.room.pub, isHost ? backButton('Back to the lobby', () => command('showLobby')) : backButton('Leave the pub', leaveRoom))}
-    <h1>Pick a game</h1>
+    ${heading('Pick a game')}
     ${Object.values(games).map((game) => html`<section class="game" style="background:${game.colour}">
       ${game.art()}<h2>${game.name}</h2><p>${game.blurb}</p>
       <ul class="tags">${game.tags.map((t) => html`<li>${t}</li>`)}</ul>
@@ -299,7 +300,7 @@ const modesScreen = (players, isHost) => {
   const card = (m) => html`<h2>${m.name}</h2><span class="tag">${game.tag(game.settings(m.id, app.room.length, online))}</span><p>${m.blurb}</p>`;
   return html`<main class="screen yellow">
     ${topBar(app.room.pub, isHost ? backButton('Back to games', () => command('showGames')) : backButton('Leave the pub', leaveRoom))}
-    <h1>${isHost ? `Which game type?` : game.name}</h1>
+    ${heading(isHost ? 'Which game type?' : game.name)}
     <ul class="modes">${game.modes.map((m) => html`<li>${isHost
       ? html`<button class="card" @click=${() => command('showRules', m.id)}>${card(m)}</button>`
       : html`<div class="card">${card(m)}</div>`}</li>`)}</ul>
@@ -370,7 +371,7 @@ const screen = () => {
   if (app.view === 'profile') return profileScreen();
   if (app.view === 'ended') {
     return html`<main class="screen yellow"><div class="grow"></div>${pigArt('sideSpot', 'hero')}
-      <h1 class="centre">${app.ended.title}</h1><p class="centre lead">${app.ended.text}</p>
+      ${heading(app.ended.title, 'centre')}<p class="centre lead">${app.ended.text}</p>
       <div class="grow"></div><button class="btn" @click=${goHome}>Home</button></main>`;
   }
   if (app.view !== 'room') return homeScreen();
@@ -424,4 +425,5 @@ window.addEventListener('hashchange', () => {
   const code = location.hash.slice(1).toUpperCase();
   if (isCode(code) && code !== app.code) joinRoom(code);
 });
+hangPaper();
 start();

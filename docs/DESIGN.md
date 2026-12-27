@@ -35,10 +35,29 @@ The theme stays light: the name hangs as a sign in the lobby, free places are st
 
 The host switches between two looks in the lobby, and every phone in the pub follows. The choice is remembered on the host's phone.
 
-- **Pop art** (the default): thick ink outlines, flat bright colour, halftone dots, speech bubbles and comic lettering (Bangers, open licence). When a roll lands, a burst with its name and points fills the screen for 1.5 seconds. Its colours show how good or bad the roll was. The first pig gets a small "Bonk!" instead. Bursts never block taps, and people who turn off motion on their phone see them without movement.
+- **Pop art** (the default): posters built from cut paper. Flat bright colour, halftone dots, ink outlines and comic lettering (Bangers, open licence), with white cut edges, stacked sheets and shadows for a little depth. Pigs are made of separate pieces of paper. When a roll lands, a poster with its name and points pops up in layers for 1.5 seconds. Its colours show how good or bad the roll was, and a Split rips the poster in half. The first pig gets a small "Bonk!" instead. Posters never block taps, and people who turn off motion on their phone see them without movement.
 - **Plain**: the original flat look, with no bursts.
 
-Pop art lives in `src/pop.css` and `src/ui/splash.js`, on top of the plain styles. All artwork is original.
+Pop art lives in `src/pop.css`, `src/ui/paper.js` (depth, hills, rays), `src/ui/splash.js` (the pop-up posters) and `src/games/hogwash/paper-pigs.js`. All artwork is original.
+
+### Depth: light for now
+
+Chosen on 27 December 2026: **A, light**, with a view to going deeper after testing on real phones. To change it, edit one number, `DEPTH` in `src/ui/paper.js`. Every shadow in the game follows it.
+
+| Option | `DEPTH` | Look |
+|---|---|---|
+| **A: light** (in use) | 0.5 | Close to flat |
+| B: medium | 1 | As drawn in the mock-ups |
+| C: deep | 1.75 | Lifts right off. Check that shadows don't crowd small text |
+
+Saved designs, in `docs/mockups/`:
+
+- `paper-depth.jpg`: A, B and C side by side
+- `paper-screens.jpg` and `paper-pigs.jpg`: every screen and pig, drawn at medium
+- `paper-mockups.mjs`: the source that draws them
+- The same mock-ups are on the "Pop art in cut paper" page of the canvas linked at the top (private)
+
+Pig and poster shadows are faint offset copies, not blur filters, so they stay cheap to animate. Going deeper adds more copies, so test tossing on an older phone after changing it.
 
 ## Pop Pub Pigs rules
 

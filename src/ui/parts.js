@@ -1,6 +1,12 @@
 import { html, nothing, svg } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
 import qrcode from 'qrcode-generator';
+import { isPaper } from './paper.js';
+
+/** A heading. In the pop art look its letters are cut out one by one. */
+export const heading = (text, cls = '', role = nothing) => (isPaper()
+  ? html`<h1 class="cut ${cls}" role=${role} aria-label=${text} style="--long:${Math.max(...text.split(' ').map((w) => w.length))}">${text.split(' ').map((word, i) => html`${i ? ' ' : ''}<span>${[...word].map((letter) => html`<i>${letter}</i>`)}</span>`)}</h1>`
+  : html`<h1 class=${cls} role=${role}>${text}</h1>`);
 
 export const backButton = (label, onClick) => html`<button class="round" aria-label=${label} @click=${onClick}>
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"

@@ -1,8 +1,19 @@
-// The comic-book burst that fills the screen when a roll lands. Pop art look only. It never takes
-// taps, so the game underneath stays usable, and it is hidden from screen readers because the
-// headline already says the same thing.
+// The poster that fills the screen when a roll lands: layers of cut paper that pop up one after
+// another. Pop art look only. It never takes taps, so the game underneath stays usable, and it is
+// hidden from screen readers because the headline already says the same thing.
+import { isPaper, rays, star } from './paper.js';
+
 const FULL_MS = 1500; // matches .splash in pop.css
 const MINI_MS = 700;
+const TONES = { // the sky, its rays, three layers of star from the back, and the lettering
+  small: ['#3cbcf5', '#7fd6fb', '#fff', '#ff94cb', '#ffe500', '#f0242e'],
+  good: ['#ff94cb', '#ffc2e1', '#f0242e', '#ff8a1f', '#ffe500', '#f0242e'],
+  great: ['#ffe500', '#fff', '#3cbcf5', '#ff5fae', '#f0242e', '#ffe500'],
+  bad: ['#f0242e', '#ff6a6d', '#fff', '#fff', '#ffe500', '#f0242e'],
+  awful: ['#222', '#444', '#ffe500', '#f0242e', '#ff5fae', '#ffe500'],
+  mini: ['', '', '#fff', '#fff', '#ffe500', '#f0242e'],
+};
+const EDGE = 'stroke="#111" stroke-width="6" stroke-linejoin="round"';
 let node = null;
 let timer = null;
 
@@ -12,31 +23,44 @@ export function hideSplash() {
   node = null;
 }
 
-// A star with uneven points, stretched to fit whatever box it is given.
-const star = (points, inner) => Array.from({ length: points * 2 }, (_, i) => {
-  const reach = i % 2 ? inner : 44 + ((i * 7) % 3) * 3;
-  const angle = (Math.PI * i) / points;
-  return `${(50 + reach * Math.sin(angle)).toFixed(1)},${(50 - reach * Math.cos(angle)).toFixed(1)}`;
-}).join(' ');
+const el = (tag, cls, ...inside) => {
+  const e = document.createElement(tag);
+  e.className = cls;
+  e.append(...inside);
+  return e;
+};
+const svg = (cls, viewBox, art, fit) => {
+  const holder = el('div', cls);
+  holder.innerHTML = `<svg viewBox="${viewBox}" preserveAspectRatio="${fit}">${art}</svg>`;
+  return holder;
+};
+const cutLine = (tag, text) => el(tag, 'cut', ...text.split(' ').flatMap((word, i) => [
+  ...(i ? [' '] : []), el('span', '', ...[...word].map((letter) => el('i', '', letter)))]));
 
-/** lines: the big words. note: the points underneath. tone: 'small' | 'good' | 'great' | 'bad' | 'awful' | 'mini'. */
+/** lines: the big words. note: the points underneath. tone: one of TONES. */
 export function splash({ lines, note = '', tone }) {
-  if (document.documentElement.dataset.look !== 'pop') return;
+  if (!isPaper()) return;
   hideSplash();
   const mini = tone === 'mini';
-  node = document.createElement('div');
-  node.className = `splash ${tone}`;
+  const [sky, ray, back, middle, front, word] = TONES[tone];
+  const layer = (n, points, inner, size, fill, edge) => svg(`layer pop${n}`, '-230 -300 460 600', star(points, inner, 226 * size, 296 * size, fill, 0, 0, edge), 'none');
+  const poster = () => el('div', 'poster',
+    layer(1, mini ? 9 : 15, 0.68, 1, back, EDGE), ...(mini ? [] : [layer(2, 14, 0.7, 0.85, middle)]),
+    layer(3, mini ? 9 : 13, mini ? 0.66 : 0.76, mini ? 0.8 : 0.71, front),
+    el('div', 'words pop4', ...lines.map((line) => cutLine('b', line))));
+
+  node = el('div', `splash ${tone}`);
   node.setAttribute('aria-hidden', 'true');
-  node.innerHTML = `<div class="burst"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
-    <polygon class="under" points="${star(mini ? 9 : 14, 33)}"/><polygon class="over" points="${star(mini ? 9 : 14, 33)}"/></svg>
-    <div class="words"></div></div>`;
-  const words = node.querySelector('.words');
-  words.style.setProperty('--letters', Math.max(6, ...lines.map((l) => l.length)));
-  for (const [tag, text] of [...lines.map((l) => ['b', l]), ...(note ? [['em', note]] : [])]) {
-    const line = document.createElement(tag);
-    line.textContent = text;
-    words.append(line);
+  node.style.setProperty('--letters', Math.max(6, ...lines.map((l) => l.length)));
+  node.style.setProperty('--word', word);
+  if (!mini) {
+    node.style.background = sky;
+    node.append(svg('sky', '-500 -500 1000 1000', rays(0, 0, 12, ray, 900), 'xMidYMid slice'));
   }
+  // A Split rips the poster in two, straight through the word.
+  if (tone === 'bad') node.append(el('div', 'rip top', el('div', '', poster())), el('div', 'rip bottom', el('div', '', poster())));
+  else node.append(poster());
+  if (note) node.append(el('div', 'note pop5', cutLine('em', note)));
   document.body.append(node);
   timer = setTimeout(hideSplash, mini ? MINI_MS : FULL_MS);
 }

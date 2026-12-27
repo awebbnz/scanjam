@@ -387,9 +387,11 @@ test('the host picks the look for every phone, and pop art splashes each roll', 
   await host.getByRole('button', { name: 'End game' }).click();
   await host.getByRole('button', { name: 'Back to the lobby' }).click();
   await toggle.click();
+  await expect(mia.locator('.sign')).toBeVisible();
   await expect.poll(() => look(mia)).toBe('plain');
   await startHogwash(host);
   await mia.getByRole('button', { name: 'Toss the first pig' }).click();
   await expect(host.getByText(/has one pig to go/)).toBeVisible();
   await expect(splash(host)).toHaveCount(0);
+  await expect(host.locator('.cut')).toHaveCount(0); // plain headings, not cut-out letters
 });
