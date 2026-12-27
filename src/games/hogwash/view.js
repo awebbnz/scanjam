@@ -89,16 +89,16 @@ export function view({ state: latest, me, players, isHost, act, command, redraw,
       return html`${pile
         ? coach('What happened?', 'The pigs are touching. That wipes your banked points too. It’s rare, about 1 roll in 100.')
         : coach('What happened?', `One pig shows its spot and the other doesn’t. That ends your turn. ${safe ? `The ${safe} you banked earlier ${safe === 1 ? 'is' : 'are'} safe.` : 'You had nothing banked yet.'}`)}
-        <button class="btn tall" @click=${send('pass')}>Pass to ${next}</button>`;
+        <div class="actions"><button class="btn tall" @click=${send('pass')}>Pass to ${next}</button></div>`;
     }
     if (!g.last) {
       return html`${knowsHow || rolling ? nothing : coach('How a turn works', 'Roll as often as you like and your points add up. Bank them to keep them. If the pigs land on opposite sides, you lose this turn’s points.')}
-        <button class="btn tall" ?disabled=${rolling} @click=${send('roll')}>Roll the pigs</button>`;
+        <div class="actions"><button class="btn tall" ?disabled=${rolling} @click=${send('roll')}>Roll the pigs</button></div>`;
     }
     const wins = g.scores[me] + g.pot >= g.target;
     return html`<div class="card pot"><span>Not banked yet</span><b>${g.pot}</b></div>
       <p class="centre">${wins ? 'Bank now and you win.' : 'About 1 roll in 5 wipes out your turn points.'}</p>
-      <div class="pair">
+      <div class="actions pair">
         <button class="btn tall light" ?disabled=${rolling} @click=${send('bank')}>Bank ${g.pot}</button>
         <button class="btn tall" ?disabled=${rolling} @click=${send('roll')}>Roll again</button>
       </div>`;
@@ -123,8 +123,8 @@ function winner({ g, me, players, name, isHost, command }) {
       <b>${i + 1}</b><i class="dot" style="background:${players.find((p) => p.id === id)?.hex}">${name(id)[0]}</i>
       <span>${name(id)}</span><b>${g.scores[id]}</b></li>`)}</ol>
     <div class="grow"></div>
-    ${isHost ? html`<button class="btn" @click=${() => command('startGame', 'hogwash')}>Play again</button>
-      <button class="btn light" @click=${() => command('showGames')}>Back to games</button>`
+    ${isHost ? html`<div class="actions"><button class="btn" @click=${() => command('startGame', 'hogwash')}>Play again</button>
+      <button class="btn light" @click=${() => command('showGames')}>Back to games</button></div>`
     : html`<p class="centre">Waiting for the host to choose what’s next.</p>`}
   </main>`;
 }

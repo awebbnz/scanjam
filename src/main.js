@@ -187,8 +187,8 @@ const profileScreen = () => {
           .checked=${app.form.colour === i} ?disabled=${taken.includes(i)} @change=${() => { app.form.colour = i; draw(); }}>
           <i style="background:${hex}"></i></label>`)}</div></fieldset>
       <div class="grow"></div>${pigArt('sideSpot', 'side')}
-      <button class="btn" ?disabled=${waiting || !cleanName(app.form.name)}>${guest
-        ? app.joining ? 'Joining…' : waiting ? 'Finding the room…' : 'Join the room' : 'Open the room'}</button>
+      <div class="actions"><button class="btn" ?disabled=${waiting || !cleanName(app.form.name)}>${guest
+        ? app.joining ? 'Joining…' : waiting ? 'Finding the room…' : 'Join the room' : 'Open the room'}</button></div>
     </form></main>`;
 };
 
@@ -205,8 +205,8 @@ const lobbyScreen = (players, isHost) => {
       <span>${left ? `Room for ${left} more` : 'Full house'}</span></div>
     ${people(players, app.me, isHost ? removePlayer : null)}
     <div class="grow"></div>
-    ${isHost ? html`<button class="btn" ?disabled=${online < 2} @click=${() => command('showGames')}>${online < 2 ? 'Waiting for players' : 'Choose a game'}</button>
-      <p class="centre small">Keep this phone open. It runs the room.</p>`
+    ${isHost ? html`<div class="actions"><button class="btn" ?disabled=${online < 2} @click=${() => command('showGames')}>${online < 2 ? 'Waiting for players' : 'Choose a game'}</button>
+      <p class="centre small">Keep this phone open. It runs the room.</p></div>`
     : html`<p class="centre">Waiting for ${hostName} to choose a game.</p>`}
   </main>`;
 };
@@ -237,7 +237,7 @@ const guideDialog = () => {
     ${topBar(games[game.id].name, backButton('Back to the game', close))}
     ${games[game.id].guide()}
     <div class="grow"></div>
-    <button class="btn" @click=${close}>Got it</button>
+    <div class="actions"><button class="btn" @click=${close}>Got it</button></div>
     ${over ? nothing : html`<div class="links">${app.role === 'host'
       ? html`<button @click=${andClose(() => command('skipTurn'))}>Skip this turn</button>
         <button @click=${andClose(() => confirm('End this game for everyone?') && command('showGames'))}>End game</button>`
@@ -285,7 +285,11 @@ const screen = () => {
   return by(players, isHost);
 };
 
+let lastScreen = '';
 function draw() {
+  const now = [app.view, app.room?.screen, app.room?.game?.state.phase, app.room?.game?.state.turn].join();
+  if (now !== lastScreen) scrollTo(0, 0);
+  lastScreen = now;
   render(html`${screen()}${connectionNotice()}`, document.getElementById('app'));
   const bg = document.querySelector('main.screen');
   if (bg) {

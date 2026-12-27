@@ -40,6 +40,10 @@ form { flex: 1; display: flex; flex-direction: column; gap: 10px; }
 .btn.light { background: #fff; color: var(--ink); }
 .btn.tall { min-height: 84px; font-size: 32px; }
 .btn:disabled { opacity: .55; cursor: default; transform: none; }
+/* Main buttons stay in reach when a small phone has to scroll. */
+.actions { position: sticky; bottom: 0; z-index: 1; background: inherit; display: flex; flex-direction: column; gap: 12px;
+  padding: 8px 0 calc(16px + env(safe-area-inset-bottom)); margin-bottom: calc(-20px - env(safe-area-inset-bottom)); }
+form { background: inherit; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pair .btn { font-size: 29px; }
 .card { background: #fff; border-radius: 20px; padding: 14px 18px; }
@@ -70,10 +74,10 @@ legend { padding: 0 0 10px; }
 .qr.wait { display: grid; place-items: center; }
 .count { display: flex; justify-content: space-between; align-items: baseline; }
 .count span { font-size: 16px; }
-.people { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; }
+.people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; }
 .people li, .people button { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 16px; line-height: 1.15; text-align: center; min-width: 0; }
 .people li > *, .people button { width: 100%; padding: 0; }
-.people span { overflow-wrap: anywhere; }
+.people span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .people small { font-size: 15px; }
 .people .away .dot { opacity: .35; }
 .people li .dot { width: 56px; height: 56px; font-size: 26px; }
@@ -124,6 +128,25 @@ dialog p { font-size: 17px; }
 
 .notice { position: fixed; inset: auto 12px calc(12px + env(safe-area-inset-bottom)); max-width: 406px; margin: 0 auto; background: var(--ink); color: #fff; border-radius: 20px; padding: 16px 18px 8px; z-index: 2; }
 .notice p { padding-bottom: 8px; } .notice :focus-visible { outline-color: #fff; }
+
+/* Short phones, or browsers with tall toolbars */
+@media (max-height: 700px) {
+  .screen { gap: 10px; padding-top: calc(8px + env(safe-area-inset-top)); }
+  h1 { font-size: 38px; }
+  .logo { font-size: min(72px, 19vw); } .lead { font-size: 18px; }
+  .btn { min-height: 60px; } .btn.tall { min-height: 66px; font-size: 28px; } .pair .btn { font-size: 26px; }
+  .scores li { padding: 4px; border-radius: 13px; } .scores b { font-size: 22px; }
+  .scores { gap: 6px; }
+  .mid { font-size: 34px; } .big { font-size: 56px; } .huge { font-size: 68px; } .huge.fit { font-size: 48px; } .sub { font-size: 22px; }
+  .pigs { padding: 0; } .pigs .pig { width: min(150px, 45%, 21vh); }
+  .coach { padding: 10px 16px; } .coach p { font-size: 16px; line-height: 1.3; }
+  .pot { padding: 6px 18px; } .pot b { font-size: 32px; }
+  .pig.side { width: 15vh; } .pig.hero { width: 28vh; }
+  .qr { width: 30vh; } .invite { padding: 10px; } .invite b { font-size: 36px; }
+  .people li .dot { width: 46px; height: 46px; font-size: 22px; }
+  input:not([type=radio]) { height: 60px; font-size: 30px; }
+  .ranks li { min-height: 50px; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .tumble { animation: tumble 1.1s cubic-bezier(.3, .1, .5, 1); }
