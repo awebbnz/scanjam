@@ -82,6 +82,7 @@ legend { padding: 0 0 10px; }
 .invite b { font: 44px/1 var(--display); letter-spacing: 6px; padding-left: 6px; }
 .qr { display: block; width: min(236px, 34vh); aspect-ratio: 1; }
 .qr.wait { display: grid; place-items: center; }
+.routes { display: flex; justify-content: center; gap: 18px; margin-top: -8px; }
 .count { display: flex; justify-content: space-between; align-items: baseline; }
 .count span { font-size: 16px; }
 .people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; }

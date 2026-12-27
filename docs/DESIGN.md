@@ -11,7 +11,7 @@ A website for playing party games on phones in the same room. One person starts 
 | # | Decision | Choice | Why |
 |---|---|---|---|
 | 1 | Name and artwork | Our own names, pose names and pig drawings | "Pass the Pigs" is a commercial product. Rules can generally be reused; its name, artwork and wording are the risky part. This is not legal advice. |
-| 2 | Connection | Phones connect directly to the host's phone (PeerJS) | Free, no server to run, works from GitHub Pages. Trade-offs are under Connecting. |
+| 2 | Connection | Phones connect directly to the host's phone (PeerJS), with an encrypted public relay as the automatic fallback | Free, no server to run, works from GitHub Pages. Trade-offs are under Connecting. |
 | 3 | Rules | As listed below, first to 100 | Matches the standard scoring. |
 | 4 | Look | As in the mock-ups | Full-screen colour, one large message, one main action per screen. |
 
@@ -83,10 +83,14 @@ The host's phone is in charge: it holds the state, rolls the pigs and checks who
 | Guest drops or refreshes | Their seat is kept and they rejoin automatically. The host can skip or remove them. |
 | Host's screen sleeps | The site asks the phone to stay awake during play. |
 | Host closes the page | The game pauses. Reopening it on the same phone restores the room. If they don't return, the game ends. |
-| Networks won't allow a direct connection | **Known gap.** There is no relay to fall back on: PeerJS's built-in ones are reported to be shut down. The guest sees "Can't connect" with details of what was tried. Mobile data and pub or guest Wi-Fi are the likeliest to fail. |
-| PeerJS's free service is down | No new rooms until it returns. It has no uptime guarantee. A hosted service could replace it later without changing the games. |
+| Networks won't allow a direct connection | After 4 seconds the guest also tries the relay, and keeps whichever connects first. Mobile data and pub or guest Wi-Fi are the likeliest to need it. |
+| PeerJS's free service is down | The relay carries everyone. If both are down, no one new can join. Neither has an uptime guarantee. |
 
-Names and scores are not stored on any server. PeerJS's service handles the connection set-up.
+**The relay** passes messages through three free public MQTT servers (EMQX, HiveMQ, Eclipse), meant for testing and light use. Messages are encrypted with a key made from the pub's code. A four-character code can be guessed by someone determined, so treat it as privacy from passers-by, not real security. Only names, colours, scores and rejoin codes travel this way.
+
+The host's lobby shows which routes are ready. That tests the host's own connection only: whether a guest can connect directly depends on both networks, so each guest finds out by trying.
+
+If the public servers prove unreliable, replace them with our own small relay (such as a Cloudflare Worker). Only `src/net/relay.js` would change.
 
 ## Build and release
 

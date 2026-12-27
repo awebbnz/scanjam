@@ -35,7 +35,8 @@ const app = {
   room: null,
   me: null,
   status: null, // connection status from the transport
-  detail: '', // why it failed, to help work out problems
+  routes: null, // host only: which ways in are working, { direct, relay }
+  detail: '', // guest only: the route in use, or why it failed, to help work out problems
   info: null, // guest only: colours taken, room full
   joining: false,
   ended: null,
@@ -73,11 +74,11 @@ function openRoom(saved) {
     onChange: (room) => { store('host', { at: Date.now(), room: host.save() }); set({ room }); },
   });
   net = hostTransport(code, {
-    onStatus(status) {
+    onStatus(status, routes) {
       // A code already in use is only a problem for a new room. A restored one is usually our own
       // old connection that hasn't timed out yet, and the transport keeps trying.
       if (status === 'taken' && !saved) return openRoom();
-      set({ status: status === 'open' ? 'open' : 'offline' });
+      set({ status: status === 'open' ? 'open' : 'offline', routes });
     },
     onMessage: (id, msg) => host?.receive(id, msg),
     onGone: (id) => host?.disconnected(id),
@@ -202,7 +203,7 @@ const profileScreen = () => {
         ? ['No pub there', `Can’t find a pub with the code ${app.code}. Check the code, and that the host’s phone is on and showing the game.`]
         : app.status === 'noservice'
           ? ['Can’t get online', 'This phone can’t reach the service that finds pubs. Check its internet connection, then try again.']
-          : ['Can’t connect', 'We found the pub, but these two networks won’t let the phones talk directly. Put both on the same home Wi-Fi or one phone’s hotspot, then try again.'];
+          : ['Can’t connect', 'We tried connecting directly and through a relay, and neither got through. Put both phones on the same home Wi-Fi or one phone’s hotspot, then try again.'];
     return html`<main class="screen yellow">${topBar(`Code ${app.code}`, backButton('Back', goHome))}
       <h1>${title}</h1><p class="lead" role="status">${text}</p>
       ${app.detail ? html`<p class="small centre">Details: ${app.detail}</p>` : nothing}<div class="grow"></div>${pigArt('back', 'side')}
@@ -229,6 +230,10 @@ const profileScreen = () => {
     </form></main>`;
 };
 
+// The host's connection test: which ways in are open for guests right now.
+const routeCheck = () => (app.routes && app.status === 'open' ? html`<p class="centre small routes">
+  ${[['Direct', app.routes.direct], ['Relay', app.routes.relay]].map(([label, up]) => html`<span>${label} ${up ? 'ready' : 'not ready'}</span>`)}</p>` : nothing);
+
 const lobbyScreen = (players, isHost) => {
   const online = players.filter((p) => p.online).length;
   const left = MAX_PLAYERS - players.length;
@@ -245,8 +250,9 @@ const lobbyScreen = (players, isHost) => {
     ${isHost ? html`<div class="actions"><button class="btn" ?disabled=${online < 2} @click=${() => command('showGames')}>${online < 2 ? 'Waiting for players' : 'Choose a game'}</button>
       <p class="centre small" role="status">${app.status === 'offline'
         ? 'Can’t reach the connection service. New players can’t join until it’s back.'
-        : 'Keep this phone open. It runs the pub.'}</p></div>`
-    : html`<p class="centre">Waiting for ${hostName} to choose a game.</p>`}
+        : 'Keep this phone open. It runs the pub.'}</p>${routeCheck()}</div>`
+    : html`<p class="centre">Waiting for ${hostName} to choose a game.</p>
+      <p class="centre small">Connected ${app.detail === 'relay' ? 'through the relay' : 'directly'}.</p>`}
   </main>`;
 };
 

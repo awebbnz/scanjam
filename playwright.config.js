@@ -14,10 +14,11 @@ export default defineConfig({
     launchOptions: { args: ['--disable-features=WebRtcHideLocalIpsWithMdns'] },
   },
   webServer: [
+    { command: 'node e2e/relay-server.js', port: 9101, reuseExistingServer: !process.env.CI },
     { command: 'npx peerjs --host 0.0.0.0 --port 9100', port: 9100, reuseExistingServer: !process.env.CI },
     {
       command: 'npx vite --port 5199 --strictPort', port: 5199, reuseExistingServer: !process.env.CI,
-      env: { VITE_PEER: JSON.stringify(peer) },
+      env: { VITE_PEER: JSON.stringify(peer), VITE_RELAYS: '["ws://localhost:9101/mqtt"]' },
     },
   ],
 });

@@ -20,7 +20,7 @@ async function openRoom(page, name = 'Sam', pub = 'The White Swan') {
 
 async function join(page, link, name) {
   await page.goto(link);
-  await expect(page.getByRole('heading', { name: 'Join Sam @ The White Swan' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Join Sam @ The White Swan' })).toBeVisible({ timeout: 15_000 });
   await page.getByLabel('Your name').fill(name);
   await page.getByRole('button', { name: 'Go in' }).click();
   await expect(page.getByText('in the pub')).toBeVisible();
@@ -134,7 +134,7 @@ test('losing the connection service does not stop the room', async ({ browser })
   const [host, mia, tom] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
   let down = false;
   const sockets = [];
-  await host.routeWebSocket(/peerjs/, (ws) => {
+  await host.routeWebSocket(/peerjs|9101/, (ws) => {
     if (down) ws.close();
     else sockets.push(ws, ws.connectToServer());
   });
@@ -206,19 +206,63 @@ test('refusing motion access falls back to tapping', async ({ browser }) => {
   await expect(host.getByText(/^(\+\d+|Split!|Pig Pile!)$/)).toBeVisible();
 });
 
-test('says why when phones cannot reach each other or the service', async ({ browser }) => {
+// Only allow relayed WebRTC, with no such relay: what two incompatible networks amount to.
+const noDirectRoute = (page) => page.addInitScript(() => {
+  const Real = window.RTCPeerConnection;
+  window.RTCPeerConnection = class extends Real {
+    constructor(config) { super({ ...config, iceTransportPolicy: 'relay' }); }
+  };
+});
+const cut = (page, pattern) => page.routeWebSocket(pattern, (ws) => ws.close());
+
+test('falls back to the relay, plays, and rejoins through it', async ({ browser }) => {
+  const [host, mia, tom] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
+  await noDirectRoute(mia);
+  const link = await openRoom(host);
+  await expect(host.getByText('Direct ready')).toBeVisible();
+  await expect(host.getByText('Relay ready')).toBeVisible();
+  await Promise.all([join(mia, link, 'Mia'), join(tom, link, 'Tom')]);
+  await expect(mia.getByText('Connected through the relay')).toBeVisible();
+  await expect(tom.getByText('Connected directly')).toBeVisible();
+  await startHogwash(host);
+  await host.getByRole('button', { name: 'How scoring works' }).click();
+  await host.getByRole('button', { name: 'Skip this turn' }).click();
+  const active = await Promise.race([mia, tom].map(async (p) => {
+    await p.getByRole('button', { name: 'Roll the pigs' }).waitFor();
+    return p;
+  }));
+  if (active !== mia) {
+    await host.getByRole('button', { name: 'How scoring works' }).click();
+    await host.getByRole('button', { name: 'Skip this turn' }).click();
+  }
+  await mia.getByRole('button', { name: 'Roll the pigs' }).click();
+  await expect(tom.getByText(/on the line|points? gone/)).toBeVisible();
+
+  await mia.reload();
+  await expect(mia.getByRole('button', { name: /^(Roll again|Pass to)/ })).toBeVisible({ timeout: 15_000 });
+  await host.reload();
+  await expect(host.getByText('Hogwash @')).toBeVisible();
+  await expect(mia.getByText('Lost the host’s phone')).toBeHidden({ timeout: 30_000 });
+});
+
+test('the relay alone is enough when the direct service is down', async ({ browser }) => {
+  const [host, mia] = await Promise.all([phone(browser), phone(browser)]);
+  await cut(host, /peerjs/);
+  await cut(mia, /peerjs/);
+  const link = await openRoom(host);
+  await expect(host.getByText('Direct not ready')).toBeVisible();
+  await join(mia, link, 'Mia');
+  await expect(host.getByText('2 in the pub')).toBeVisible();
+});
+
+test('says why when nothing gets through', async ({ browser }) => {
   const [host, mia, tom] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
   const link = await openRoom(host);
-  // Relay-only with no relay: what two incompatible networks amount to.
-  await mia.addInitScript(() => {
-    const Real = window.RTCPeerConnection;
-    window.RTCPeerConnection = class extends Real {
-      constructor(config) { super({ ...config, iceTransportPolicy: 'relay' }); }
-    };
-  });
-  await tom.routeWebSocket(/peerjs/, (ws) => ws.close());
+  await noDirectRoute(mia);
+  await cut(mia, /9101/);
+  await cut(tom, /peerjs|9101/);
   await Promise.all([mia.goto(link), tom.goto(link)]);
-  await expect(tom.getByText('Can’t get online')).toBeVisible({ timeout: 45_000 });
-  await expect(mia.getByRole('heading', { name: 'Can’t connect' })).toBeVisible({ timeout: 45_000 });
-  await expect(mia.getByText('Details: routes none')).toBeVisible();
+  await expect(tom.getByText('Can’t get online')).toBeVisible({ timeout: 25_000 });
+  await expect(mia.getByRole('heading', { name: 'Can’t connect' })).toBeVisible({ timeout: 25_000 });
+  await expect(mia.getByText('Details: direct')).toBeVisible();
 });

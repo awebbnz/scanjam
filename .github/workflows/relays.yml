@@ -1,0 +1,22 @@
+name: Check relay servers
+
+# The public relays aren't ours, so this never blocks a release.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [src/net/**, scripts/**, .github/workflows/relays.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  relays:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run check-relays
