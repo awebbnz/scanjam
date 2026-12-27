@@ -23,17 +23,17 @@ function settle(state, redraw) {
 
 const pig = (pose, colour, cls = '') => html`<div class="pig ${cls}">${unsafeHTML(pigSVG(pose, colour))}</div>`;
 
-const pigs = (last, rolling) => {
+const pigs = (last, rolling, onTap) => {
   if (rolling) return html`<div class="pigs">${pig('feet', 'pink', 'tumble')}${pig('feet', 'peach', 'tumble late')}</div>`;
   const [a, b] = last?.pigs ?? ['feet', 'feet'];
-  return html`<div class="pigs ${last?.touching ? 'touching' : ''} ${last ? 'land' : ''}">${pig(a, 'pink')}${pig(b, 'peach')}</div>`;
+  return html`<div class="pigs ${last?.touching ? 'touching' : ''} ${last ? 'land' : ''}" @click=${onTap ?? null}>${pig(a, 'pink')}${pig(b, 'peach')}</div>`;
 };
 
 const coach = (title, text) => html`<div class="card coach"><h2>${title}</h2><p>${text}</p></div>`;
 
 export const art = () => html`<div class="pigs">${pig('nose', 'pink')}${pig('back', 'peach')}</div>`;
 
-export function view({ state: latest, me, players, isHost, act, command, redraw, openGuide }) {
+export function view({ state: latest, me, players, isHost, act, command, redraw, openGuide, shaking, tossPicker }) {
   settle(latest, redraw);
   const rolling = Boolean(timer);
   const g = shown;
@@ -93,14 +93,15 @@ export function view({ state: latest, me, players, isHost, act, command, redraw,
     }
     if (!g.last) {
       return html`${knowsHow || rolling ? nothing : coach('How a turn works', 'Roll as often as you like and your points add up. Bank them to keep them. If the pigs land on opposite sides, you lose this turn’s points.')}
-        <div class="actions"><button class="btn tall" ?disabled=${rolling} @click=${send('roll')}>Roll the pigs</button></div>`;
+        ${rolling ? nothing : tossPicker()}
+        <div class="actions"><button class="btn tall" data-shake ?disabled=${rolling} @click=${send('roll')}>${shaking ? 'Shake or tap to roll' : 'Roll the pigs'}</button></div>`;
     }
     const wins = g.scores[me] + g.pot >= g.target;
     return html`<div class="card pot"><span>Not banked yet</span><b>${g.pot}</b></div>
       <p class="centre">${wins ? 'Bank now and you win.' : 'About 1 roll in 5 wipes out your turn points.'}</p>
       <div class="actions pair">
         <button class="btn tall light" ?disabled=${rolling} @click=${send('bank')}>Bank ${g.pot}</button>
-        <button class="btn tall" ?disabled=${rolling} @click=${send('roll')}>Roll again</button>
+        <button class="btn tall" data-shake ?disabled=${rolling} @click=${send('roll')}>${shaking ? 'Shake again' : 'Roll again'}</button>
       </div>`;
   };
 
@@ -108,7 +109,7 @@ export function view({ state: latest, me, players, isHost, act, command, redraw,
     <div class="bar"><span>Hogwash</span>${helpButton(openGuide)}</div>
     ${scores}
     <div class="headline" role="status">${headline()}</div>
-    ${pigs(g.last, rolling)}
+    ${pigs(g.last, rolling, mine && g.phase === 'rolling' ? send('roll') : null)}
     ${controls()}
   </main>`;
 }

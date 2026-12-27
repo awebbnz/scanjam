@@ -7,7 +7,8 @@ import { games } from './games/index.js';
 import { pigSVG } from './games/hogwash/pigs.js';
 import { cleanName, COLOURS, HostRoom, MAX_PLAYERS } from './net/host-room.js';
 import { guestTransport, hostTransport, isCode, newCode } from './net/transport.js';
-import { backButton, people, qr, topBar } from './ui/parts.js';
+import { backButton, people, qr, topBar, tossPicker } from './ui/parts.js';
+import { shakeControl } from './ui/shake.js';
 
 const NAME = 'ScanJam';
 const ROOM_LIFE_MS = 6 * 60 * 60 * 1000;
@@ -134,6 +135,25 @@ const command = (name, ...args) => host?.[name](...args);
 const act = (action, at) => (app.role === 'host' ? host.act(app.me, action, at) : net.send({ t: 'act', action, at }));
 const removePlayer = (p) => { if (confirm(`Take ${p.name} out of the room?`)) host.removePlayer(p.id); };
 
+// ---- tap or shake ----
+// A game marks the button that a shake presses with data-shake.
+const shake = shakeControl({
+  wanted: load('shake') === true,
+  onChange: () => app.view === 'room' && draw(),
+  onShake() {
+    const button = document.querySelector('[data-shake]:not(:disabled)');
+    if (!button || document.querySelector('dialog[open]')) return;
+    navigator.vibrate?.(60);
+    button.click();
+  },
+});
+const chooseToss = (shaking) => {
+  store('shake', shaking);
+  if (shaking) shake.on();
+  else shake.off();
+};
+const picker = (where) => tossPicker(shake, chooseToss, where);
+
 // ---- screens ----
 const pigArt = (pose, cls = '') => html`<div class="pig ${cls}">${unsafeHTML(pigSVG(pose))}</div>`;
 
@@ -238,6 +258,7 @@ const guideDialog = () => {
   return html`<dialog class="screen white" aria-label="How to play">
     ${topBar(games[game.id].name, backButton('Back to the game', close))}
     ${games[game.id].guide()}
+    ${picker('guide')}
     <div class="grow"></div>
     <div class="actions"><button class="btn" @click=${close}>Got it</button></div>
     ${over ? nothing : html`<div class="links">${app.role === 'host'
@@ -253,6 +274,7 @@ const gameScreen = (players, isHost) => {
   const stuck = isHost && state.phase !== 'over' && active && !active.online;
   return html`${games[id].view({
     state, me: app.me, players, isHost, act, command, redraw: draw,
+    shaking: shake.status === 'on', tossPicker: () => picker('turn'),
     openGuide: () => document.querySelector('dialog').showModal(),
   })}${guideDialog()}
   ${stuck ? html`<div class="notice" role="alert"><p>${active.name} has dropped out. They can come back by opening the page again.</p>

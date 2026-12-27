@@ -44,6 +44,13 @@ On your turn, roll two pigs as often as you like. Points add up in a pot. **Bank
 
 **Odds.** Per pig: plain side 35%, spot side 30.2%, back 22.4%, feet 8.8%, nose 3%, cheek 0.6%, from the table on [Wikipedia](https://en.wikipedia.org/wiki/Pass_the_Pigs). Other samples differ. No figure was found for touching pigs, so 1% is our choice. Together, about 1 roll in 5 loses the turn.
 
+## Tap or shake
+
+Each player chooses on their own phone, at the start of a turn or under **?**. The choice is remembered. Shaking only ever rolls; banking is always a tap. The button and the pigs stay tappable either way.
+
+- One shake is three firm jolts within a second. The phone must then be still for 0.4 seconds before another counts, so one long shake can't roll twice.
+- iPhones ask for motion access after a tap, and may ask again on later visits. If it's refused, or there is no sensor, the game says so and tapping carries on.
+
 ## Help for new players
 
 - **Coach card** under the pigs, about what is happening now: how a turn works, why points were lost, when you are next. The how-to card shows on a player's first turn, then stops.

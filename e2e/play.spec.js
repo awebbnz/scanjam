@@ -151,3 +151,53 @@ test('losing the connection service does not stop the room', async ({ browser })
   await startHogwash(host); // people already here can still play
   await expect(mia.getByText('Sam is rolling')).toBeVisible();
 });
+
+// Desktop browsers have no motion sensor, so play recorded-style readings into the page.
+const shakePhone = (page) => page.evaluate(async () => {
+  for (let i = 0; i < 60; i++) {
+    const x = i < 35 ? 25 * Math.sin(i / 1.5) : 0;
+    window.dispatchEvent(new DeviceMotionEvent('devicemotion', { acceleration: { x, y: 0, z: 0 } }));
+    await new Promise((done) => setTimeout(done, 16));
+  }
+});
+const asIPhone = (page, answer) => page.addInitScript((reply) => {
+  DeviceMotionEvent.requestPermission = async () => {
+    if (!navigator.userActivation.isActive) throw new DOMException('needs a tap', 'NotAllowedError');
+    window.asked = true;
+    return reply;
+  };
+}, answer);
+
+test('shaking rolls, once per shake, and only on your turn', async ({ browser }) => {
+  const [host, mia] = await Promise.all([phone(browser), phone(browser)]);
+  await asIPhone(host, 'granted');
+  await join(mia, await openRoom(host), 'Mia');
+  await startHogwash(host);
+  await shakePhone(host); // tapping is still chosen
+  await expect(host.getByRole('button', { name: 'Roll the pigs' })).toBeVisible();
+
+  await host.locator('main').getByRole('radio', { name: 'Shake to toss' }).click();
+  expect(await host.evaluate(() => window.asked)).toBe(true);
+  await shakePhone(host);
+  await expect(host.getByText(/^(\+\d+|Split!|Pig Pile!)$/)).toBeVisible();
+  const rolls = () => host.evaluate(() => JSON.parse(localStorage.getItem('scanjam.host')).room.game.state.rollId);
+  expect(await rolls()).toBe(1);
+
+  await mia.getByRole('button', { name: 'How scoring works' }).click();
+  await mia.locator('dialog').getByRole('radio', { name: 'Shake to toss' }).click();
+  await mia.getByRole('button', { name: 'Got it' }).click();
+  await shakePhone(mia);
+  expect(await rolls()).toBe(1);
+});
+
+test('refusing motion access falls back to tapping', async ({ browser }) => {
+  const [host, mia] = await Promise.all([phone(browser), phone(browser)]);
+  await asIPhone(host, 'denied');
+  await join(mia, await openRoom(host), 'Mia');
+  await startHogwash(host);
+  await host.locator('main').getByRole('radio', { name: 'Shake to toss' }).click();
+  await expect(host.locator('main').getByText('Motion access is off')).toBeVisible();
+  await expect(host.locator('main').getByRole('radio', { name: 'Tap to toss' })).toBeChecked();
+  await host.locator('.pigs').first().click(); // tapping the pigs works as well
+  await expect(host.getByText(/^(\+\d+|Split!|Pig Pile!)$/)).toBeVisible();
+});

@@ -1,4 +1,5 @@
 import { html, nothing, svg } from 'lit-html';
+import { live } from 'lit-html/directives/live.js';
 import qrcode from 'qrcode-generator';
 
 export const backButton = (label, onClick) => html`<button class="round" aria-label=${label} @click=${onClick}>
@@ -26,3 +27,16 @@ export const people = (players, me, onTap) => html`<ul class="people">${players.
   return html`<li class=${p.online ? '' : 'away'}>${onTap && p.id !== me
     ? html`<button aria-label="Remove ${p.name}" @click=${() => onTap(p)}>${face}</button>` : face}</li>`;
 })}</ul>`;
+
+const SHAKE_NOTES = {
+  waiting: 'Allow motion access if your phone asks.',
+  denied: 'Motion access is off, so tap instead. To be asked again, close this tab and reopen the game.',
+  missing: 'No motion sensor found here, so tap instead.',
+};
+
+/** Tap or shake, chosen on each phone. `where` keeps the two copies of this control apart. */
+export const tossPicker = (shake, choose, where) => html`<fieldset class="toss"><legend>Toss the pigs by</legend>
+  <div class="options">${[['Tap to toss', false], ['Shake to toss', true]].map(([label, value]) => html`<label>
+    <input type="radio" name="toss-${where}" .checked=${live((shake.status === 'on' || shake.status === 'waiting') === value)}
+      @click=${() => choose(value)}><span>${label}</span></label>`)}</div>
+  ${SHAKE_NOTES[shake.status] ? html`<p role="status">${SHAKE_NOTES[shake.status]}</p>` : nothing}</fieldset>`;
