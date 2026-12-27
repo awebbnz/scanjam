@@ -40,7 +40,7 @@ async function tossBoth(page) {
 
 const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
-for (const type of ['Classic', 'Last Orders', 'Hog Wild']) test(`three phones play a whole game of ${type}, then another`, async ({ browser }) => {
+for (const type of ['Classic', 'Last Orders', 'Hog Wild', 'Pork Scratchings']) test(`three phones play a whole game of ${type}, then another`, async ({ browser }) => {
   test.setTimeout(120_000); // a full game takes a while on GitHub's machines
   const [host, mia, tom] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
   const link = await openRoom(host);
@@ -59,7 +59,9 @@ for (const type of ['Classic', 'Last Orders', 'Hog Wild']) test(`three phones pl
       const pass = p.getByRole('button', { name: /^(Pass to|See who won)/ });
       const bank = p.getByRole('button', { name: /^Bank/ });
       const roll = p.getByRole('button', { name: /^(Roll again|Toss the)/ });
-      if (await pass.isVisible()) await tap(pass);
+      const bet = p.locator('.choices button').first();
+      if (await bet.isVisible()) await tap(bet);
+      else if (await pass.isVisible()) await tap(pass);
       else if (await bank.isVisible() && (await p.locator('.pot b').textContent({ timeout: 1000 }).catch(() => 0)) >= 20) await tap(bank);
       else if (await roll.isVisible()) await tap(roll);
       expect(await noSideScroll(p)).toBe(true);
@@ -90,7 +92,7 @@ test('a guest and then the host reload mid-game and carry on', async ({ browser 
   await expect(host.getByRole('button', { name: 'Toss the first pig' })).toBeVisible();
   await expect(mia.getByText('Lost the host’s phone')).toBeHidden({ timeout: 30_000 });
   await tossBoth(host);
-  await expect(mia.getByText(/on the line|points? gone/)).toBeVisible();
+  await expect(mia.getByText(/on the line|points? gone|no points to lose/)).toBeVisible();
 });
 
 test('host can skip and remove someone who drops out', async ({ browser }) => {
@@ -249,7 +251,7 @@ test('falls back to the relay, plays, and rejoins through it', async ({ browser 
     await host.getByRole('button', { name: 'Skip this turn' }).click();
   }
   await tossBoth(mia);
-  await expect(tom.getByText(/on the line|points? gone/)).toBeVisible();
+  await expect(tom.getByText(/on the line|points? gone|no points to lose/)).toBeVisible();
 
   await mia.reload();
   await expect(mia.getByRole('button', { name: /^(Roll again|Pass to)/ })).toBeVisible({ timeout: 15_000 });
@@ -286,17 +288,17 @@ test('everyone sees the rules of the type the host picks', async ({ browser }) =
   await host.getByRole('button', { name: 'Choose a game' }).click();
   await host.getByRole('button', { name: 'Choose', exact: true }).click();
   await expect(mia.getByText('Sam is choosing')).toBeVisible();
-  for (const [type, goal] of [['Classic', '100 points'], ['Swift Half', '50 points'], ['Last Orders', '5 turns each'], ['Hog Wild', '200 points']]) {
+  for (const [type, goal] of [['Classic', '100 points'], ['Swift Half', '50 points'], ['Last Orders', '5 turns each'], ['Hog Wild', '200 points'], ['Pork Scratchings', 'First to 100']]) {
     await host.getByRole('button', { name: type }).click();
     await expect(mia.getByRole('heading', { name: type })).toBeVisible();
     await expect(mia.locator('.goal')).toContainText(goal);
     expect(await noSideScroll(mia)).toBe(true);
-    if (type !== 'Hog Wild') await host.getByRole('button', { name: 'Back to game types' }).click();
+    if (type !== 'Pork Scratchings') await host.getByRole('button', { name: 'Back to game types' }).click();
   }
   await host.getByRole('button', { name: 'Start the game' }).click();
-  await expect(mia.getByText('Hog Wild @ The White Swan')).toBeVisible();
+  await expect(mia.getByText('Pork Scratchings @ The White Swan')).toBeVisible();
   await mia.getByRole('button', { name: 'How scoring works' }).click();
-  await expect(mia.locator('dialog').getByText('Rolls get bigger')).toBeVisible();
+  await expect(mia.locator('dialog').getByText('What bets win')).toBeVisible();
 });
 
 test('tossing one pig at a time, with the result held back', async ({ browser }) => {
@@ -309,5 +311,25 @@ test('tossing one pig at a time, with the result held back', async ({ browser })
   await host.reload(); // still halfway through afterwards
   await host.getByRole('button', { name: 'Toss the second pig' }).click();
   await expect(host.getByText(/^(\+\d+|Split!|Pig Pile!)$/)).toBeVisible();
-  await expect(mia.getByText(/on the line|points? gone/)).toBeVisible();
+  await expect(mia.getByText(/on the line|points? gone|no points to lose/)).toBeVisible();
+});
+
+test('secret bets on the second pig', async ({ browser }) => {
+  const [host, mia, tom] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
+  const link = await openRoom(host);
+  await join(mia, link, 'Mia');
+  await join(tom, link, 'Tom');
+  await startHogwash(host, 'Pork Scratchings');
+  await host.getByRole('button', { name: 'Toss the first pig' }).click();
+  await expect(host.getByText('0 of 2 decided')).toBeVisible();
+  await expect(host.getByRole('button', { name: 'Bets are open' })).toBeDisabled();
+  await mia.getByRole('radio', { name: 'A pint (4)' }).click();
+  await mia.getByRole('button', { name: 'Back Flop win 14' }).click();
+  await expect(mia.getByText('A pint on Back Flop')).toBeVisible();
+  await expect(host.getByText('1 of 2 decided')).toBeVisible();
+  await expect(tom.getByText('A pint on')).toBeHidden();
+  await tom.getByRole('button', { name: 'No bet' }).click();
+  await host.getByRole('button', { name: 'Toss the second pig' }).click();
+  for (const p of [host, tom]) await expect(p.locator('.results')).toHaveText(/^\s*Mia: Back Flop (\+14|−4)\s*$/);
+  await expect(mia.locator('.results')).toContainText('You: Back Flop');
 });

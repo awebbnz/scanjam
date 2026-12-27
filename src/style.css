@@ -28,7 +28,7 @@ i { font-style: normal; }
 .small { font-size: 16px; }
 form { flex: 1; display: flex; flex-direction: column; gap: 10px; }
 
-.bar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.bar { display: flex; gap: 10px; align-items: center; justify-content: space-between; min-height: 48px; }
 .bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gap { width: 48px; flex: none; }
 .title { overflow-wrap: anywhere; text-wrap: balance; }
@@ -148,6 +148,16 @@ dialog .round { background: #f1ebf2; }
 .guide p { font-size: 17px; }
 dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom)); }
 .hope { text-wrap: balance; }
+.bet { display: flex; flex-direction: column; gap: 8px; padding: 14px; } .bet h2 { font-size: 21px; text-align: center; }
+.bet .options input:checked + span { background: var(--yellow); }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choices button { min-height: 52px; border: 0; border-radius: 14px; background: var(--ink); color: #fff; font: inherit; font-size: 16px; line-height: 1.2; padding: 4px; cursor: pointer; }
+.choices b { display: block; font: 19px/1.1 var(--display); }
+.choices .none { background: #f1ebf2; color: var(--ink); } .choices .none:nth-child(odd) { grid-column: 1 / -1; min-height: 44px; }
+.guide tbody th:not(:has(div)) { padding: 6px 0; }
+.clock { height: 6px; border-radius: 99px; background: var(--ink); transform-origin: left; }
+.results { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.results li { background: #ffffff8c; border-radius: 99px; padding: 4px 12px; font-size: 16px; } .results .won { background: var(--yellow); }
 .guide { display: flex; flex-direction: column; gap: 12px; }
 .guide .goal { font-size: 21px; padding: 0; text-wrap: balance; }
 .guide h2 { padding-top: 6px; }
@@ -189,10 +199,12 @@ dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom));
 @media (prefers-reduced-motion: no-preference) {
   .tumble { animation: tumble .9s cubic-bezier(.3, .1, .5, 1); }
   .tumble.late { animation-name: tumble-back; }
+  .clock { animation: drain linear forwards; }
   .land { animation: land .25s ease-out; }
   .hop { animation: hop .5s ease-in-out 4 alternate; }
 }
 @keyframes tumble { 40% { transform: translateY(-120px) rotate(-320deg); } 75% { transform: translateY(0) rotate(-680deg); } 86% { transform: translateY(-24px) rotate(-720deg); } 100% { transform: rotate(-720deg); } }
 @keyframes tumble-back { 45% { transform: translateY(-150px) rotate(290deg); } 80% { transform: translateY(0) rotate(660deg); } 90% { transform: translateY(-18px) rotate(720deg); } 100% { transform: rotate(720deg); } }
+@keyframes drain { to { transform: scaleX(0); } }
 @keyframes land { from { transform: scale(1.12, .86); } }
 @keyframes hop { to { transform: translateY(-26px); } }

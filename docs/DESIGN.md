@@ -53,6 +53,7 @@ On your turn, roll two pigs as often as you like. Points add up in a pot. **Bank
 | Classic | Someone banks 100 | The standard rules |
 | Swift Half | Someone banks 50 | Takes less than half the rolls of Classic |
 | Last Orders | Everyone has had 5 turns | Highest score wins. If the leaders are level, only they play on, one more turn each, until one is ahead |
+| Pork Scratchings | Someone banks to reach 100 | Everyone starts with 20 and bets secretly on other people's second pig (below) |
 | Hog Wild | Someone banks 200 | Each scoring roll in a turn is multiplied: ×1, ×2, ×3 and so on. It starts again every turn |
 
 Targets were set by simulating thousands of four-player games: Hog Wild to 200 lasts slightly less than Classic. "Play again" keeps the type and moves the starting player round. To add a type, edit `MODES` in `rules.js` and `ABOUT` in `view.js`.
@@ -77,6 +78,14 @@ Hogwash pigs are always tossed one after the other, with a tap or a shake for ea
 - The second pig isn't sent to any phone until it is tossed, and even the host's screen doesn't show it.
 
 It applies to all four Hogwash types. Tests play the same games both ways and check that the results are identical.
+
+## Pork Scratchings: secret bets
+
+- Betting opens once per turn, after the first pig of the turn's first roll. Everyone else with at least 2 points can bet a half (2) or a pint (4), or choose "No bet". A bet can't be changed.
+- The roller can toss the second pig once everyone has decided, or after 15 seconds.
+- Any side wins half the stake, Split or Same Side 2×, Back Flop 3.5×, "Feet or better" 7×. A simulation of 2 million rolls put every bet within about 10% of fair. Losing costs the stake, and a Pig Pile beats every bet.
+- Bets never touch the roller's score. They can take someone past 100, but winning still takes a bank on your own turn.
+- Each phone is sent only its own bet. For the others, it is told only that they have decided. The host's phone holds all of them, as it runs the game, but doesn't show them.
 
 ## Help for new players
 

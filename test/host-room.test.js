@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/games/hogwash/view.js', () => ({ art: null, guide: null, view: null, modes: [{ id: 'classic' }, { id: 'wild' }] })); // screens need a browser
+vi.mock('../src/games/hogwash/view.js', () => ({ art: null, guide: null, view: null, modes: [{ id: 'classic' }, { id: 'wild' }, { id: 'scratchings' }] })); // screens need a browser
 const { HostRoom, MAX_PLAYERS } = await import('../src/net/host-room.js');
 
 const tokenFor = (name) => name.padEnd(16, '-');
@@ -123,6 +123,24 @@ describe('playing', () => {
     room.changed();
     expect(last('g1').room.game.state).toMatchObject({ phase: 'half', first: 'back' });
     expect(JSON.stringify(last('g1'))).not.toContain('nose');
+  });
+  it('keeps bets secret, and closes them by itself', () => {
+    vi.useFakeTimers();
+    try {
+      const { room, join, last } = setup();
+      join('g1');
+      join('g2');
+      play(room, 'scratchings');
+      room.act('p1', 'toss', 0);
+      room.receive('g1', { t: 'act', action: 'bet:back:pint', at: 1 });
+      expect(last('g1').room.game.state.bets.p2).toEqual({ on: 'back', stake: 4 });
+      expect(last('g2').room.game.state.bets).toEqual({ p2: 'in', p3: null });
+      expect(room.onChange.mock.lastCall[0].game.state.bets).toEqual({ p2: 'in', p3: null });
+      vi.advanceTimersByTime(14_000);
+      expect(room.data.game.state.phase).toBe('betting');
+      vi.advanceTimersByTime(1_100);
+      expect(last('g2').room.game.state.phase).toBe('half');
+    } finally { vi.useRealTimers(); }
   });
   it('leaving mid-game hands the win to the last player', () => {
     const { room, join } = setup();

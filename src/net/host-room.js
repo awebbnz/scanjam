@@ -28,10 +28,10 @@ export class HostRoom {
 
   save() { return this.data; }
 
-  /** What everyone may see. Rejoin tokens stay on this phone. */
-  snapshot() {
+  /** What one player may see. Rejoin tokens stay on this phone. */
+  snapshot(playerId = this.data.hostId) {
     const { code, pub, hostId, screen, players, choice, game } = this.data;
-    const shown = game && { ...game, state: games[game.id].visible(game.state) };
+    const shown = game && { ...game, state: games[game.id].visible(game.state, playerId) };
     return { code, pub, hostId, screen, choice, game: shown, players: players.map(({ token, ...p }) => p) };
   }
 
@@ -128,6 +128,7 @@ export class HostRoom {
   }
 
   closeRoom() {
+    clearTimeout(this.timer);
     for (const connId of this.conns.keys()) this.send(connId, { t: 'closed' });
   }
 
@@ -178,12 +179,22 @@ export class HostRoom {
     this.changed();
   }
 
+  /** Let a game move on by itself, such as when betting time runs out. */
+  watchClock() {
+    const { game } = this.data;
+    const due = game && games[game.id].deadline(game.state);
+    if (due?.key === this.timerKey) return;
+    clearTimeout(this.timer);
+    this.timerKey = due?.key;
+    if (due) this.timer = setTimeout(() => this.data.game && this.setGame(due.then(this.data.game.state)), due.ms);
+  }
+
   changed() {
-    const room = this.snapshot();
+    this.watchClock();
     for (const [connId, conn] of this.conns) {
-      if (conn.playerId) this.send(connId, { t: 'room', you: conn.playerId, room });
+      if (conn.playerId) this.send(connId, { t: 'room', you: conn.playerId, room: this.snapshot(conn.playerId) });
       else if (conn.token) this.send(connId, this.info());
     }
-    this.onChange(room);
+    this.onChange(this.snapshot());
   }
 }

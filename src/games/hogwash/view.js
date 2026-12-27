@@ -1,7 +1,8 @@
 import { html, nothing } from 'lit-html';
+import { live } from 'lit-html/directives/live.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { pigSVG } from './pigs.js';
-import { act as play, currentPlayer, MODES, POSES, skipTurn } from './rules.js';
+import { act as play, BET_MS, BETS, betsOn, currentPlayer, MODES, POSES, skipTurn, STAKES } from './rules.js';
 import { helpButton } from '../../ui/parts.js';
 
 const ROLL_MS = 900; // matches .tumble in style.css
@@ -11,6 +12,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 // What this phone is showing. It lags the real state while the pigs are in the air, so the
 // score never gives the result away early.
 let shown = null;
+let size = 'half'; // the stake this phone has picked
 let timer = null;
 let flight = null; // the pigs while something is in the air: a pose, 'waiting' or 'air' for each
 let knowsHow = localStorage.getItem(HOWTO_KEY) === 'yes';
@@ -19,8 +21,8 @@ function settle(state, redraw) {
   const rolled = shown && state.rollId > shown.rollId && (state.last || state.first);
   if (timer) return;
   if (!rolled || calm.matches) { shown = state; return; }
-  if (state.phase === 'half') flight = ['air', 'waiting'];
-  else flight = shown.phase === 'half' ? [shown.first, 'air'] : ['air', 'air'];
+  if (state.first) flight = ['air', 'waiting'];
+  else flight = shown.first ? [shown.first, 'air'] : ['air', 'air'];
   timer = setTimeout(() => { timer = null; shown = null; redraw(); }, ROLL_MS);
 }
 
@@ -34,7 +36,7 @@ const pigs = (g, rolling, onTap) => {
     pose === 'air' ? `tumble ${i ? 'late' : ''}` : pose === 'waiting' ? 'waiting' : '',
   ));
   if (rolling) return html`<div class="pigs">${each(flight)}</div>`;
-  if (g.phase === 'half') return html`<div class="pigs half" @click=${onTap ?? null}>${each([g.first, 'waiting'])}</div>`;
+  if (g.first) return html`<div class="pigs half" @click=${onTap ?? null}>${each([g.first, 'waiting'])}</div>`;
   const { last } = g;
   const [a, b] = last?.pigs ?? ['feet', 'feet'];
   return html`<div class="pigs ${last?.touching ? 'touching' : ''} ${last ? 'land' : ''}" @click=${onTap ?? null}>${pig(a, 'pink')}${pig(b, 'peach')}</div>`;
@@ -65,7 +67,8 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
   const scores = html`<ol class="scores" aria-label="Scores">${g.order.map((id) => html`
     <li class=${id === active ? 'active' : ''} aria-current=${id === active ? 'true' : nothing}>
       <span>${id === me ? 'You' : name(id)}</span><b>${g.scores[id]}</b></li>`)}</ol>`;
-  const half = g.phase === 'half';
+  const betting = g.phase === 'betting' && !rolling;
+  const half = Boolean(g.first); // one pig down, whether or not bets are open
   const lost = g.phase === 'lost' && !rolling;
   const pile = g.last?.kind === 'pile';
   const { climb, turns } = MODES[g.mode];
@@ -86,10 +89,10 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
   const headline = () => {
     if (rolling) return html`<h1 class="mid">${mine ? (flight.every((pose) => pose === 'air') ? 'Here they go' : 'Here it goes') : `${name(active)} rolls`}</h1>`;
     if (lost) return html`<h1 class="huge">${pile ? 'Pig Pile!' : 'Split!'}</h1>
-      <p class="sub">${mine ? '' : `${name(active)}: `}${g.lost} ${g.lost === 1 ? 'point' : 'points'} gone</p>`;
+      <p class="sub">${mine ? '' : `${name(active)}: `}${g.lost ? `${g.lost} ${g.lost === 1 ? 'point' : 'points'} gone` : 'no points to lose'}</p>`;
     if (half) {
       return html`<h1 class="mid">${firstName()}…</h1><p class="hope">${firstHope()}</p>
-        ${mine ? nothing : html`<p>${name(active)} has one pig to go</p>`}`;
+        ${mine || betting ? nothing : html`<p>${name(active)} has one pig to go</p>`}`;
     }
     if (!mine) return html`<h1 class="mid">${name(active)} is rolling</h1>
       ${g.last ? html`<p class="big">${g.pot}</p><p>on the line this turn</p>` : nothing}`;
@@ -97,8 +100,38 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
     return html`<h1 class="huge">+${g.last.points}</h1><p class="sub">${rolled()}</p>`;
   };
 
+  const betClock = () => html`<div class="clock" style="animation-duration:${BET_MS}ms"></div>`;
+  const stakeName = (stake) => (stake === STAKES.pint ? 'A pint' : 'A half');
+
+  const betCard = () => {
+    const pint = size === 'pint' && g.scores[me] >= STAKES.pint;
+    const stake = pint ? 'pint' : 'half';
+    return html`<div class="card bet"><h2>Bet on pig two</h2>${betClock()}
+      <fieldset class="toss"><legend>Your stake</legend><div class="options">${Object.entries(STAKES).map(([id, points]) => html`<label>
+        <input type="radio" name="stake" .checked=${live(id === stake)} ?disabled=${g.scores[me] < points}
+          @click=${() => { size = id; redraw(); }}><span>${stakeName(points)} (${points})</span></label>`)}</div></fieldset>
+      <div class="choices">${betsOn(g.first).map((on) => html`<button @click=${send(`bet:${on}:${stake}`)}>
+        <b>${BETS[on].name}</b><span>win ${STAKES[stake] * BETS[on].pays}</span></button>`)}
+        <button class="none" @click=${send('bet:none')}>No bet</button></div></div>`;
+  };
+
+  const myBet = () => {
+    if (!g.bets) return nothing;
+    const bet = g.bets[me];
+    if (bet?.on) return coach(`${stakeName(bet.stake)} on ${BETS[bet.on].name}`, `Win ${bet.stake * BETS[bet.on].pays} or lose ${bet.stake}. ${betting ? 'Waiting for the other bets.' : `${name(active)} tosses next.`}`);
+    if (bet) return coach('No bet this time', betting ? 'Waiting for the other bets.' : 'Sit back and watch.');
+    return Object.hasOwn(g.bets, me) ? coach('Bets are closed', 'You can bet again next turn.')
+      : coach('No points to bet', `You need at least ${STAKES.half}. Bank some on your turn.`);
+  };
+
+  const betResults = () => (rolling || !g.results?.length ? nothing : html`<ul class="results" aria-label="Bets">${
+    g.results.map(({ id, on, change }) => html`<li class=${change > 0 ? 'won' : ''}>
+      ${id === me ? 'You' : name(id)}: ${BETS[on].name} <b>${change > 0 ? '+' : '−'}${Math.abs(change)}</b></li>`)}</ul>`);
+
   const waitTip = () => {
     if (!playing) return coach('You’re in the next game', 'This one had already started. Watch and learn.');
+    if (betting && g.bets[me] === null) return betCard();
+    if (half && g.bets) return myBet();
     const total = g.scores[active] + g.pot;
     const text = g.pot && !lost && !half
       ? `Banking now would ${play(g, active, 'bank', g.rollId).winner === active ? `win it for ${name(active)}.` : `put ${name(active)} on ${total}.`}`
@@ -123,6 +156,11 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
         ? coach('What happened?', 'The pigs are touching. That wipes your banked points too. It’s rare, about 1 roll in 100.')
         : coach('What happened?', `One pig shows its spot and the other doesn’t. That ends your turn. ${safe ? `The ${safe} you banked earlier ${safe === 1 ? 'is' : 'are'} safe.` : 'You had nothing banked yet.'}`)}
         <div class="actions"><button class="btn tall" @click=${send('pass')}>${after.phase === 'over' ? 'See who won' : `Pass to ${name(currentPlayer(after))}`}</button></div>`;
+    }
+    if (betting) {
+      const all = Object.values(g.bets);
+      return html`<p class="centre">${all.filter(Boolean).length} of ${all.length} decided</p>${betClock()}
+        <div class="actions"><button class="btn tall" disabled>Bets are open…</button></div>`;
     }
     if (half) {
       return html`${g.pot ? html`<div class="card pot"><span>Not banked yet</span><b>${g.pot}</b></div>` : nothing}
@@ -156,7 +194,8 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
     ${scores}
     ${round ? html`<p class="centre turns">${round}</p>` : nothing}
     <div class="headline" role="status">${headline()}</div>
-    ${pigs(g, rolling, mine && (g.phase === 'rolling' || half) ? send('toss') : null)}
+    ${pigs(g, rolling, mine && (g.phase === 'rolling' || g.phase === 'half') ? send('toss') : null)}
+    ${betResults()}
     ${controls()}
   </main>`;
 }
@@ -208,14 +247,27 @@ const ABOUT = {
     goal: 'First to bank 200 points wins.',
     twist: ['Rolls get bigger', 'Your first roll counts once, your second counts double, your third triple, and so on. A Back Flop is 5 on your first roll and 15 on your third. It starts again each turn.'],
   },
+  scratchings: {
+    tag: 'Secret bets',
+    blurb: 'Bet on other people’s pigs. First to 100.',
+    goal: 'First to 100 wins. Everyone starts with 20.',
+    twist: ['Bet on pig two', 'When the first pig of someone’s turn lands, everyone else has 15 seconds to secretly bet on the second. A half is 2 points, a pint is 4. Get it wrong and you lose your stake.'],
+    extra: () => html`<h2>What bets win</h2>
+      <table><thead><tr><th scope="col">Pig two lands</th><th scope="col">Half</th><th scope="col">Pint</th></tr></thead>
+        <tbody>${Object.values(BETS).map(({ name, pays }) => html`<tr><th scope="row">${name}</th>
+          <td>${STAKES.half * pays}</td><td>${STAKES.pint * pays}</td></tr>`)}</tbody></table>
+      <p>“Feet or better” is On Its Feet, Nose Dive or Cheeky Lean. A Pig Pile beats every bet.</p>
+      <p>Bets can take you past 100, but you have to bank on your own turn to win.</p>`,
+  },
 };
 export const modes = Object.entries(ABOUT).map(([id, { tag, blurb }]) => ({ id, name: MODES[id].name, tag, blurb }));
 
 export const guide = (mode) => {
-  const { goal, twist } = ABOUT[mode];
+  const { goal, twist, extra } = ABOUT[mode];
   return html`<div class="guide"><h1>${MODES[mode].name}</h1>
   <p class="lead goal">${goal}</p>
   ${twist ? html`<div class="card twist"><h2>${twist[0]}</h2><p>${twist[1]}</p></div>` : nothing}
+  ${extra?.() ?? nothing}
   <h2>On your turn</h2>
   <ol class="steps"><li>Toss the pigs, one at a time. Points for how both land go in your pot.</li>
     <li>Roll again to add more, or bank the pot to keep it and pass the turn.</li>

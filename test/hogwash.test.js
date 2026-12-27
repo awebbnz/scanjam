@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  act, createGame, currentPlayer, removePlayer, MODES, rollPigs, scoreRoll, skipTurn, visible,
+  act, createGame, currentPlayer, removePlayer, MODES, rollPigs, scoreRoll, skipTurn, visible, BETS, betsOn, closeBets, deadline,
 } from '../src/games/hogwash/rules.js';
 
 // Random source that replays fixed values: [touching?, pig one, pig two]
@@ -123,7 +123,8 @@ describe('game types', () => {
 describe('one pig at a time', () => {
   const seeded = (s) => () => ((s = (s * 48271) % 2147483647) / 2147483647);
 
-  it.each(Object.keys(MODES))('gives exactly the same %s games as tossing both', (mode) => {
+  // Pork Scratchings pauses for bets, so it has no both-at-once version to compare with.
+  it.each(Object.keys(MODES).filter((mode) => !MODES[mode].bets))('gives exactly the same %s games as tossing both', (mode) => {
     const play = (seed, separately) => {
       const random = seeded(seed);
       let g = createGame(['a', 'b'], { mode });
@@ -155,6 +156,77 @@ describe('one pig at a time', () => {
   it('skipping halfway does not dodge a pile', () => {
     const start = { ...createGame(['a', 'b']), scores: { a: 60, b: 0 } };
     expect(skipTurn(act(start, 'a', 'toss', 0, pile()))).toMatchObject({ turn: 1, scores: { a: 0 } });
+  });
+});
+
+describe('Pork Scratchings', () => {
+  const held = (a, b, touching = false) => ({ pigs: [a, b], touching, ...scoreRoll(a, b, touching) });
+  const open = (a, b, extra) => ({
+    ...createGame(['a', 'b', 'c'], { mode: 'scratchings' }), phase: 'betting', first: a, held: held(a, b), rollId: 1, bets: { b: null, c: null }, ...extra,
+  });
+  const bet = (g, id, what) => act(g, id, `bet:${what}`, g.rollId);
+  const toss = (g) => act(g, 'a', 'toss', g.rollId);
+
+  it('opens bets on the first roll of a turn only, for those who can pay', () => {
+    const start = createGame(['a', 'b', 'c'], { mode: 'scratchings' });
+    expect(start.scores).toEqual({ a: 20, b: 20, c: 20 });
+    const poor = { ...start, scores: { a: 0, b: 20, c: 1 } };
+    expect(act(poor, 'a', 'toss', 0, Math.random)).toMatchObject({ phase: 'betting', bets: { b: null } });
+    expect(act({ ...start, scores: { a: 20, b: 0, c: 0 } }, 'a', 'toss', 0, Math.random).phase).toBe('half');
+    expect(act({ ...start, streak: 1, pot: 5 }, 'a', 'toss', 0, Math.random)).toMatchObject({ phase: 'half', bets: null });
+  });
+  it('waits for everyone, then pays winners and charges losers, not the roller', () => {
+    let g = bet(open('sideSpot', 'sidePlain'), 'b', 'split:pint');
+    expect(toss(g)).toBe(g);
+    g = bet(g, 'c', 'back:half');
+    expect(g.phase).toBe('half');
+    expect(toss(g)).toMatchObject({ phase: 'lost', scores: { a: 20, b: 28, c: 18 }, bets: null,
+      results: [{ id: 'b', change: 8 }, { id: 'c', change: -2 }] });
+  });
+  it('rejects bets that are changed, unaffordable, made up, or by the roller', () => {
+    const g = open('back', 'back', { scores: { a: 20, b: 3, c: 20 } });
+    for (const what of ['back:pint', 'split:half', 'constructor:half', 'back:toString', 'back', '']) expect(bet(g, 'b', what)).toBe(g);
+    expect(bet(g, 'a', 'back:half')).toBe(g);
+    const placed = bet(g, 'b', 'back:half');
+    expect(bet(placed, 'b', 'better:half')).toBe(placed);
+    expect(act(g, 'b', 'bet:back:half', 0)).toBe(g);
+  });
+  it('a pile beats every bet', () => {
+    const g = bet(bet(open('back', 'back', { held: held('back', 'back', true) }), 'b', 'back:pint'), 'c', 'none');
+    expect(toss(g)).toMatchObject({ scores: { a: 0, b: 16, c: 20 }, results: [{ id: 'b', change: -4 }] });
+  });
+  it('shows each player only their own bet', () => {
+    const g = bet(open('back', 'nose'), 'b', 'better:pint');
+    expect(visible(g, 'b').bets.b).toEqual({ on: 'better', stake: 4 });
+    for (const id of ['a', 'c']) expect(visible(g, id).bets).toEqual({ b: 'in', c: null });
+  });
+  it('closes after a while, or when the last undecided player leaves', () => {
+    const g = bet(open('back', 'back'), 'b', 'back:half');
+    expect(deadline(g).then(g).phase).toBe('half');
+    expect(deadline(closeBets(g))).toBeNull();
+    expect(removePlayer(g, 'c').phase).toBe('half');
+    expect(toss(closeBets(g)).results).toHaveLength(1);
+  });
+  it('bets alone cannot win the game', () => {
+    let g = bet(bet(open('back', 'feet', { scores: { a: 20, b: 95, c: 20 } }), 'b', 'better:pint'), 'c', 'none');
+    g = toss(g);
+    expect(g).toMatchObject({ phase: 'rolling', scores: { b: 123 }, winner: null });
+    g = act(g, 'a', 'bank', g.rollId);
+    expect(act({ ...g, pot: 1 }, 'b', 'bank', g.rollId)).toMatchObject({ phase: 'over', winner: 'b' });
+  });
+  it('pays close to fair odds', () => {
+    let seed = 7;
+    const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const tally = {};
+    for (let i = 0; i < 300_000; i++) {
+      const { pigs: [first, second], kind } = rollPigs(random);
+      for (const on of betsOn(first)) {
+        const t = tally[`${first} ${on}`] ??= { n: 0, sum: 0 };
+        t.n += 1;
+        t.sum += kind !== 'pile' && BETS[on].wins(first, second) ? BETS[on].pays : -1;
+      }
+    }
+    for (const [key, { n, sum }] of Object.entries(tally)) if (n > 20_000) expect(Math.abs(sum / n), key).toBeLessThan(0.13);
   });
 });
 
