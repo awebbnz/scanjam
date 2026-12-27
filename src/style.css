@@ -168,6 +168,8 @@ dialog p { font-size: 17px; }
   .ranks li { min-height: 50px; }
 }
 
+@media (max-height: 600px) { .qr { width: 25vh; } }
+
 @media (prefers-reduced-motion: no-preference) {
   .tumble { animation: tumble 1.1s cubic-bezier(.3, .1, .5, 1); }
   .tumble.late { animation-name: tumble-back; }

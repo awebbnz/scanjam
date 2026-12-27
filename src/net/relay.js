@@ -6,7 +6,6 @@ import { mqttClient } from './mqtt.js';
 export const RELAYS = import.meta.env?.VITE_RELAYS ? JSON.parse(import.meta.env.VITE_RELAYS) : [
   'wss://broker.emqx.io:8084/mqtt',
   'wss://broker.hivemq.com:8884/mqtt',
-  'wss://mqtt.eclipseprojects.io:443/mqtt', // a normal web port, for networks that block the others
 ];
 const PING_MS = 3000;
 const DEAD_MS = 12000;

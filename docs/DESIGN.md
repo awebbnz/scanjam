@@ -84,9 +84,9 @@ The host's phone is in charge: it holds the state, rolls the pigs and checks who
 | Host's screen sleeps | The site asks the phone to stay awake during play. |
 | Host closes the page | The game pauses. Reopening it on the same phone restores the room. If they don't return, the game ends. |
 | Networks won't allow a direct connection | After 4 seconds the guest also tries the relay, and keeps whichever connects first. Mobile data and pub or guest Wi-Fi are the likeliest to need it. |
-| PeerJS's free service is down | The relay carries everyone. If both are down, no one new can join. Neither has an uptime guarantee. |
+| PeerJS's free service is down | The relay carries everyone. If both are down, no one new can join. Neither has an uptime guarantee. The relays use ports 8084 and 8884, which a strict network could also block. |
 
-**The relay** passes messages through three free public MQTT servers (EMQX, HiveMQ, Eclipse), meant for testing and light use. Messages are encrypted with a key made from the pub's code. A four-character code can be guessed by someone determined, so treat it as privacy from passers-by, not real security. Only names, colours, scores and rejoin codes travel this way.
+**The relay** passes messages through two free public MQTT servers (EMQX, HiveMQ), meant for testing and light use. Messages are encrypted with a key made from the pub's code. A four-character code can be guessed by someone determined, so treat it as privacy from passers-by, not real security. Only names, colours, scores and rejoin codes travel this way.
 
 The host's lobby shows which routes are ready. That tests the host's own connection only: whether a guest can connect directly depends on both networks, so each guest finds out by trying.
 
