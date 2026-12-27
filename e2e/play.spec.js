@@ -122,3 +122,29 @@ test('the result stays hidden until the pigs land', async ({ browser }) => {
   await expect(host.getByText('Here they go')).toBeVisible();
   await expect(host.getByText(/^(\+\d+|Split!|Pig Pile!)$/)).toBeVisible();
 });
+
+test('losing the connection service does not stop the room', async ({ browser }) => {
+  const [host, mia, tom] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
+  let down = false;
+  const sockets = [];
+  await host.routeWebSocket(/peerjs/, (ws) => {
+    if (down) ws.close();
+    else sockets.push(ws, ws.connectToServer());
+  });
+  const link = await openRoom(host);
+  await join(mia, link, 'Mia');
+  down = true;
+  for (const ws of sockets) await ws.close();
+  await expect(host.getByText('Can’t reach the connection service')).toBeVisible();
+
+  down = false;
+  await expect(host.getByText('Keep this phone open')).toBeVisible({ timeout: 15_000 });
+  await join(tom, link, 'Tom');
+  await expect(host.getByText('3 players in')).toBeVisible();
+
+  down = true;
+  for (const ws of sockets) await ws.close();
+  await expect(host.getByText('Can’t reach the connection service')).toBeVisible();
+  await startHogwash(host); // people already here can still play
+  await expect(mia.getByText('Sam is rolling')).toBeVisible();
+});

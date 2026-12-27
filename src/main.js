@@ -206,7 +206,9 @@ const lobbyScreen = (players, isHost) => {
     ${people(players, app.me, isHost ? removePlayer : null)}
     <div class="grow"></div>
     ${isHost ? html`<div class="actions"><button class="btn" ?disabled=${online < 2} @click=${() => command('showGames')}>${online < 2 ? 'Waiting for players' : 'Choose a game'}</button>
-      <p class="centre small">Keep this phone open. It runs the room.</p></div>`
+      <p class="centre small" role="status">${app.status === 'offline'
+        ? 'Can’t reach the connection service. New players can’t join until it’s back.'
+        : 'Keep this phone open. It runs the room.'}</p></div>`
     : html`<p class="centre">Waiting for ${hostName} to choose a game.</p>`}
   </main>`;
 };
@@ -263,9 +265,6 @@ const connectionNotice = () => {
   if (app.role === 'guest' && app.status !== 'open') {
     return html`<div class="notice" role="alert"><p>Lost the host’s phone. Trying to get back in…</p>
       <div class="links"><button @click=${leaveRoom}>Leave room</button></div></div>`;
-  }
-  if (app.role === 'host' && app.status === 'offline' && app.room.screen === 'lobby') {
-    return html`<div class="notice" role="alert"><p>Can’t reach the connection service. New players can’t join until it’s back.</p></div>`;
   }
   return nothing;
 };

@@ -35,7 +35,12 @@ export function hostTransport(code, { onStatus, onMessage, onGone }) {
     peer = new Peer(PREFIX + code, peerOptions);
     peer.on('open', () => onStatus('open'));
     peer.on('disconnected', () => !stopped && onStatus('offline'));
-    peer.on('error', (e) => !stopped && onStatus(e.type === 'unavailable-id' ? 'taken' : 'offline'));
+    peer.on('error', (e) => {
+      if (stopped) return;
+      if (e.type === 'unavailable-id') onStatus('taken');
+      // One guest failing to connect also lands here. That doesn't mean the service is down.
+      else if (peer.disconnected || peer.destroyed) onStatus('offline');
+    });
     peer.on('connection', (conn) => {
       const id = `c${nextConn++}`; // our own id: the guest picks connectionId, so don't trust it
       conn.on('open', () => conns.set(id, { conn, seen: Date.now() }));
