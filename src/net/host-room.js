@@ -8,18 +8,20 @@ export const COLOURS = [
   ['Lilac', '#cdb8ff'], ['Mint', '#7be0b0'], ['Coral', '#ff8b73'], ['Grey', '#d9d2dc'],
 ];
 
-export const cleanName = (name) => String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 12);
+const tidy = (text, max) => String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+export const cleanName = (name) => tidy(name, 12);
+export const cleanPub = (pub) => tidy(pub, 24);
 
 export class HostRoom {
-  /** Pass `saved` (from save()) to restore a room, or `code` and `profile` to open a new one. */
-  constructor({ code, profile, saved, send, close, random, onChange }) {
+  /** Pass `saved` (from save()) to restore a room, or `code`, `pub` and `profile` to open a new one. */
+  constructor({ code, pub, profile, saved, send, close, random, onChange }) {
     Object.assign(this, { send, close, random, onChange });
     this.conns = new Map(); // connection id -> { playerId, token }
     if (saved) {
       this.data = structuredClone(saved);
       for (const p of this.data.players) p.online = p.id === this.data.hostId;
     } else {
-      this.data = { code, hostId: 'p1', nextId: 1, played: 0, screen: 'lobby', players: [], game: null };
+      this.data = { code, pub: cleanPub(pub), hostId: 'p1', nextId: 1, played: 0, screen: 'lobby', players: [], game: null };
       this.addPlayer(profile, null);
     }
   }
@@ -28,8 +30,8 @@ export class HostRoom {
 
   /** What everyone may see. Rejoin tokens stay on this phone. */
   snapshot() {
-    const { code, hostId, screen, players, game } = this.data;
-    return { code, hostId, screen, game, players: players.map(({ token, ...p }) => p) };
+    const { code, pub, hostId, screen, players, game } = this.data;
+    return { code, pub, hostId, screen, game, players: players.map(({ token, ...p }) => p) };
   }
 
   // ---- messages from guests ----
@@ -117,6 +119,8 @@ export class HostRoom {
   info() {
     return {
       t: 'info',
+      pub: this.data.pub,
+      host: this.player(this.data.hostId).name,
       taken: this.data.players.map((p) => p.colour),
       full: this.data.players.length >= MAX_PLAYERS,
     };

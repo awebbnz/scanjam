@@ -21,6 +21,9 @@ export function qr(text) {
     data-link=${text}>${svg`<path d=${d} fill="#2a1230" shape-rendering="crispEdges"/>`}</svg>`;
 }
 
+/** The pub's name, hung up like a sign. */
+export const pubSign = (pub) => html`<div class="sign"><h1>${pub}</h1></div>`;
+
 export const people = (players, me, onTap) => html`<ul class="people">${players.map((p) => {
   const face = html`<i class="dot" style="background:${p.hex}">${p.name[0]}</i><span>${p.name}${p.id === me ? ' (you)' : ''}</span>
     ${p.online ? nothing : html`<small>offline</small>`}`;

@@ -19,11 +19,17 @@ Remaining choices are made without check-ins, unless one would cost money, need 
 
 ## Flow
 
-1. **Home**: start a room or join one.
-2. **Lobby** (host): QR code, four-character room code, players appearing as they join.
+1. **Home**: open a pub or join one. The host enters their name, the pub's name and a colour.
+2. **Lobby** (host): pub sign, QR code, four-character room code, players appearing as they join.
 3. **Join** (guest): scanning opens this screen with the room filled in. Enter a name, pick a colour.
 4. **Pick a game** (host picks, others see it).
 5. **Play**, then **winner**, then play again or return to the games.
+
+## The pub
+
+Every room is a pub that the host names (up to 24 letters, with a suggestion filled in). Guests see "Join Jack @ The White Swan" before entering their own name.
+
+The theme stays light: the name hangs as a sign in the lobby, free places are stools, the game is labelled "Hogwash @ The White Swan", the winner is "Champion of The White Swan", and closing is "Time, please!". Buttons and help still use plain words, so nobody needs to know pub talk to play.
 
 ## Hogwash rules
 

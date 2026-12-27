@@ -29,7 +29,10 @@ i { font-style: normal; }
 form { flex: 1; display: flex; flex-direction: column; gap: 10px; }
 
 .bar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
-.gap { width: 48px; }
+.bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gap { width: 48px; flex: none; }
+.title { overflow-wrap: anywhere; text-wrap: balance; }
+.title span { display: inline-block; }
 .round { width: 48px; height: 48px; flex: none; border-radius: 50%; background: #fff; display: grid; place-items: center; padding: 0; }
 .help { font: 28px/1 var(--display); }
 .btn {
@@ -56,6 +59,7 @@ form { background: inherit; }
 .pig.side { width: min(190px, 24vh); align-self: center; }
 
 input:not([type=radio]) { font: 34px/1 var(--display); width: 100%; height: 68px; border: 0; border-radius: 22px; padding: 0 22px; background: #fff; }
+input.long:not([type=radio]) { font-size: 25px; }
 input.code { text-align: center; letter-spacing: 10px; text-transform: uppercase; font-size: 46px; height: 84px; }
 fieldset { border: 0; padding: 0; min-width: 0; }
 legend { padding: 0 0 10px; }
@@ -67,6 +71,12 @@ legend { padding: 0 0 10px; }
 .swatches input:focus-visible + i { outline: 4px solid var(--ink); outline-offset: 3px; }
 .swatches .taken { opacity: .25; cursor: default; }
 
+/* A pub sign: a board on two chains under a beam */
+.sign { align-self: center; max-width: 100%; margin-top: 4px; padding-top: 14px; position: relative; border-top: 6px solid var(--ink); }
+.sign::before, .sign::after { content: ''; position: absolute; top: 0; height: 14px; border-left: 3px solid var(--ink); }
+.sign::before { left: 22px; } .sign::after { right: 22px; }
+.sign h1 { background: var(--ink); color: var(--yellow); border-radius: 10px; padding: 12px 20px; font-size: 30px; text-align: center; text-wrap: balance;
+  box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 5px var(--yellow); }
 .invite { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 32px; padding: 14px; }
 .invite span { font-size: 16px; }
 .invite b { font: 44px/1 var(--display); letter-spacing: 6px; padding-left: 6px; }
@@ -141,7 +151,7 @@ dialog p { font-size: 17px; }
 /* Short phones, or browsers with tall toolbars */
 @media (max-height: 700px) {
   .screen { gap: 10px; padding-top: calc(8px + env(safe-area-inset-top)); }
-  h1 { font-size: 38px; }
+  h1 { font-size: 34px; } .sign h1 { font-size: 24px; padding: 9px 18px; }
   .logo { font-size: min(72px, 19vw); } .lead { font-size: 18px; }
   .btn { min-height: 60px; } .btn.tall { min-height: 66px; font-size: 28px; } .pair .btn { font-size: 26px; }
   .scores li { padding: 4px; border-radius: 13px; } .scores b { font-size: 22px; }

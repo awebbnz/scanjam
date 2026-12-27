@@ -9,19 +9,21 @@ async function phone(browser, options = {}) {
   return page;
 }
 
-async function openRoom(page, name = 'Sam') {
+async function openRoom(page, name = 'Sam', pub = 'The White Swan') {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Start a room' }).click();
+  await page.getByRole('button', { name: 'Open a pub' }).click();
   await page.getByLabel('Your name').fill(name);
-  await page.getByRole('button', { name: 'Open the room' }).click();
+  await page.getByLabel('Name your pub').fill(pub);
+  await page.getByRole('button', { name: 'Open the doors' }).click();
   return page.locator('svg.qr').getAttribute('data-link');
 }
 
 async function join(page, link, name) {
   await page.goto(link);
+  await expect(page.getByRole('heading', { name: 'Join Sam @ The White Swan' })).toBeVisible();
   await page.getByLabel('Your name').fill(name);
-  await page.getByRole('button', { name: 'Join the room' }).click();
-  await expect(page.getByText('You’re in!')).toBeVisible();
+  await page.getByRole('button', { name: 'Go in' }).click();
+  await expect(page.getByText('in the pub')).toBeVisible();
 }
 
 async function startHogwash(host) {
@@ -37,7 +39,7 @@ test('three phones play a whole game, then another', async ({ browser }) => {
   const link = await openRoom(host);
   await join(mia, link, 'Mia');
   await join(tom, link, 'Tom');
-  await expect(host.getByText('3 players in')).toBeVisible();
+  await expect(host.getByText('3 in the pub')).toBeVisible();
   await startHogwash(host);
 
   const all = [host, mia, tom];
@@ -59,6 +61,8 @@ test('three phones play a whole game, then another', async ({ browser }) => {
   for (const p of all) await expect(p.getByText(/wins?!/)).toBeVisible();
   const scores = await Promise.all(all.map((p) => p.locator('.ranks').innerText()));
   expect(new Set(scores).size).toBe(1);
+
+  await expect(mia.getByText('Champion of The White Swan')).toBeVisible();
 
   await over.click();
   await expect(mia.getByRole('heading', { name: 'Your turn, Mia' })).toBeVisible(); // first turn moves round
@@ -100,21 +104,21 @@ test('joining by code, a wrong code, and closing the room', async ({ browser }) 
   const [host, mia] = await Promise.all([phone(browser), phone(browser)]);
   const code = (await openRoom(host)).split('#')[1];
   const enter = async (value) => {
-    await mia.getByRole('button', { name: 'Join a room' }).click();
+    await mia.getByRole('button', { name: 'Join a pub' }).click();
     await mia.getByLabel(/four characters/).fill(value);
-    await mia.getByRole('button', { name: 'Find the room' }).click();
+    await mia.getByRole('button', { name: 'Find the pub' }).click();
   };
   await mia.goto('/');
   await enter('ZZZZ');
-  await expect(mia.getByText('Can’t find room ZZZZ')).toBeVisible({ timeout: 15_000 }); // PeerJS takes about 5 s to say so
+  await expect(mia.getByText('Can’t find a pub with the code ZZZZ')).toBeVisible({ timeout: 15_000 }); // PeerJS takes about 5 s to say so
   await mia.getByRole('button', { name: 'Back' }).click();
   await enter(code.toLowerCase());
   await mia.getByLabel('Your name').fill('Mia');
   await expect(mia.getByRole('radio', { name: 'White, taken' })).toBeDisabled();
-  await mia.getByRole('button', { name: 'Join the room' }).click();
-  await expect(host.getByText('2 players in')).toBeVisible();
-  await host.getByRole('button', { name: 'Close room' }).click();
-  await expect(mia.getByText('The host closed the room.')).toBeVisible();
+  await mia.getByRole('button', { name: 'Go in' }).click();
+  await expect(host.getByText('2 in the pub')).toBeVisible();
+  await host.getByRole('button', { name: 'Close the pub' }).click();
+  await expect(mia.getByText('The White Swan has closed')).toBeVisible();
 });
 
 test('the result stays hidden until the pigs land', async ({ browser }) => {
@@ -143,7 +147,7 @@ test('losing the connection service does not stop the room', async ({ browser })
   down = false;
   await expect(host.getByText('Keep this phone open')).toBeVisible({ timeout: 15_000 });
   await join(tom, link, 'Tom');
-  await expect(host.getByText('3 players in')).toBeVisible();
+  await expect(host.getByText('3 in the pub')).toBeVisible();
 
   down = true;
   for (const ws of sockets) await ws.close();

@@ -7,7 +7,7 @@ const tokenFor = (name) => name.padEnd(16, '-');
 function setup(saved) {
   const sent = [];
   const room = new HostRoom({
-    code: 'K7PQ', saved, profile: { name: 'Sam', colour: 0 }, random: () => 0.7,
+    code: 'K7PQ', pub: '  The  White Swan ', saved, profile: { name: 'Sam', colour: 0 }, random: () => 0.7,
     send: (id, msg) => sent.push([id, msg]), close: vi.fn(), onChange: vi.fn(),
   });
   const last = (id) => sent.filter(([to]) => to === id).at(-1)?.[1];
@@ -26,6 +26,11 @@ describe('joining', () => {
     expect(names(room)).toEqual(['Sam', 'sam 2']);
     expect(room.data.players[1].colour).toBe(1);
     expect(last('g1')).toMatchObject({ t: 'room', you: 'p2' });
+  });
+  it('tells people whose pub it is before they join', () => {
+    const { room, last } = setup();
+    room.receive('g1', { t: 'hello', token: tokenFor('g1') });
+    expect(last('g1')).toMatchObject({ t: 'info', host: 'Sam', pub: 'The White Swan' });
   });
   it('never sends rejoin tokens to anyone', () => {
     const { sent, join } = setup();

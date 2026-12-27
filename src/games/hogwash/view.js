@@ -33,7 +33,7 @@ const coach = (title, text) => html`<div class="card coach"><h2>${title}</h2><p>
 
 export const art = () => html`<div class="pigs">${pig('nose', 'pink')}${pig('back', 'peach')}</div>`;
 
-export function view({ state: latest, me, players, isHost, act, command, redraw, openGuide, shaking, tossPicker }) {
+export function view({ state: latest, me, pub, players, isHost, act, command, redraw, openGuide, shaking, tossPicker }) {
   settle(latest, redraw);
   const rolling = Boolean(timer);
   const g = shown;
@@ -49,7 +49,7 @@ export function view({ state: latest, me, players, isHost, act, command, redraw,
     act(action, g.rollId);
   };
 
-  if (g.phase === 'over') return winner({ g, me, players, name, isHost, command });
+  if (g.phase === 'over') return winner({ g, me, pub, players, name, isHost, command });
 
   const scores = html`<ol class="scores" aria-label="Scores">${g.order.map((id) => html`
     <li class=${id === active ? 'active' : ''} aria-current=${id === active ? 'true' : nothing}>
@@ -106,7 +106,7 @@ export function view({ state: latest, me, players, isHost, act, command, redraw,
   };
 
   return html`<main class="screen ${colour}">
-    <div class="bar"><span>Hogwash</span>${helpButton(openGuide)}</div>
+    <div class="bar"><span>Hogwash @ ${pub}</span>${helpButton(openGuide)}</div>
     ${scores}
     <div class="headline" role="status">${headline()}</div>
     ${pigs(g.last, rolling, mine && g.phase === 'rolling' ? send('roll') : null)}
@@ -114,12 +114,13 @@ export function view({ state: latest, me, players, isHost, act, command, redraw,
   </main>`;
 }
 
-function winner({ g, me, players, name, isHost, command }) {
+function winner({ g, me, pub, players, name, isHost, command }) {
   const ranked = [...g.order].sort((a, b) => (b === g.winner) - (a === g.winner) || g.scores[b] - g.scores[a]);
   return html`<main class="screen pink">
-    <div class="bar"><span>Hogwash</span></div>
+    <div class="bar"><span>Hogwash @ ${pub}</span></div>
     <div class="pigs solo">${pig('feet', 'peach', 'hop')}</div>
     <h1 class="huge fit" role="status">${g.winner === me ? 'You win!' : `${name(g.winner)} wins!`}</h1>
+    <p class="centre">Champion of ${pub}</p>
     <ol class="card ranks">${ranked.map((id, i) => html`<li>
       <b>${i + 1}</b><i class="dot" style="background:${players.find((p) => p.id === id)?.hex}">${name(id)[0]}</i>
       <span>${name(id)}</span><b>${g.scores[id]}</b></li>`)}</ol>

@@ -5,12 +5,16 @@ import { html, nothing, render } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { games } from './games/index.js';
 import { pigSVG } from './games/hogwash/pigs.js';
-import { cleanName, COLOURS, HostRoom, MAX_PLAYERS } from './net/host-room.js';
+import { cleanName, cleanPub, COLOURS, HostRoom, MAX_PLAYERS } from './net/host-room.js';
 import { guestTransport, hostTransport, isCode, newCode } from './net/transport.js';
-import { backButton, people, qr, topBar, tossPicker } from './ui/parts.js';
+import { backButton, people, pubSign, qr, topBar, tossPicker } from './ui/parts.js';
 import { shakeControl } from './ui/shake.js';
 
 const NAME = 'ScanJam';
+const PUB_IDEAS = [
+  'The Thirsty Trotter', 'The Muddy Snout', 'The Crooked Tail', 'The Snug Sty', 'The Flying Pig',
+  'The Truffle Arms', 'The Whole Hog', 'The Dizzy Sow', 'The Lucky Rasher', 'The Pig & Puddle',
+];
 const ROOM_LIFE_MS = 6 * 60 * 60 * 1000;
 
 // ---- things remembered on this phone ----
@@ -21,7 +25,7 @@ const forget = (key) => localStorage.removeItem(`scanjam.${key}`);
 let token = load('token');
 if (!token) store('token', token = [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, '0')).join(''));
 const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
-const savedRoom = () => { const s = load('host'); return s && Date.now() - s.at < ROOM_LIFE_MS ? s.room : null; };
+const savedRoom = () => { const s = load('host'); return s?.room.pub && Date.now() - s.at < ROOM_LIFE_MS ? s.room : null; };
 
 // ---- app state ----
 const app = {
@@ -34,7 +38,7 @@ const app = {
   info: null, // guest only: colours taken, room full
   joining: false,
   ended: null,
-  form: { name: load('profile')?.name ?? '', colour: load('profile')?.colour ?? 0, code: '' },
+  form: { name: load('profile')?.name ?? '', colour: load('profile')?.colour ?? 0, pub: load('pub') ?? PUB_IDEAS[Math.floor(Math.random() * PUB_IDEAS.length)], code: '' },
 };
 let host = null;
 let net = null;
@@ -61,7 +65,7 @@ function openRoom(saved) {
   const code = saved?.code ?? newCode();
   net?.stop();
   host = new HostRoom({
-    code, saved, random,
+    code, saved, random, pub: app.form.pub,
     profile: app.form,
     send: (id, msg) => net?.send(id, msg),
     close: (id) => net?.close(id),
@@ -83,7 +87,7 @@ function openRoom(saved) {
 }
 
 function closeRoom() {
-  if (!confirm('Close this room for everyone?')) return;
+  if (!confirm(`Call time and close ${app.room.pub} for everyone?`)) return;
   host.closeRoom();
   forget('host');
   goHome();
@@ -106,15 +110,17 @@ function joinRoom(code) {
         if (!free.includes(app.form.colour) && free.length) app.form.colour = free[0];
         set({ info: msg, joining: app.joining && !msg.full });
       } else if (msg.t === 'room') set({ view: 'room', room: msg.room, me: msg.you, joining: false });
-      else if (msg.t === 'removed') end('You’ve left the room', 'The host took you out. Scan the code to come back in.');
-      else if (msg.t === 'closed') end('That’s a wrap', 'The host closed the room.');
-      else if (msg.t === 'replaced') end('Playing somewhere else', 'This room is open in another tab on this phone.');
+      else if (msg.t === 'removed') end('You’re out', `The host took you out of ${pubName()}. Scan the code to come back in.`);
+      else if (msg.t === 'closed') end('Time, please!', `${pubName()} has closed. Thanks for playing.`);
+      else if (msg.t === 'replaced') end('Playing somewhere else', `${pubName()} is open in another tab on this phone.`);
     },
   });
 }
 
+const pubName = () => app.room?.pub ?? app.info?.pub ?? 'The pub';
+
 function leaveRoom() {
-  if (!confirm('Leave this room?')) return;
+  if (!confirm(`Leave ${pubName()}?`)) return;
   net.send({ t: 'bye' });
   goHome();
 }
@@ -122,9 +128,13 @@ function leaveRoom() {
 function submitProfile(e) {
   e.preventDefault();
   app.form.name = cleanName(app.form.name);
-  if (!app.form.name) return;
+  app.form.pub = cleanPub(app.form.pub);
+  if (!app.form.name || !app.form.pub) return;
   store('profile', { name: app.form.name, colour: app.form.colour });
-  if (app.role === 'host') openRoom();
+  if (app.role === 'host') {
+    store('pub', app.form.pub);
+    openRoom();
+  }
   else {
     net.send({ t: 'join', name: app.form.name, colour: app.form.colour });
     set({ joining: true });
@@ -133,7 +143,7 @@ function submitProfile(e) {
 
 const command = (name, ...args) => host?.[name](...args);
 const act = (action, at) => (app.role === 'host' ? host.act(app.me, action, at) : net.send({ t: 'act', action, at }));
-const removePlayer = (p) => { if (confirm(`Take ${p.name} out of the room?`)) host.removePlayer(p.id); };
+const removePlayer = (p) => { if (confirm(`Take ${p.name} out of the pub?`)) host.removePlayer(p.id); };
 
 // ---- tap or shake ----
 // A game marks the button that a shake presses with data-shake.
@@ -163,22 +173,22 @@ const homeScreen = () => {
     <div class="grow"></div>${pigArt('feet', 'hero')}
     <h1 class="logo">${NAME}</h1><p class="centre lead">Party games for the phones already in the room.</p>
     <div class="grow"></div>
-    ${saved ? html`<button class="btn" @click=${() => openRoom(saved)}>Back to room ${saved.code}</button>` : nothing}
-    <button class="btn ${saved ? 'light' : ''}" @click=${() => { setHash('new'); set({ view: 'profile', role: 'host' }); }}>Start a room</button>
-    <button class="btn light" @click=${() => set({ view: 'code' })}>Join a room</button>
+    ${saved ? html`<button class="btn" @click=${() => openRoom(saved)}>Back to ${saved.pub}</button>` : nothing}
+    <button class="btn ${saved ? 'light' : ''}" @click=${() => { setHash('new'); set({ view: 'profile', role: 'host' }); }}>Open a pub</button>
+    <button class="btn light" @click=${() => set({ view: 'code' })}>Join a pub</button>
     <p class="centre small">Joining? Point your camera at the QR code on your friend’s phone.</p>
   </main>`;
 };
 
 const codeScreen = () => html`<main class="screen yellow">
-  ${topBar('Join a room', backButton('Back', goHome))}
+  ${topBar('Join a pub', backButton('Back', goHome))}
   <h1>Enter the code</h1>
   <form @submit=${(e) => { e.preventDefault(); if (isCode(app.form.code)) joinRoom(app.form.code); }}>
     <label for="code">The four characters under the QR code</label>
     <input id="code" class="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus
       .value=${app.form.code} @input=${(e) => { app.form.code = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); draw(); }}>
     <div class="grow"></div>${pigArt('nose', 'side')}
-    <button class="btn" ?disabled=${!isCode(app.form.code)}>Find the room</button>
+    <button class="btn" ?disabled=${!isCode(app.form.code)}>Find the pub</button>
   </form></main>`;
 
 const profileScreen = () => {
@@ -186,29 +196,32 @@ const profileScreen = () => {
   const taken = guest ? app.info?.taken ?? [] : [];
   if (guest && (app.status === 'notfound' || app.status === 'blocked' || app.info?.full)) {
     const [title, text] = app.info?.full
-      ? ['Room’s full', `Room ${app.code} already has ${MAX_PLAYERS} players.`]
+      ? ['Pub’s full', `All ${MAX_PLAYERS} stools at ${app.info.pub} are taken.`]
       : app.status === 'notfound'
-        ? ['No room there', `Can’t find room ${app.code}. Check the code, and that the host’s phone is on and showing the game.`]
+        ? ['No pub there', `Can’t find a pub with the code ${app.code}. Check the code, and that the host’s phone is on and showing the game.`]
         : ['Can’t connect', 'This network may be blocking it. Put both phones on the same Wi-Fi, or switch to mobile data, then try again.'];
-    return html`<main class="screen yellow">${topBar(`Room ${app.code}`, backButton('Back', goHome))}
+    return html`<main class="screen yellow">${topBar(`Code ${app.code}`, backButton('Back', goHome))}
       <h1>${title}</h1><p class="lead" role="status">${text}</p><div class="grow"></div>${pigArt('back', 'side')}
       <button class="btn" @click=${() => joinRoom(app.code)}>Try again</button></main>`;
   }
   const waiting = guest && (!app.info || app.joining || app.status !== 'open');
   return html`<main class="screen yellow">
-    ${topBar(guest ? `Room ${app.code}` : 'New room', backButton('Back', goHome))}
-    <h1>${guest ? 'You’re nearly in' : 'Who’s hosting?'}</h1>
+    ${topBar(guest ? `Code ${app.code}` : 'New pub', backButton('Back', goHome))}
+    <h1 class="title">${!guest ? 'Open your pub' : app.info ? html`Join ${app.info.host} <span>@ ${app.info.pub}</span>` : 'Finding the pub…'}</h1>
     <form @submit=${submitProfile}>
       <label for="name">Your name</label>
       <input id="name" maxlength="12" autocomplete="given-name" .value=${app.form.name}
         @input=${(e) => { app.form.name = e.target.value; draw(); }}>
+      ${guest ? nothing : html`<label for="pub">Name your pub</label>
+        <input id="pub" class="long" maxlength="24" autocomplete="off" .value=${app.form.pub}
+          @input=${(e) => { app.form.pub = e.target.value; draw(); }}>`}
       <fieldset><legend>Your colour</legend><div class="swatches">${COLOURS.map(([label, hex], i) => html`
         <label class=${taken.includes(i) ? 'taken' : ''}><input type="radio" name="colour" aria-label="${label}${taken.includes(i) ? ', taken' : ''}"
           .checked=${app.form.colour === i} ?disabled=${taken.includes(i)} @change=${() => { app.form.colour = i; draw(); }}>
           <i style="background:${hex}"></i></label>`)}</div></fieldset>
       <div class="grow"></div>${pigArt('sideSpot', 'side')}
-      <div class="actions"><button class="btn" ?disabled=${waiting || !cleanName(app.form.name)}>${guest
-        ? app.joining ? 'Joining…' : waiting ? 'Finding the room…' : 'Join the room' : 'Open the room'}</button></div>
+      <div class="actions"><button class="btn" ?disabled=${waiting || !cleanName(app.form.name) || (!guest && !cleanPub(app.form.pub))}>${guest
+        ? app.joining ? 'Joining…' : waiting ? 'Finding the pub…' : 'Go in' : 'Open the doors'}</button></div>
     </form></main>`;
 };
 
@@ -217,18 +230,18 @@ const lobbyScreen = (players, isHost) => {
   const left = MAX_PLAYERS - players.length;
   const hostName = players.find((p) => p.id === app.room.hostId)?.name;
   return html`<main class="screen yellow">
-    ${topBar(isHost ? 'Your room' : `${hostName}’s room`, backButton(isHost ? 'Close room' : 'Leave room', isHost ? closeRoom : leaveRoom))}
-    <h1 class="centre">${isHost ? 'Scan to join' : 'You’re in!'}</h1>
+    ${topBar(isHost ? 'Your pub' : `${hostName}’s pub`, backButton(isHost ? 'Close the pub' : 'Leave the pub', isHost ? closeRoom : leaveRoom))}
+    ${pubSign(app.room.pub)}
     <div class="card invite">${isHost && app.status === 'connecting' ? html`<div class="qr wait">Opening…</div>` : qr(joinLink())}
-      <span>or enter code</span><b>${app.code}</b></div>
-    <div class="count" role="status"><h2>${players.length} ${players.length === 1 ? 'player' : 'players'} in</h2>
-      <span>${left ? `Room for ${left} more` : 'Full house'}</span></div>
+      <span>Scan to come in, or enter code</span><b>${app.code}</b></div>
+    <div class="count" role="status"><h2>${players.length} in the pub</h2>
+      <span>${left ? `${left} ${left === 1 ? 'stool' : 'stools'} free` : 'Full house'}</span></div>
     ${people(players, app.me, isHost ? removePlayer : null)}
     <div class="grow"></div>
     ${isHost ? html`<div class="actions"><button class="btn" ?disabled=${online < 2} @click=${() => command('showGames')}>${online < 2 ? 'Waiting for players' : 'Choose a game'}</button>
       <p class="centre small" role="status">${app.status === 'offline'
         ? 'Can’t reach the connection service. New players can’t join until it’s back.'
-        : 'Keep this phone open. It runs the room.'}</p></div>`
+        : 'Keep this phone open. It runs the pub.'}</p></div>`
     : html`<p class="centre">Waiting for ${hostName} to choose a game.</p>`}
   </main>`;
 };
@@ -237,7 +250,7 @@ const pickScreen = (players, isHost) => {
   const online = players.filter((p) => p.online).length;
   const hostName = players.find((p) => p.id === app.room.hostId)?.name;
   return html`<main class="screen yellow">
-    ${topBar(`${players.length} players in`, isHost ? backButton('Back to the room', () => command('showLobby')) : backButton('Leave room', leaveRoom))}
+    ${topBar(app.room.pub, isHost ? backButton('Back to the lobby', () => command('showLobby')) : backButton('Leave the pub', leaveRoom))}
     <h1>Pick a game</h1>
     ${Object.values(games).map((game) => html`<section class="game" style="background:${game.colour}">
       ${game.art()}<h2>${game.name}</h2><p>${game.blurb}</p>
@@ -264,7 +277,7 @@ const guideDialog = () => {
     ${over ? nothing : html`<div class="links">${app.role === 'host'
       ? html`<button @click=${andClose(() => command('skipTurn'))}>Skip this turn</button>
         <button @click=${andClose(() => confirm('End this game for everyone?') && command('showGames'))}>End game</button>`
-      : html`<button @click=${andClose(leaveRoom)}>Leave room</button>`}</div>`}
+      : html`<button @click=${andClose(leaveRoom)}>Leave the pub</button>`}</div>`}
   </dialog>`;
 };
 
@@ -273,7 +286,7 @@ const gameScreen = (players, isHost) => {
   const active = players.find((p) => p.id === state.order[state.turn]);
   const stuck = isHost && state.phase !== 'over' && active && !active.online;
   return html`${games[id].view({
-    state, me: app.me, players, isHost, act, command, redraw: draw,
+    state, me: app.me, pub: app.room.pub, players, isHost, act, command, redraw: draw,
     shaking: shake.status === 'on', tossPicker: () => picker('turn'),
     openGuide: () => document.querySelector('dialog').showModal(),
   })}${guideDialog()}
@@ -286,7 +299,7 @@ const connectionNotice = () => {
   if (app.view !== 'room') return nothing;
   if (app.role === 'guest' && app.status !== 'open') {
     return html`<div class="notice" role="alert"><p>Lost the host’s phone. Trying to get back in…</p>
-      <div class="links"><button @click=${leaveRoom}>Leave room</button></div></div>`;
+      <div class="links"><button @click=${leaveRoom}>Leave the pub</button></div></div>`;
   }
   return nothing;
 };
