@@ -32,6 +32,7 @@ async function startHogwash(host) {
 const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
 test('three phones play a whole game, then another', async ({ browser }) => {
+  test.setTimeout(120_000); // a full game takes a while on GitHub's machines
   const [host, mia, tom] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
   const link = await openRoom(host);
   await join(mia, link, 'Mia');
@@ -40,6 +41,8 @@ test('three phones play a whole game, then another', async ({ browser }) => {
   await startHogwash(host);
 
   const all = [host, mia, tom];
+  // A button can vanish as we reach for it, when the last roll's result arrives. Look again if so.
+  const tap = (button) => button.click({ timeout: 1000 }).catch(() => {});
   await expect(host.getByText('How a turn works')).toBeVisible();
   const over = host.getByRole('button', { name: 'Play again' });
   for (let i = 0; i < 600 && !(await over.isVisible()); i++) {
@@ -47,9 +50,9 @@ test('three phones play a whole game, then another', async ({ browser }) => {
       const pass = p.getByRole('button', { name: /^Pass to/ });
       const bank = p.getByRole('button', { name: /^Bank/ });
       const roll = p.getByRole('button', { name: /^Roll/ });
-      if (await pass.isVisible()) await pass.click();
-      else if (await bank.isVisible() && Number((await bank.textContent()).match(/\d+/)) >= 20) await bank.click();
-      else if (await roll.isVisible()) await roll.click({ timeout: 1000 }).catch(() => {});
+      if (await pass.isVisible()) await tap(pass);
+      else if (await bank.isVisible() && (await p.locator('.pot b').textContent({ timeout: 1000 }).catch(() => 0)) >= 20) await tap(bank);
+      else if (await roll.isVisible()) await tap(roll);
       expect(await noSideScroll(p)).toBe(true);
     }
   }
