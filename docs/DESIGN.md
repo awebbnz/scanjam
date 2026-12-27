@@ -83,7 +83,7 @@ The host's phone is in charge: it holds the state, rolls the pigs and checks who
 | Guest drops or refreshes | Their seat is kept and they rejoin automatically. The host can skip or remove them. |
 | Host's screen sleeps | The site asks the phone to stay awake during play. |
 | Host closes the page | The game pauses. Reopening it on the same phone restores the room. If they don't return, the game ends. |
-| Network blocks direct connections | PeerJS's shared relay servers are tried. Some strict networks may still fail, with a clear message. |
+| Networks won't allow a direct connection | **Known gap.** There is no relay to fall back on: PeerJS's built-in ones are reported to be shut down. The guest sees "Can't connect" with details of what was tried. Mobile data and pub or guest Wi-Fi are the likeliest to fail. |
 | PeerJS's free service is down | No new rooms until it returns. It has no uptime guarantee. A hosted service could replace it later without changing the games. |
 
 Names and scores are not stored on any server. PeerJS's service handles the connection set-up.

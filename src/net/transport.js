@@ -7,7 +7,10 @@ const PING_MS = 3000;
 const DEAD_MS = 12000;
 const CONNECT_MS = 15000;
 
-const peerOptions = import.meta.env.VITE_PEER ? JSON.parse(import.meta.env.VITE_PEER) : {};
+// PeerJS's own defaults list relay servers that are reported to be shut down, so set ours. These
+// only help phones find a direct route: with no relay, some pairs of networks can't connect.
+const config = { iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }] };
+const peerOptions = import.meta.env.VITE_PEER ? JSON.parse(import.meta.env.VITE_PEER) : { config };
 
 export const newCode = () =>
   [...crypto.getRandomValues(new Uint8Array(4))].map((n) => LETTERS[n % LETTERS.length]).join('');
@@ -83,10 +86,11 @@ export function hostTransport(code, { onStatus, onMessage, onGone }) {
 
 /**
  * Connect to a host and keep reconnecting. Calls onStatus('connecting' | 'open' | 'lost' |
- * 'notfound' | 'blocked') and onMessage(msg).
+ * 'notfound' | 'noservice' | 'blocked') and onMessage(msg). 'noservice' means the PeerJS server
+ * couldn't be reached; 'blocked' means it could, but no direct route to the host was found.
  */
 export function guestTransport(code, { onStatus, onMessage }) {
-  let peer, conn, seen, retry, giveUp;
+  let peer, conn, seen, retry, giveUp, reached, routes;
   let everOpen = false;
   let stopped = false;
   let fails = 0;
@@ -101,20 +105,30 @@ export function guestTransport(code, { onStatus, onMessage }) {
     old?.destroy();
     fails += 1;
     if (!everOpen && type === 'peer-unavailable') return onStatus('notfound');
-    if (!everOpen && fails >= 2) return onStatus('blocked');
+    if (!everOpen && fails >= 2) {
+      const found = [...routes].sort().join('+') || 'none';
+      return reached ? onStatus('blocked', `routes ${found}, ${type}`) : onStatus('noservice', type);
+    }
     onStatus(everOpen ? 'lost' : 'connecting');
     retry = setTimeout(connect, Math.min(1000 * fails, 5000));
   };
 
   function connect() {
     const mine = new Peer(peerOptions);
+    reached = false;
+    routes = new Set();
     peer = mine;
     const current = () => peer === mine && !stopped; // ignore events from earlier attempts
     giveUp = setTimeout(() => current() && failed('timeout'), CONNECT_MS);
     mine.on('error', (e) => { if (current() && !conn?.open) failed(e.type); });
     mine.on('open', () => {
       if (!current() || conn) return;
+      reached = true;
       conn = mine.connect(PREFIX + code, { reliable: true });
+      // Kinds of route this phone offered: host (same network), srflx (internet), relay.
+      conn.peerConnection?.addEventListener('icecandidate', (e) => {
+        if (current() && e.candidate?.type) routes.add(e.candidate.type);
+      });
       conn.on('open', () => {
         if (!current()) return;
         clearTimeout(giveUp);

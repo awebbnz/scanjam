@@ -35,6 +35,7 @@ const app = {
   room: null,
   me: null,
   status: null, // connection status from the transport
+  detail: '', // why it failed, to help work out problems
   info: null, // guest only: colours taken, room full
   joining: false,
   ended: null,
@@ -99,10 +100,10 @@ function joinRoom(code) {
   setHash(code);
   Object.assign(app, { view: 'profile', role: 'guest', code, info: null, room: null, joining: false });
   net = guestTransport(code, {
-    onStatus(status) {
+    onStatus(status, detail = '') {
       if (status === 'open') net.send({ t: 'hello', token });
       if (status !== 'open') app.joining = false;
-      set({ status });
+      set({ status, detail });
     },
     onMessage(msg) {
       if (msg.t === 'info') {
@@ -194,14 +195,17 @@ const codeScreen = () => html`<main class="screen yellow">
 const profileScreen = () => {
   const guest = app.role === 'guest';
   const taken = guest ? app.info?.taken ?? [] : [];
-  if (guest && (app.status === 'notfound' || app.status === 'blocked' || app.info?.full)) {
+  if (guest && (['notfound', 'noservice', 'blocked'].includes(app.status) || app.info?.full)) {
     const [title, text] = app.info?.full
       ? ['Pub’s full', `All ${MAX_PLAYERS} stools at ${app.info.pub} are taken.`]
       : app.status === 'notfound'
         ? ['No pub there', `Can’t find a pub with the code ${app.code}. Check the code, and that the host’s phone is on and showing the game.`]
-        : ['Can’t connect', 'This network may be blocking it. Put both phones on the same Wi-Fi, or switch to mobile data, then try again.'];
+        : app.status === 'noservice'
+          ? ['Can’t get online', 'This phone can’t reach the service that finds pubs. Check its internet connection, then try again.']
+          : ['Can’t connect', 'We found the pub, but these two networks won’t let the phones talk directly. Put both on the same home Wi-Fi or one phone’s hotspot, then try again.'];
     return html`<main class="screen yellow">${topBar(`Code ${app.code}`, backButton('Back', goHome))}
-      <h1>${title}</h1><p class="lead" role="status">${text}</p><div class="grow"></div>${pigArt('back', 'side')}
+      <h1>${title}</h1><p class="lead" role="status">${text}</p>
+      ${app.detail ? html`<p class="small centre">Details: ${app.detail}</p>` : nothing}<div class="grow"></div>${pigArt('back', 'side')}
       <button class="btn" @click=${() => joinRoom(app.code)}>Try again</button></main>`;
   }
   const waiting = guest && (!app.info || app.joining || app.status !== 'open');

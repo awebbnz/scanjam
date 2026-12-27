@@ -205,3 +205,20 @@ test('refusing motion access falls back to tapping', async ({ browser }) => {
   await host.locator('.pigs').first().click(); // tapping the pigs works as well
   await expect(host.getByText(/^(\+\d+|Split!|Pig Pile!)$/)).toBeVisible();
 });
+
+test('says why when phones cannot reach each other or the service', async ({ browser }) => {
+  const [host, mia, tom] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
+  const link = await openRoom(host);
+  // Relay-only with no relay: what two incompatible networks amount to.
+  await mia.addInitScript(() => {
+    const Real = window.RTCPeerConnection;
+    window.RTCPeerConnection = class extends Real {
+      constructor(config) { super({ ...config, iceTransportPolicy: 'relay' }); }
+    };
+  });
+  await tom.routeWebSocket(/peerjs/, (ws) => ws.close());
+  await Promise.all([mia.goto(link), tom.goto(link)]);
+  await expect(tom.getByText('Can’t get online')).toBeVisible({ timeout: 45_000 });
+  await expect(mia.getByRole('heading', { name: 'Can’t connect' })).toBeVisible({ timeout: 45_000 });
+  await expect(mia.getByText('Details: routes none')).toBeVisible();
+});
