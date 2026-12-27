@@ -2,11 +2,10 @@ import { html, nothing } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { pigSVG } from './pigs.js';
 import { act as play, currentPlayer, MODES, POSES, skipTurn } from './rules.js';
-import { helpButton, pairPicker } from '../../ui/parts.js';
+import { helpButton } from '../../ui/parts.js';
 
-const ROLL_MS = 1100;
+const ROLL_MS = 900; // matches .tumble in style.css
 const HOWTO_KEY = 'scanjam.hogwash.howto';
-const ONE_KEY = 'scanjam.hogwash.onebyone';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // What this phone is showing. It lags the real state while the pigs are in the air, so the
@@ -15,17 +14,6 @@ let shown = null;
 let timer = null;
 let flight = null; // the pigs while something is in the air: a pose, 'waiting' or 'air' for each
 let knowsHow = localStorage.getItem(HOWTO_KEY) === 'yes';
-let oneByOne = localStorage.getItem(ONE_KEY) === 'yes';
-
-/** Personal choice: it changes what you see and when, never the result. */
-export const options = (where, redraw) => pairPicker({
-  name: `pigs-${where}`, legend: 'Pigs per toss', labels: ['Both pigs', 'One at a time'], second: oneByOne,
-  choose(one) {
-    oneByOne = one;
-    localStorage.setItem(ONE_KEY, one ? 'yes' : 'no');
-    redraw();
-  },
-});
 
 function settle(state, redraw) {
   const rolled = shown && state.rollId > shown.rollId && (state.last || state.first);
@@ -78,7 +66,6 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
     <li class=${id === active ? 'active' : ''} aria-current=${id === active ? 'true' : nothing}>
       <span>${id === me ? 'You' : name(id)}</span><b>${g.scores[id]}</b></li>`)}</ol>`;
   const half = g.phase === 'half';
-  const toss = half || oneByOne ? 'toss' : 'roll';
   const lost = g.phase === 'lost' && !rolling;
   const pile = g.last?.kind === 'pile';
   const { climb, turns } = MODES[g.mode];
@@ -142,9 +129,9 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
         <div class="actions"><button class="btn tall" data-shake ?disabled=${rolling} @click=${send('toss')}>${shaking ? 'Shake for pig two' : 'Toss the second pig'}</button></div>`;
     }
     if (!g.last) {
-      return html`${knowsHow || rolling ? nothing : coach('How a turn works', 'Roll as often as you like and your points add up. Bank them to keep them. If the pigs land on opposite sides, you lose this turn’s points.')}
-        ${rolling ? nothing : html`${tossPicker()}${knowsHow ? options('turn', redraw) : nothing}`}
-        <div class="actions"><button class="btn tall" data-shake ?disabled=${rolling} @click=${send(toss)}>${shaking ? 'Shake or tap to roll' : oneByOne ? 'Toss the first pig' : 'Roll the pigs'}</button></div>`;
+      return html`${knowsHow || rolling ? nothing : coach('How a turn works', 'Toss both pigs, one at a time, to score. Then bank your points, or roll again to add more. If the pigs land on opposite sides, you lose this turn’s points.')}
+        ${rolling ? nothing : tossPicker()}
+        <div class="actions"><button class="btn tall" data-shake ?disabled=${rolling} @click=${send('toss')}>${shaking ? 'Shake for pig one' : 'Toss the first pig'}</button></div>`;
     }
     const advice = () => {
       if (play(g, me, 'bank', g.rollId).winner === me) return 'Bank now and you win.';
@@ -160,7 +147,7 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
       <p class="centre">${advice()}</p>
       <div class="actions pair">
         <button class="btn tall light" ?disabled=${rolling} @click=${send('bank')}>Bank ${g.pot}</button>
-        <button class="btn tall" data-shake ?disabled=${rolling} @click=${send(toss)}>${shaking ? 'Shake again' : 'Roll again'}</button>
+        <button class="btn tall" data-shake ?disabled=${rolling} @click=${send('toss')}>${shaking ? 'Shake again' : 'Roll again'}</button>
       </div>`;
   };
 
@@ -169,7 +156,7 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
     ${scores}
     ${round ? html`<p class="centre turns">${round}</p>` : nothing}
     <div class="headline" role="status">${headline()}</div>
-    ${pigs(g, rolling, mine && (g.phase === 'rolling' || half) ? send(toss) : null)}
+    ${pigs(g, rolling, mine && (g.phase === 'rolling' || half) ? send('toss') : null)}
     ${controls()}
   </main>`;
 }
@@ -230,7 +217,7 @@ export const guide = (mode) => {
   <p class="lead goal">${goal}</p>
   ${twist ? html`<div class="card twist"><h2>${twist[0]}</h2><p>${twist[1]}</p></div>` : nothing}
   <h2>On your turn</h2>
-  <ol class="steps"><li>Roll the pigs. Points for how they land go in your pot.</li>
+  <ol class="steps"><li>Toss the pigs, one at a time. Points for how both land go in your pot.</li>
     <li>Roll again to add more, or bank the pot to keep it and pass the turn.</li>
     <li>If the pigs land on opposite sides, you lose the pot.</li></ol>
   <h2>What pigs score</h2>

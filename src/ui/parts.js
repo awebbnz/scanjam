@@ -37,15 +37,15 @@ const SHAKE_NOTES = {
   missing: 'No motion sensor found here, so tap instead.',
 };
 
-/** Two choices side by side. `name` must be unique on the page. */
-export const pairPicker = ({ name, legend, labels, second, choose, note }) => html`<fieldset class="toss"><legend>${legend}</legend>
-  <div class="options">${labels.map((label, i) => html`<label>
-    <input type="radio" name=${name} .checked=${live(second === Boolean(i))}
-      @click=${() => choose(Boolean(i))}><span>${label}</span></label>`)}</div>
-  ${note ? html`<p role="status">${note}</p>` : nothing}</fieldset>`;
-
-/** Tap or shake, chosen on each phone. `where` keeps the copies of this control apart. */
-export const tossPicker = (shake, choose, where) => pairPicker({
-  name: `toss-${where}`, legend: 'Toss the pigs by', labels: ['Tap to toss', 'Shake to toss'], choose,
-  second: shake.status === 'on' || shake.status === 'waiting', note: SHAKE_NOTES[shake.status],
-});
+/** Tap or shake, chosen on each phone. Kept small: most people set it once, if at all.
+ * `where` keeps the copies of this control apart. */
+export const tossPicker = (shake, choose, where) => {
+  const shaking = shake.status === 'on' || shake.status === 'waiting';
+  const option = (label, isShake) => html`<label>
+    <input type="radio" name="toss-${where}" .checked=${live(shaking === isShake)}
+      @click=${() => choose(isShake)}><span>${label}</span></label>`;
+  const note = SHAKE_NOTES[shake.status];
+  return html`<fieldset class="toss"><legend>Toss by</legend>
+    <div class="options"><i aria-hidden="true">Toss by</i>${option('Tap', false)}${option('Shake', true)}</div>
+    ${note ? html`<p role="status">${note}</p>` : nothing}</fieldset>`;
+};

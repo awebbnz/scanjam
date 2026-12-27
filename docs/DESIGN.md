@@ -70,13 +70,13 @@ Each player chooses on their own phone, at the start of a turn or under **?**. T
 
 ## One pig at a time
 
-Each player can also choose to toss the pigs separately, under **?** or at the start of a turn once they've finished their first. It builds tension and changes nothing else:
+Hogwash pigs are always tossed one after the other, with a tap or a shake for each. It builds tension and changes nothing else:
 
 - The host decides both pigs together at the first toss, with the same odds as a normal roll. The second toss only reveals the other one.
 - There is no banking between pigs, and skipping someone halfway still applies the full roll.
 - The second pig isn't sent to any phone until it is tossed, and even the host's screen doesn't show it.
 
-It works with all four Hogwash types. Other games can offer it if their rolls also have parts that make sense one by one.
+It applies to all four Hogwash types. Tests play the same games both ways and check that the results are identical.
 
 ## Help for new players
 

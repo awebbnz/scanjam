@@ -1,5 +1,5 @@
 import { act, createGame, MAX_PLAYERS, MIN_PLAYERS, removePlayer, skipTurn, visible } from './rules.js';
-import { art, guide, modes, options, view } from './view.js';
+import { art, guide, modes, view } from './view.js';
 
 export const hogwash = {
   id: 'hogwash',
@@ -18,5 +18,4 @@ export const hogwash = {
   art,
   view,
   guide,
-  options, // optional: this game's own personal settings
 };

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/games/hogwash/view.js', () => ({ art: null, guide: null, options: null, view: null, modes: [{ id: 'classic' }, { id: 'wild' }] })); // screens need a browser
+vi.mock('../src/games/hogwash/view.js', () => ({ art: null, guide: null, view: null, modes: [{ id: 'classic' }, { id: 'wild' }] })); // screens need a browser
 const { HostRoom, MAX_PLAYERS } = await import('../src/net/host-room.js');
 
 const tokenFor = (name) => name.padEnd(16, '-');
