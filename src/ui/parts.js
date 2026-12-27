@@ -8,7 +8,11 @@ export const backButton = (label, onClick) => html`<button class="round" aria-la
 
 export const helpButton = (onClick) => html`<button class="round help" aria-label="How scoring works" @click=${onClick}>?</button>`;
 
-export const topBar = (title, back) => html`<div class="bar">${back ?? html`<i class="gap"></i>`}<span>${title}</span><i class="gap"></i></div>`;
+export const topBar = (title, back, extra) => html`<div class="bar">${back ?? html`<i class="gap"></i>`}<span>${title}</span>${extra ?? html`<i class="gap"></i>`}</div>`;
+
+/** Pop art on or off, for every phone in the pub. */
+export const lookSwitch = (look, choose) => html`<button class="look" role="switch" aria-checked=${look === 'pop' ? 'true' : 'false'}
+  @click=${() => choose(look === 'pop' ? 'plain' : 'pop')}>Pop art<i></i></button>`;
 
 export function qr(text) {
   const code = qrcode(0, 'M');

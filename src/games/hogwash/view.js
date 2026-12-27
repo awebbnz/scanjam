@@ -4,6 +4,7 @@ import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { pigSVG } from './pigs.js';
 import { act as play, BET_MS, BETS, betsOn, combinations, currentPlayer, MODES, onTheHouse, POSES, skipTurn, STAKES, winnings } from './rules.js';
 import { helpButton } from '../../ui/parts.js';
+import { hideSplash, splash } from '../../ui/splash.js';
 
 const ROLL_MS = 900; // matches .tumble in style.css
 const HOWTO_KEY = 'scanjam.hogwash.howto';
@@ -14,13 +15,32 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let shown = null;
 let size = 'half'; // the stake this phone has picked
 let timer = null;
+let seen = null; // the last roll announced with a splash
 let flight = null; // the pigs while something is in the air: a pose, 'waiting' or 'air' for each
 let knowsHow = localStorage.getItem(HOWTO_KEY) === 'yes';
+
+const THUDS = ['Bonk!', 'Thud!', 'Plop!', 'Boing!', 'Bam!'];
+
+/** Splash the result across the screen, once, as it lands. Not for one that was already there. */
+function announce({ rollId, last, first, lost }) {
+  const fresh = seen !== null && rollId > seen;
+  seen = rollId;
+  if (!fresh) return;
+  if (first) splash({ lines: [THUDS[rollId % THUDS.length]], tone: 'mini' });
+  else if (last?.kind === 'score') {
+    const { points, times } = last;
+    splash({
+      lines: last.name.split(/(?<=^Double) | (?=\+)/), note: `+${points}${times > 1 ? ` (×${times})` : ''}`,
+      tone: points >= 20 ? 'great' : points >= 10 ? 'good' : 'small',
+    });
+  } else if (last) splash({ lines: [`${last.name}!`], note: lost ? `−${lost}` : 'Phew!', tone: last.kind === 'pile' ? 'awful' : 'bad' });
+}
 
 function settle(state, redraw) {
   const rolled = shown && state.rollId > shown.rollId && (state.last || state.first);
   if (timer) return;
-  if (!rolled || calm.matches) { shown = state; return; }
+  if (!rolled || calm.matches) { shown = state; announce(state); return; }
+  hideSplash();
   if (state.first) flight = ['air', 'waiting'];
   else flight = shown.first ? [shown.first, 'air'] : ['air', 'air'];
   timer = setTimeout(() => { timer = null; shown = null; redraw(); }, ROLL_MS);
@@ -28,7 +48,7 @@ function settle(state, redraw) {
 
 const pig = (pose, colour, cls = '') => html`<div class="pig ${cls}">${unsafeHTML(pigSVG(pose, colour))}</div>`;
 
-const title = (g, pub) => `${g.mode === 'classic' ? 'Hogwash' : MODES[g.mode].name} @ ${pub}`;
+const title = (g, pub) => `${g.mode === 'classic' ? 'Pop Pub Pigs' : MODES[g.mode].name} @ ${pub}`;
 
 const pigs = (g, rolling, onTap) => {
   const each = (poses) => poses.map((pose, i) => pig(

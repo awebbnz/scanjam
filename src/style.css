@@ -1,6 +1,7 @@
 :root {
   --ink: #2a1230; --yellow: #ffd13b; --green: #1fb573; --lilac: #cdb8ff; --tomato: #ff6b4a; --pink: #ff9ebd;
   --display: 'Lilita One', system-ui, sans-serif;
+  --pink-base: #ff9ebd; --pink-dark: #f0668f; --peach-base: #ffc19a; --peach-dark: #f28a4e;
 }
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; }

@@ -1,6 +1,8 @@
 import '@fontsource/lilita-one/latin-400.css';
 import '@fontsource-variable/nunito/wght.css';
+import '@fontsource/bangers/latin-400.css';
 import './style.css';
+import './pop.css';
 import { html, nothing, render } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { games } from './games/index.js';
@@ -8,7 +10,8 @@ import { LENGTHS, targetFor } from './games/length.js';
 import { pigSVG } from './games/hogwash/pigs.js';
 import { cleanName, cleanPub, COLOURS, HostRoom, MAX_PLAYERS } from './net/host-room.js';
 import { guestTransport, hostTransport, isCode, newCode } from './net/transport.js';
-import { backButton, carousel, people, pubSign, qr, topBar, tossPicker } from './ui/parts.js';
+import { backButton, carousel, lookSwitch, people, pubSign, qr, topBar, tossPicker } from './ui/parts.js';
+import { hideSplash } from './ui/splash.js';
 import { shakeControl } from './ui/shake.js';
 
 const NAME = 'ScanJam';
@@ -51,6 +54,7 @@ const setHash = (h) => history.replaceState(null, '', h ? `#${h}` : location.pat
 const joinLink = () => `${location.origin}${location.pathname}#${app.code}`;
 
 function goHome() {
+  hideSplash();
   net?.stop();
   net = host = null;
   setHash('');
@@ -68,7 +72,7 @@ function openRoom(saved) {
   const code = saved?.code ?? newCode();
   net?.stop();
   host = new HostRoom({
-    code, saved, random, pub: app.form.pub,
+    code, saved, random, pub: app.form.pub, look: load('look') ?? 'pop',
     profile: app.form,
     send: (id, msg) => net?.send(id, msg),
     close: (id) => net?.close(id),
@@ -251,7 +255,8 @@ const lobbyScreen = (players, isHost) => {
   const left = MAX_PLAYERS - players.length;
   const hostName = players.find((p) => p.id === app.room.hostId)?.name;
   return html`<main class="screen yellow">
-    ${topBar(isHost ? 'Your pub' : `${hostName}’s pub`, backButton(isHost ? 'Close the pub' : 'Leave the pub', isHost ? closeRoom : leaveRoom))}
+    ${topBar(isHost ? 'Your pub' : `${hostName}’s pub`, backButton(isHost ? 'Close the pub' : 'Leave the pub', isHost ? closeRoom : leaveRoom),
+      isHost ? lookSwitch(app.room.look, (look) => { store('look', look); command('setLook', look); }) : null)}
     ${pubSign(app.room.pub)}
     <div class="card invite">${isHost && app.status === 'connecting' ? html`<div class="qr wait">Opening…</div>` : qr(joinLink())}
       <div><span>Scan to come in, or enter code</span><b>${app.code}</b></div></div>
@@ -294,7 +299,7 @@ const modesScreen = (players, isHost) => {
   const card = (m) => html`<h2>${m.name}</h2><span class="tag">${game.tag(game.settings(m.id, app.room.length, online))}</span><p>${m.blurb}</p>`;
   return html`<main class="screen yellow">
     ${topBar(app.room.pub, isHost ? backButton('Back to games', () => command('showGames')) : backButton('Leave the pub', leaveRoom))}
-    <h1>${isHost ? `Which ${game.name}?` : game.name}</h1>
+    <h1>${isHost ? `Which game type?` : game.name}</h1>
     <ul class="modes">${game.modes.map((m) => html`<li>${isHost
       ? html`<button class="card" @click=${() => command('showRules', m.id)}>${card(m)}</button>`
       : html`<div class="card">${card(m)}</div>`}</li>`)}</ul>
@@ -380,6 +385,8 @@ function draw() {
   const now = [app.view, app.room?.screen, app.room?.game?.state.phase, app.room?.game?.state.turn].join();
   if (now !== lastScreen) scrollTo(0, 0);
   lastScreen = now;
+  // The host chooses the look for the whole pub. Outside one, use this phone's last choice.
+  document.documentElement.dataset.look = app.room?.look ?? app.info?.look ?? load('look') ?? 'pop';
   render(html`${screen()}${connectionNotice()}`, document.getElementById('app'));
   const bg = document.querySelector('main.screen');
   if (bg) {

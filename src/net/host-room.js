@@ -4,6 +4,7 @@ import { games } from '../games/index.js';
 import { DEFAULT_LENGTH, LENGTHS } from '../games/length.js';
 
 export const MAX_PLAYERS = 8;
+export const LOOKS = ['pop', 'plain'];
 export const COLOURS = [
   ['White', '#ffffff'], ['Pink', '#ff9ebd'], ['Blue', '#7fd4ff'], ['Orange', '#ffa65c'],
   ['Lilac', '#cdb8ff'], ['Mint', '#7be0b0'], ['Coral', '#ff8b73'], ['Grey', '#d9d2dc'],
@@ -15,14 +16,14 @@ export const cleanPub = (pub) => tidy(pub, 24);
 
 export class HostRoom {
   /** Pass `saved` (from save()) to restore a room, or `code`, `pub` and `profile` to open a new one. */
-  constructor({ code, pub, profile, saved, send, close, random, onChange }) {
+  constructor({ code, pub, look = 'pop', profile, saved, send, close, random, onChange }) {
     Object.assign(this, { send, close, random, onChange });
     this.conns = new Map(); // connection id -> { playerId, token }
     if (saved) {
       this.data = structuredClone(saved);
       for (const p of this.data.players) p.online = p.id === this.data.hostId;
     } else {
-      this.data = { code, pub: cleanPub(pub), hostId: 'p1', nextId: 1, played: 0, length: DEFAULT_LENGTH, screen: 'lobby', players: [], choice: null, game: null };
+      this.data = { code, pub: cleanPub(pub), look, hostId: 'p1', nextId: 1, played: 0, length: DEFAULT_LENGTH, screen: 'lobby', players: [], choice: null, game: null };
       this.addPlayer(profile, null);
     }
   }
@@ -31,9 +32,9 @@ export class HostRoom {
 
   /** What one player may see. Rejoin tokens stay on this phone. */
   snapshot(playerId = this.data.hostId) {
-    const { code, pub, hostId, length, screen, players, choice, game } = this.data;
+    const { code, pub, look = 'pop', hostId, length, screen, players, choice, game } = this.data;
     const shown = game && { ...game, state: games[game.id].visible(game.state, playerId) };
-    return { code, pub, hostId, length, screen, choice, game: shown, players: players.map(({ token, ...p }) => p) };
+    return { code, pub, look, hostId, length, screen, choice, game: shown, players: players.map(({ token, ...p }) => p) };
   }
 
   // ---- messages from guests ----
@@ -74,6 +75,12 @@ export class HostRoom {
 
   showGames() { this.data.screen = 'pick'; this.data.game = null; this.changed(); }
   showLobby() { this.data.screen = 'lobby'; this.data.game = null; this.changed(); }
+
+  setLook(look) {
+    if (!LOOKS.includes(look)) return;
+    this.data.look = look;
+    this.changed();
+  }
 
   setLength(length) {
     if (!LENGTHS.some((l) => l.id === length)) return;
@@ -147,6 +154,7 @@ export class HostRoom {
     return {
       t: 'info',
       pub: this.data.pub,
+      look: this.data.look,
       host: this.player(this.data.hostId).name,
       taken: this.data.players.map((p) => p.colour),
       full: this.data.players.length >= MAX_PLAYERS,

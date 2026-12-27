@@ -4,7 +4,7 @@ Status: **locked 27 December 2026**. Mock-ups: https://claude.ai/artifact/9MepSX
 
 ## What it is
 
-A website for playing party games on phones in the same room. One person starts a room, the others scan a QR code, the host picks a game. There is no app, account or install. The first game is Hogwash, which plays like Pass the Pigs.
+A website for playing party games on phones in the same room. One person starts a room, the others scan a QR code, the host picks a game. There is no app, account or install. The first game is Pop Pub Pigs, which plays like Pass the Pigs.
 
 ## Locked decisions
 
@@ -29,9 +29,20 @@ Remaining choices are made without check-ins, unless one would cost money, need 
 
 Every room is a pub that the host names (up to 24 letters, with a suggestion filled in). Guests see "Join Jack @ The White Swan" before entering their own name.
 
-The theme stays light: the name hangs as a sign in the lobby, free places are stools, the game is labelled "Hogwash @ The White Swan", the winner is "Champion of The White Swan", and closing is "Time, please!". Buttons and help still use plain words, so nobody needs to know pub talk to play.
+The theme stays light: the name hangs as a sign in the lobby, free places are stools, the game is labelled "Pop Pub Pigs @ The White Swan", the winner is "Champion of The White Swan", and closing is "Time, please!". Buttons and help still use plain words, so nobody needs to know pub talk to play.
 
-## Hogwash rules
+## Looks
+
+The host switches between two looks in the lobby, and every phone in the pub follows. The choice is remembered on the host's phone.
+
+- **Pop art** (the default): thick ink outlines, flat bright colour, halftone dots, speech bubbles and comic lettering (Bangers, open licence). When a roll lands, a burst with its name and points fills the screen for 1.5 seconds. Its colours show how good or bad the roll was. The first pig gets a small "Bonk!" instead. Bursts never block taps, and people who turn off motion on their phone see them without movement.
+- **Plain**: the original flat look, with no bursts.
+
+Pop art lives in `src/pop.css` and `src/ui/splash.js`, on top of the plain styles. All artwork is original.
+
+## Pop Pub Pigs rules
+
+The game was first called Hogwash, and its code is still in `src/games/hogwash`.
 
 On your turn, roll two pigs as often as you like. Points add up in a pot. **Bank** to keep them and pass the turn. When someone banks their way to the target, everyone else finishes the round, so all get the same number of turns. The highest score wins, and level leaders play on.
 
@@ -90,13 +101,13 @@ Each player chooses on their own phone, at the start of a turn or under **?**. T
 
 ## One pig at a time
 
-Hogwash pigs are always tossed one after the other, with a tap or a shake for each. It builds tension and changes nothing else:
+Pop Pub Pigs pigs are always tossed one after the other, with a tap or a shake for each. It builds tension and changes nothing else:
 
 - The host decides both pigs together at the first toss, with the same odds as a normal roll. The second toss only reveals the other one.
 - There is no banking between pigs, and skipping someone halfway still applies the full roll.
 - The second pig isn't sent to any phone until it is tossed, and even the host's screen doesn't show it.
 
-It applies to all four Hogwash types. Tests play the same games both ways and check that the results are identical.
+It applies to all four Pop Pub Pigs types. Tests play the same games both ways and check that the results are identical.
 
 ## Pork Scratchings: secret bets
 

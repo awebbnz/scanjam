@@ -4,7 +4,7 @@ Party games for the phones already in the room. Start a room, scan the QR code, 
 
 Play it: https://awebbnz.github.io/scanjam/
 
-First game: **Hogwash**, a push-your-luck game with two tossed pigs. The design is in [docs/DESIGN.md](docs/DESIGN.md).
+First game: **Pop Pub Pigs**, a push-your-luck game with two tossed pigs. The design is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Working on it
 

@@ -1,0 +1,114 @@
+/* The pop art look: ink outlines, flat bright colour, halftone dots and comic lettering.
+   Everything here sits on top of style.css and applies only while <html data-look="pop">. */
+.look { flex: none; min-height: 48px; padding: 0; display: flex; align-items: center; gap: 7px; font-size: 16px; }
+.look i { width: 40px; height: 24px; border-radius: 99px; background: #0003; border: 3px solid var(--ink); position: relative; }
+.look i::after { content: ''; position: absolute; inset: 1px auto 1px 1px; width: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); }
+.look[aria-checked=true] i { background: #ff3b3f; } .look[aria-checked=true] i::after { left: 17px; }
+.pig .ink, .pig .dotty, .pig .ticks { display: none; }
+
+[data-look=pop] {
+  --ink: #111; --yellow: #ffe500; --green: #3cbcf5; --lilac: #ff94cb; --tomato: #ff4a4d; --pink: #ff5fae; --red: #f0242e;
+  --display: 'Bangers', 'Lilita One', system-ui, sans-serif;
+  --pink-base: #ff7db8; --pink-dark: #ee2a86; --peach-base: #ffa22e; --peach-dark: #ee6405;
+  --dots: radial-gradient(#00000021 26%, transparent 29%) 0 0 / 11px 11px;
+  --edge: 4px solid var(--ink); --drop: 5px 5px 0 var(--ink);
+  --outline: 3px 0 var(--ink), -3px 0 var(--ink), 0 3px var(--ink), 0 -3px var(--ink), 2px 2px var(--ink), -2px 2px var(--ink), 2px -2px var(--ink), -2px -2px var(--ink);
+}
+[data-look=pop] {
+  .yellow { --bg: var(--yellow); } .green { --bg: var(--green); } .lilac { --bg: var(--lilac); }
+  .tomato { --bg: var(--tomato); } .pink { --bg: var(--pink); } .white { --bg: #fff; }
+  .screen { background: linear-gradient(var(--bg) 25%, transparent), var(--dots), var(--bg); }
+  .screen:has(.logo), .screen.pink { background: repeating-conic-gradient(from 0deg at 50% 32%, #fff6 0 9deg, transparent 0 18deg), var(--bg); }
+  form { background: none; }
+  .actions { background: var(--bg); }
+  .screen:has(.logo) .actions, .pink .actions { background: none; }
+
+  h1, h2, h3, .btn, .sub, .big { letter-spacing: .03em; }
+  h1, .big { color: #fff; text-shadow: var(--outline), 5px 5px 0 var(--ink); }
+  h1 { letter-spacing: .06em; } .mid { font-size: 44px; }
+  .logo { color: var(--red); font-size: min(104px, 26vw); transform: rotate(-4deg); text-shadow: var(--outline), 3px 3px 0 var(--ink), 8px 8px 0 var(--ink); }
+  .white h1 { color: var(--yellow); }
+  .huge { transform: rotate(-3deg); }
+  .sub { font-size: 28px; }
+  .tomato .huge { color: var(--yellow); }
+
+  .btn { border: var(--edge); border-radius: 14px; box-shadow: var(--drop); background: var(--red); color: #fff; font-size: 32px; text-shadow: 2px 2px 0 var(--ink); }
+  .btn:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn.light, .tomato .btn { background: #fff; color: var(--ink); text-shadow: none; } .tomato .btn { background: var(--yellow); }
+  .btn:disabled { opacity: 1; background: #ddd; color: #555; text-shadow: none; transform: none; box-shadow: none; }
+  .round { border: var(--edge); }
+  .card, .carousel, .game { border: var(--edge); box-shadow: var(--drop); border-radius: 14px; }
+  .carousel { background: #fff; }
+  button.card:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink); }
+  .coach { position: relative; } /* a speech bubble */
+  .coach::before { content: ''; position: absolute; top: -13px; left: 44px; width: 18px; height: 18px; background: #fff; border: solid var(--ink); border-width: 4px 0 0 4px; transform: rotate(45deg) skew(12deg, 12deg); }
+  .game { background: var(--dots), var(--green) !important; } .game h2 { color: #fff; text-shadow: var(--outline), 5px 5px 0 var(--ink); }
+  .tags li, .tag, .results li { border: 3px solid var(--ink); background: #fff; } .tag, .results .won { background: var(--yellow); }
+  .soon { border-width: 4px; }
+
+  .invite .qr { width: min(200px, 23vh); }
+  .sign h1 { background: var(--red); color: #fff; border: var(--edge); box-shadow: var(--drop); text-shadow: 2px 2px 0 var(--ink); }
+  input:not([type=radio]) { border: var(--edge); border-radius: 14px; box-shadow: var(--drop); }
+  .dot, .swatches i { box-shadow: none; border: 3px solid var(--ink); }
+  .swatches input:checked + i { border: 3px solid var(--ink); box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--ink); }
+  .scores li { border: 3px solid var(--ink); border-radius: 10px; background: #fff; }
+  .scores .active { background: var(--ink); color: var(--yellow); }
+  .options input:checked + span { background: #fff; border: 3px solid var(--ink); }
+  .choices button { background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 3px 3px 0 var(--ink); }
+  .choices .none { background: #fff; }
+  .clock { height: 12px; background: var(--red); border: 3px solid var(--ink); }
+  .combos li { background: var(--dots), #fff; border: 3px solid var(--ink); border-radius: 10px; }
+  .combos .split, .combos .pile { background: var(--dots), var(--tomato); }
+  .steps li::before { background: var(--red); border: 3px solid var(--ink); line-height: 25px; }
+
+  /* Pigs: a thick ink line around the whole shape, dots for shade, and ticks for movement. */
+  .pig .ink, .pig .dotty, .pig .ticks { display: inline; }
+  .pig .ink * { fill: var(--ink) !important; stroke: var(--ink) !important; stroke-width: 13; stroke-linejoin: round; }
+  .pig .ink .tail { fill: none !important; stroke-width: 19; }
+  .pig .line { stroke: var(--ink); stroke-width: 5; }
+  .pig .shadow { display: none; }
+  .pig .ticks { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
+  .duo .ticks, .waiting .ticks, .tumble .ticks { display: none; }
+  .waiting { opacity: .45; }
+}
+
+@media (max-height: 700px) {
+  [data-look=pop] {
+    .mid { font-size: 38px; } .btn { min-height: 54px; font-size: 28px; } .carousel button { height: 54px; } .dots { padding-top: 1px; }
+    .actions { gap: 10px; padding-top: 4px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+    .invite { padding: 6px 12px; } .people { gap: 6px; }
+  }
+}
+@media (max-height: 600px) { /* the pub's name without its chains */
+  [data-look=pop] .sign { padding: 0; border: 0; margin: 0; &::before, &::after { display: none; } h1 { padding: 4px 16px; } }
+}
+
+/* The burst */
+.splash { position: fixed; inset: 0; z-index: 5; pointer-events: none; display: grid; place-items: center; overflow: hidden; --w: min(100vw, 560px);
+  background: repeating-conic-gradient(var(--ray) 0 10deg, var(--sky) 0 20deg); }
+.splash .burst { position: relative; width: calc(var(--w) * 1.16); height: min(74vh, calc(var(--w) * 1.25)); display: grid; place-items: center; }
+.splash svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.splash polygon { stroke: #111; stroke-width: 8px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.splash .under { fill: #111; transform: translate(2.5px, 2px); } .splash .over { fill: var(--fill); }
+.splash .words { position: relative; display: flex; flex-direction: column; align-items: center; transform: rotate(-7deg); text-align: center; }
+.splash b, .splash em { font: 400 min(calc(var(--w) * 1.62 / var(--letters)), calc(var(--w) * .25))/.98 var(--display); font-style: normal; letter-spacing: .02em; color: var(--word); white-space: nowrap;
+  text-shadow: var(--outline), 4px 4px 0 var(--ink), 7px 7px 0 var(--ink); }
+.splash em { color: #fff; font-size: calc(var(--w) * .15); margin-top: .1em; }
+.splash.small { --sky: #3cbcf5; --ray: #7fd6fb; --fill: #ffe500; --word: #fff; }
+.splash.good { --sky: #ff94cb; --ray: #ffc2e1; --fill: #ff8a1f; --word: #ffe500; }
+.splash.great { --sky: #ffe500; --ray: #fff; --fill: #f0242e; --word: #ffe500; }
+.splash.bad { --sky: #f0242e; --ray: #ff6a6d; --fill: #fff; --word: #f0242e; }
+.splash.awful { --sky: #111; --ray: #3a3a3a; --fill: #ff5fae; --word: #ffe500; }
+.splash.mini { background: none; --fill: #ffe500; --word: #f0242e; }
+.splash.mini .burst { width: calc(var(--w) * .56); height: calc(var(--w) * .42); translate: calc(var(--w) * -.16) 0; }
+.splash.mini b { font-size: calc(var(--w) * .13); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .splash { animation: flash 1.5s both; } .splash.mini { animation-duration: .7s; }
+  .splash .burst { animation: burst .38s cubic-bezier(.2, 1.7, .4, 1) both; }
+  .splash em { animation: burst .3s .22s cubic-bezier(.2, 1.9, .4, 1) both; }
+  .splash.bad .words, .splash.awful .words { animation: rattle .09s .3s 6 alternate; }
+}
+@keyframes flash { 0% { opacity: 0; } 5%, 82% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes burst { from { transform: scale(.1) rotate(-25deg); } }
+@keyframes rattle { from { transform: rotate(-9deg) translateX(-7px); } to { transform: rotate(-5deg) translateX(7px); } }
