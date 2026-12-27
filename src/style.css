@@ -115,6 +115,7 @@ legend { padding: 0 0 10px; }
 .pigs .pig { width: min(174px, 49%, 24vh); }
 .pigs.solo { flex: none; }
 .game .pigs { padding: 0; } .game .pigs .pig { width: min(150px, 48%, 18vh); }
+.waiting { opacity: .55; }
 .pigs.touching .pig { margin: 0 -22px; } .pigs.touching .pig + .pig { transform: rotate(-14deg) translateY(-12%); }
 .coach { display: flex; flex-direction: column; gap: 4px; } .coach h2 { font-size: 20px; } .coach p { font-size: 17px; }
 .toss legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -144,7 +145,8 @@ dialog .round { background: #f1ebf2; }
 .guide tbody th div { display: flex; align-items: center; gap: 12px; } .guide tbody .pig { width: 72px; }
 .guide td { width: 66px; text-align: center; font: 28px/1 var(--display); }
 .guide p { font-size: 17px; }
-dialog .actions { flex: none; }
+dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom)); }
+.hope { text-wrap: balance; }
 .guide { display: flex; flex-direction: column; gap: 12px; }
 .guide .goal { font-size: 21px; padding: 0; text-wrap: balance; }
 .guide h2 { padding-top: 6px; }

@@ -1,5 +1,5 @@
-import { act, createGame, MAX_PLAYERS, MIN_PLAYERS, removePlayer, skipTurn } from './rules.js';
-import { art, guide, modes, view } from './view.js';
+import { act, createGame, MAX_PLAYERS, MIN_PLAYERS, removePlayer, skipTurn, visible } from './rules.js';
+import { art, guide, modes, options, view } from './view.js';
 
 export const hogwash = {
   id: 'hogwash',
@@ -14,7 +14,9 @@ export const hogwash = {
   act,
   skip: skipTurn,
   remove: removePlayer,
+  visible, // what may be sent to phones
   art,
   view,
   guide,
+  options, // optional: this game's own personal settings
 };

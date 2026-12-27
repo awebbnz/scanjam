@@ -312,7 +312,7 @@ const guideDialog = () => {
   return html`<dialog class="screen white" aria-label="How to play">
     ${topBar(games[game.id].name, backButton('Back to the game', close))}
     ${games[game.id].guide(game.state.mode)}
-    ${picker('guide')}
+    ${picker('guide')}${games[game.id].options?.('guide', draw)}
     <div class="grow"></div>
     <div class="actions"><button class="btn" @click=${close}>Got it</button></div>
     ${over ? nothing : html`<div class="links">${app.role === 'host'

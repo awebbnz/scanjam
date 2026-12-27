@@ -31,7 +31,8 @@ export class HostRoom {
   /** What everyone may see. Rejoin tokens stay on this phone. */
   snapshot() {
     const { code, pub, hostId, screen, players, choice, game } = this.data;
-    return { code, pub, hostId, screen, choice, game, players: players.map(({ token, ...p }) => p) };
+    const shown = game && { ...game, state: games[game.id].visible(game.state) };
+    return { code, pub, hostId, screen, choice, game: shown, players: players.map(({ token, ...p }) => p) };
   }
 
   // ---- messages from guests ----

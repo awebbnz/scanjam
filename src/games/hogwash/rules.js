@@ -79,18 +79,20 @@ export function createGame(playerIds, { mode = 'classic', first = 0 } = {}) {
     allowed: MODES[mode].turns ?? null, // turns each, if limited
     level: null, // who is still playing, once a tie needs extra turns
     streak: 0, // scoring rolls so far this turn
-    phase: 'rolling', // 'rolling' | 'lost' | 'over'
+    phase: 'rolling', // 'rolling' | 'half' (one pig tossed) | 'lost' | 'over'
     pot: 0, // points this turn, not banked yet
     lost: 0, // points just lost, for the message
     last: null, // latest roll
-    rollId: 0, // changes on every roll, so phones know when to animate
+    held: null, // the whole roll, while only its first pig has been tossed
+    first: null, // that first pig's pose
+    rollId: 0, // changes on every toss, so phones know when to animate
     winner: null,
   };
 }
 
 export const currentPlayer = (g) => g.order[g.turn];
 
-const fresh = { phase: 'rolling', pot: 0, lost: 0, last: null, streak: 0 };
+const fresh = { phase: 'rolling', pot: 0, lost: 0, last: null, streak: 0, held: null, first: null };
 
 /** Start the turn at seat `from`, or the next seat with a turn left. Ends the game if none has. */
 function seatFrom(g, from) {
@@ -113,6 +115,22 @@ const nextTurn = (g) => {
   return seatFrom({ ...g, taken: { ...g.taken, [id]: g.taken[id] + 1 } }, g.turn + 1);
 };
 
+/** Apply a finished roll to the current player's turn. */
+function land(g, roll) {
+  const id = currentPlayer(g);
+  const next = { ...g, phase: 'rolling', held: null, first: null, last: roll, rollId: g.rollId + 1 };
+  if (roll.kind === 'score') {
+    const times = MODES[g.mode].climb ? g.streak + 1 : 1;
+    const points = roll.points * times;
+    return { ...next, last: { ...roll, points, times }, streak: g.streak + 1, pot: g.pot + points };
+  }
+  if (roll.kind === 'split') return { ...next, phase: 'lost', lost: g.pot, pot: 0 };
+  return { ...next, phase: 'lost', lost: g.pot + g.scores[id], pot: 0, scores: { ...g.scores, [id]: 0 } };
+}
+
+/** What phones may see: not the second pig while it is still in hand. */
+export const visible = ({ held, ...g }) => g;
+
 /**
  * Apply one player's action. Anything out of turn or invalid returns the same state.
  * `at` is the rollId the player was looking at, so a double tap can't roll twice.
@@ -120,20 +138,14 @@ const nextTurn = (g) => {
 export function act(g, playerId, action, at, random) {
   if (g.phase === 'over' || playerId !== currentPlayer(g) || at !== g.rollId) return g;
 
-  if (action === 'roll' && g.phase === 'rolling') {
-    const last = rollPigs(random);
-    const next = { ...g, last, rollId: g.rollId + 1 };
-    if (last.kind === 'score') {
-      const times = MODES[g.mode].climb ? g.streak + 1 : 1;
-      const points = last.points * times;
-      return { ...next, last: { ...last, points, times }, streak: g.streak + 1, pot: g.pot + points };
-    }
-    if (last.kind === 'split') return { ...next, phase: 'lost', lost: g.pot, pot: 0 };
-    return {
-      ...next, phase: 'lost', lost: g.pot + g.scores[playerId], pot: 0,
-      scores: { ...g.scores, [playerId]: 0 },
-    };
+  if (action === 'roll' && g.phase === 'rolling') return land(g, rollPigs(random));
+
+  // One pig at a time. Both are decided now, just as for 'roll'; the second toss only shows it.
+  if (action === 'toss' && g.phase === 'rolling') {
+    const held = rollPigs(random);
+    return { ...g, phase: 'half', held, first: held.pigs[0], last: null, rollId: g.rollId + 1 };
   }
+  if ((action === 'toss' || action === 'roll') && g.phase === 'half') return land(g, g.held);
 
   if (action === 'bank' && g.phase === 'rolling' && g.pot > 0) {
     const total = g.scores[playerId] + g.pot;
@@ -147,8 +159,9 @@ export function act(g, playerId, action, at, random) {
   return g;
 }
 
-/** Move on without the current player. Their unbanked points are lost. */
-export const skipTurn = (g) => (g.phase === 'over' ? g : nextTurn(g));
+/** Move on without the current player. Their unbanked points are lost. A half-finished toss still
+ * counts first, so skipping can't be used to dodge a Pig Pile. */
+export const skipTurn = (g) => (g.phase === 'over' ? g : nextTurn(g.held ? land(g, g.held) : g));
 
 /** Take someone out mid-game. The last player left wins. */
 export function removePlayer(g, playerId) {

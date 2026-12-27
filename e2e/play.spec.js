@@ -287,3 +287,19 @@ test('everyone sees the rules of the type the host picks', async ({ browser }) =
   await mia.getByRole('button', { name: 'How scoring works' }).click();
   await expect(mia.locator('dialog').getByText('Rolls get bigger')).toBeVisible();
 });
+
+test('tossing one pig at a time, with the result held back', async ({ browser }) => {
+  const [host, mia] = await Promise.all([phone(browser), phone(browser)]);
+  await join(mia, await openRoom(host), 'Mia');
+  await startHogwash(host);
+  await host.getByRole('button', { name: 'How scoring works' }).click();
+  await host.locator('dialog').getByRole('radio', { name: 'One at a time' }).click();
+  await host.getByRole('button', { name: 'Got it' }).click();
+  await host.getByRole('button', { name: 'Toss the first pig' }).click();
+  await expect(mia.getByText('Sam has one pig to go')).toBeVisible();
+  await expect(host.getByRole('button', { name: /^Bank/ })).toBeHidden();
+  await host.reload(); // still halfway through afterwards
+  await host.getByRole('button', { name: 'Toss the second pig' }).click();
+  await expect(host.getByText(/^(\+\d+|Split!|Pig Pile!)$/)).toBeVisible();
+  await expect(mia.getByText(/on the line|points? gone/)).toBeVisible();
+});

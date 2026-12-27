@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/games/hogwash/view.js', () => ({ art: null, guide: null, view: null, modes: [{ id: 'classic' }, { id: 'wild' }] })); // screens need a browser
+vi.mock('../src/games/hogwash/view.js', () => ({ art: null, guide: null, options: null, view: null, modes: [{ id: 'classic' }, { id: 'wild' }] })); // screens need a browser
 const { HostRoom, MAX_PLAYERS } = await import('../src/net/host-room.js');
 
 const tokenFor = (name) => name.padEnd(16, '-');
@@ -114,6 +114,15 @@ describe('playing', () => {
     room.startGame();
     room.startGame();
     expect(room.data.game.state).toMatchObject({ mode: 'wild', rollId: 0, order: ['p2', 'p1'] });
+  });
+  it('never sends the second pig before it is tossed', () => {
+    const { room, join, last } = setup();
+    join('g1');
+    play(room);
+    room.data.game.state = { ...room.data.game.state, phase: 'half', first: 'back', held: { pigs: ['back', 'nose'] } };
+    room.changed();
+    expect(last('g1').room.game.state).toMatchObject({ phase: 'half', first: 'back' });
+    expect(JSON.stringify(last('g1'))).not.toContain('nose');
   });
   it('leaving mid-game hands the win to the last player', () => {
     const { room, join } = setup();

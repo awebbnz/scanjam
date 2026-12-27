@@ -37,9 +37,15 @@ const SHAKE_NOTES = {
   missing: 'No motion sensor found here, so tap instead.',
 };
 
-/** Tap or shake, chosen on each phone. `where` keeps the two copies of this control apart. */
-export const tossPicker = (shake, choose, where) => html`<fieldset class="toss"><legend>Toss the pigs by</legend>
-  <div class="options">${[['Tap to toss', false], ['Shake to toss', true]].map(([label, value]) => html`<label>
-    <input type="radio" name="toss-${where}" .checked=${live((shake.status === 'on' || shake.status === 'waiting') === value)}
-      @click=${() => choose(value)}><span>${label}</span></label>`)}</div>
-  ${SHAKE_NOTES[shake.status] ? html`<p role="status">${SHAKE_NOTES[shake.status]}</p>` : nothing}</fieldset>`;
+/** Two choices side by side. `name` must be unique on the page. */
+export const pairPicker = ({ name, legend, labels, second, choose, note }) => html`<fieldset class="toss"><legend>${legend}</legend>
+  <div class="options">${labels.map((label, i) => html`<label>
+    <input type="radio" name=${name} .checked=${live(second === Boolean(i))}
+      @click=${() => choose(Boolean(i))}><span>${label}</span></label>`)}</div>
+  ${note ? html`<p role="status">${note}</p>` : nothing}</fieldset>`;
+
+/** Tap or shake, chosen on each phone. `where` keeps the copies of this control apart. */
+export const tossPicker = (shake, choose, where) => pairPicker({
+  name: `toss-${where}`, legend: 'Toss the pigs by', labels: ['Tap to toss', 'Shake to toss'], choose,
+  second: shake.status === 'on' || shake.status === 'waiting', note: SHAKE_NOTES[shake.status],
+});

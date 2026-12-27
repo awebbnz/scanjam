@@ -68,6 +68,16 @@ Each player chooses on their own phone, at the start of a turn or under **?**. T
 - One shake is three firm jolts within a second. The phone must then be still for 0.4 seconds before another counts, so one long shake can't roll twice.
 - iPhones ask for motion access after a tap, and may ask again on later visits. If it's refused, or there is no sensor, the game says so and tapping carries on.
 
+## One pig at a time
+
+Each player can also choose to toss the pigs separately, under **?** or at the start of a turn once they've finished their first. It builds tension and changes nothing else:
+
+- The host decides both pigs together at the first toss, with the same odds as a normal roll. The second toss only reveals the other one.
+- There is no banking between pigs, and skipping someone halfway still applies the full roll.
+- The second pig isn't sent to any phone until it is tossed, and even the host's screen doesn't show it.
+
+It works with all four Hogwash types. Other games can offer it if their rolls also have parts that make sense one by one.
+
 ## Help for new players
 
 - **Coach card** under the pigs, about what is happening now: how a turn works, why points were lost, when you are next. The how-to card shows on a player's first turn, then stops.

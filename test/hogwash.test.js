@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  act, createGame, currentPlayer, removePlayer, rollPigs, scoreRoll, skipTurn,
+  act, createGame, currentPlayer, removePlayer, MODES, rollPigs, scoreRoll, skipTurn, visible,
 } from '../src/games/hogwash/rules.js';
 
 // Random source that replays fixed values: [touching?, pig one, pig two]
@@ -117,6 +117,44 @@ describe('game types', () => {
   it('rotates who starts, and rejects unknown types', () => {
     expect(createGame(['a', 'b', 'c'], { first: 4 }).order).toEqual(['b', 'c', 'a']);
     expect(() => createGame(['a', 'b'], { mode: 'constructor' })).toThrow();
+  });
+});
+
+describe('one pig at a time', () => {
+  const seeded = (s) => () => ((s = (s * 48271) % 2147483647) / 2147483647);
+
+  it.each(Object.keys(MODES))('gives exactly the same %s games as tossing both', (mode) => {
+    const play = (seed, separately) => {
+      const random = seeded(seed);
+      let g = createGame(['a', 'b'], { mode });
+      const seen = [];
+      while (g.phase !== 'over') {
+        const id = currentPlayer(g);
+        if (g.phase === 'lost') g = act(g, id, 'pass', g.rollId, random);
+        else if (g.pot >= 20) g = act(g, id, 'bank', g.rollId, random);
+        else if (separately) {
+          g = act(g, id, 'toss', g.rollId, random);
+          expect(g.phase).toBe('half');
+          g = act(g, id, 'toss', g.rollId, random);
+        } else g = act(g, id, 'roll', g.rollId, random);
+        const { rollId, ...rest } = g;
+        seen.push(rest);
+      }
+      return seen;
+    };
+    for (let seed = 1; seed <= 100; seed++) expect(play(seed, true)).toEqual(play(seed, false));
+  });
+  it('hides the second pig, and allows no banking or double tap between them', () => {
+    const start = { ...createGame(['a', 'b']), pot: 15 };
+    const g = act(start, 'a', 'toss', 0, seq(NO, BACK, SPOT));
+    expect(visible(g)).toMatchObject({ first: 'back', last: null });
+    expect(JSON.stringify(visible(g))).not.toContain('sideSpot');
+    expect(act(g, 'a', 'bank', g.rollId)).toBe(g);
+    expect(act(g, 'a', 'toss', 0)).toBe(g);
+  });
+  it('skipping halfway does not dodge a pile', () => {
+    const start = { ...createGame(['a', 'b']), scores: { a: 60, b: 0 } };
+    expect(skipTurn(act(start, 'a', 'toss', 0, pile()))).toMatchObject({ turn: 1, scores: { a: 0 } });
   });
 });
 
