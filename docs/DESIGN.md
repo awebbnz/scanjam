@@ -1,0 +1,92 @@
+# Scanjam design document
+
+Status: **draft, waiting for sign-off**. Mock-ups: https://claude.ai/artifact/9MepSXgu7JcxCRLoy9bjSJ (private link)
+
+## What it is
+
+A website for playing party games on phones in the same room. One person starts a room, the others scan a QR code, the host picks a game. There is no app, account or install. The first game is Pig Toss, which plays like Pass the Pigs.
+
+"Scanjam" and "Pig Toss" are working titles.
+
+## Decisions to lock
+
+| # | Decision | Proposed | Why |
+|---|---|---|---|
+| 1 | Name and artwork | Our own names, pose names and pig drawings | "Pass the Pigs" is a commercial product. Rules can generally be reused; its name, artwork and wording are the risky part. This is not legal advice. |
+| 2 | Connection | Phones connect directly to the host's phone (PeerJS) | Free, no server to run, works from GitHub Pages. Trade-offs are under Connecting. |
+| 3 | Rules | As listed below, first to 100 | Matches the standard scoring. |
+| 4 | Look | As in the mock-ups | Full-screen colour, one large message, one main action per screen. |
+
+Once these are locked, remaining choices are made without check-ins, unless one would cost money, need an account, or change this table.
+
+## Flow
+
+1. **Home**: start a room or join one.
+2. **Lobby** (host): QR code, four-character room code, players appearing as they join.
+3. **Join** (guest): scanning opens this screen with the room filled in. Enter a name, pick a colour.
+4. **Pick a game** (host picks, others see it).
+5. **Play**, then **winner**, then play again or return to the games.
+
+## Pig Toss rules
+
+On your turn, roll two pigs as often as you like. Points add up in a pot. **Bank** to keep them and pass the turn. First player to bank a total of 100 or more wins immediately.
+
+| Pose | Original name | One pig | Both pigs |
+|---|---|---|---|
+| Same Side | Sider | – | 1 |
+| Back Flop | Razorback | 5 | 20 |
+| On Its Feet | Trotter | 5 | 20 |
+| Nose Dive | Snouter | 10 | 40 |
+| Cheeky Lean | Leaning Jowler | 15 | 60 |
+
+- Two different poses: add their one-pig scores. A pig on its side adds 0.
+- **Split** (Pig Out): opposite sides up. Lose the pot; the turn ends.
+- **Pig Pile** (Makin' Bacon): pigs touching. Lose the pot and all banked points; the turn ends.
+- Left out: the rare "Piggyback" rule, where a player is eliminated.
+
+**Odds.** Per pig: plain side 35%, spot side 30.2%, back 22.4%, feet 8.8%, nose 3%, cheek 0.6%, from the table on [Wikipedia](https://en.wikipedia.org/wiki/Pass_the_Pigs). Other samples differ. No figure was found for touching pigs, so 1% is our choice. Together, about 1 roll in 5 loses the turn.
+
+## Help for new players
+
+- **Coach card** under the pigs, about what is happening now: how a turn works, why points were lost, when you are next. The how-to card shows on a player's first turn, then stops.
+- **? button** on every game screen opens the illustrated scoring guide without interrupting play.
+- **Buttons say what happens**: "Bank 27", not "Hold".
+
+## Look
+
+- **Colour tells you the state.** Yellow `#FFD13B`: room and menus. Green `#1FB573`: your turn. Lilac `#CDB8FF`: someone else's turn. Tomato `#FF6B4A`: turn lost. Pink `#FF9EBD`: winner. Every state is also written in words.
+- **Ink** `#2A1230` for all text and main buttons. White for cards and second buttons.
+- **Type**: Lilita One for headings, numbers and buttons; Nunito bold for everything else. Minimum 15px. Fonts are served from the site itself.
+- **Pigs** are drawn in code (`src/games/pig-toss/pigs.js`), so they stay sharp and animate cheaply.
+- **Motion**: pigs tumble for about a second, then settle. With Reduce Motion on, the result just appears.
+- Buttons are at least 44px. On tablets and laptops, the same layout sits centred at phone width.
+
+## Connecting
+
+The QR code holds a normal link, `https://awebbnz.github.io/scanjam/#K7PQ`, so any phone camera opens it.
+
+The host's phone is in charge: it holds the state, rolls the pigs and checks whose turn it is. Other phones send "roll" or "bank" and display what comes back.
+
+| Risk | Handling |
+|---|---|
+| Guest drops or refreshes | Their seat is kept and they rejoin automatically. The host can skip or remove them. |
+| Host's screen sleeps | The site asks the phone to stay awake during play. |
+| Host closes the page | The game pauses. Reopening it on the same phone restores the room. If they don't return, the game ends. |
+| Network blocks direct connections | PeerJS's shared relay servers are tried. Some strict networks may still fail, with a clear message. |
+| PeerJS's free service is down | No new rooms until it returns. It has no uptime guarantee. A hosted service could replace it later without changing the games. |
+
+Names and scores are not stored on any server. PeerJS's service handles the connection set-up.
+
+## Build and release
+
+- Plain JavaScript with Vite. No framework.
+- Every push to `main` runs the tests, builds and deploys to GitHub Pages. Failing tests block the release.
+- Each game is a folder in `src/games/` with its own rules and screens. The room, QR and connection code is shared.
+
+## Plan
+
+1. Rules engine, tests, deploy pipeline (**done**, pipeline untested until the repository exists)
+2. Room, QR code and connections, tested with several browsers
+3. Screens from the locked mock-ups, animation and coach cards
+4. Rejoining, host recovery, error messages
+5. Playtest on real phones, which needs you

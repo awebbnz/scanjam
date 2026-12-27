@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import {
+  act, createGame, currentPlayer, removePlayer, rollPigs, scoreRoll,
+} from '../src/games/pig-toss/rules.js';
+
+// Random source that replays fixed values: [touching?, pig one, pig two]
+const seq = (...v) => () => v.shift();
+const NO = 0.5; // not touching
+const PLAIN = 0.1, SPOT = 0.5, BACK = 0.7;
+const splitRoll = () => seq(NO, PLAIN, SPOT);
+const backs = () => seq(NO, BACK, BACK);
+const pile = () => seq(0, PLAIN, PLAIN);
+
+describe('scoring', () => {
+  it.each([
+    ['sideSpot', 'sideSpot', 'score', 1], ['sidePlain', 'sidePlain', 'score', 1],
+    ['sideSpot', 'sidePlain', 'split', 0], ['back', 'back', 'score', 20],
+    ['feet', 'feet', 'score', 20], ['nose', 'nose', 'score', 40],
+    ['cheek', 'cheek', 'score', 60], ['back', 'feet', 'score', 10],
+    ['nose', 'cheek', 'score', 25], ['nose', 'sidePlain', 'score', 10],
+  ])('%s + %s', (a, b, kind, points) => {
+    expect(scoreRoll(a, b)).toMatchObject({ kind, points });
+    expect(scoreRoll(b, a)).toMatchObject({ kind, points });
+  });
+  it('touching beats any pose', () => {
+    expect(scoreRoll('cheek', 'cheek', true)).toMatchObject({ kind: 'pile', points: 0 });
+  });
+});
+
+describe('turns', () => {
+  it('adds up rolls, then banks and moves on', () => {
+    let g = createGame(['a', 'b']);
+    g = act(g, 'a', 'roll', backs());
+    g = act(g, 'a', 'roll', backs());
+    expect(g).toMatchObject({ pot: 40, scores: { a: 0 } });
+    g = act(g, 'a', 'bank');
+    expect(g).toMatchObject({ pot: 0, scores: { a: 40, b: 0 } });
+    expect(currentPlayer(g)).toBe('b');
+  });
+  it('a split loses the pot but keeps banked points', () => {
+    let g = { ...createGame(['a', 'b']), scores: { a: 34, b: 0 }, pot: 27 };
+    g = act(g, 'a', 'roll', splitRoll());
+    expect(g).toMatchObject({ phase: 'lost', lost: 27, pot: 0, scores: { a: 34 } });
+    expect(currentPlayer(act(g, 'a', 'pass'))).toBe('b');
+  });
+  it('a pile loses banked points too', () => {
+    let g = { ...createGame(['a', 'b']), scores: { a: 34, b: 9 }, pot: 27 };
+    g = act(g, 'a', 'roll', pile());
+    expect(g).toMatchObject({ phase: 'lost', lost: 61, scores: { a: 0, b: 9 } });
+  });
+  it('ignores out-of-turn and invalid actions', () => {
+    const g = createGame(['a', 'b']);
+    expect(act(g, 'b', 'roll', backs())).toBe(g);
+    expect(act(g, 'a', 'bank')).toBe(g);
+    expect(act(g, 'a', 'pass')).toBe(g);
+    expect(act(g, 'a', 'nonsense')).toBe(g);
+  });
+  it('wins only on banking the target', () => {
+    let g = { ...createGame(['a', 'b']), scores: { a: 80, b: 0 } };
+    g = act(g, 'a', 'roll', backs());
+    expect(g.winner).toBeNull();
+    g = act(g, 'a', 'bank');
+    expect(g).toMatchObject({ phase: 'over', winner: 'a', scores: { a: 100 } });
+    expect(act(g, 'a', 'roll', backs())).toBe(g);
+  });
+});
+
+describe('leaving', () => {
+  it('keeps the turn with the right player', () => {
+    const g = { ...createGame(['a', 'b', 'c']), turn: 1, pot: 5 };
+    expect(currentPlayer(removePlayer(g, 'a'))).toBe('b');
+    expect(removePlayer(g, 'a').pot).toBe(5);
+    expect(currentPlayer(removePlayer(g, 'b'))).toBe('c');
+    expect(removePlayer(g, 'b').pot).toBe(0);
+    expect(currentPlayer(removePlayer({ ...g, turn: 2 }, 'c'))).toBe('a');
+  });
+  it('last player left wins', () => {
+    expect(removePlayer(createGame(['a', 'b']), 'a')).toMatchObject({ phase: 'over', winner: 'b' });
+  });
+});
+
+it('about 1 roll in 5 loses the turn, as the coach tip says', () => {
+  let s = 1;
+  const random = () => ((s = (s * 48271) % 2147483647) / 2147483647);
+  let lost = 0;
+  for (let i = 0; i < 50000; i++) if (rollPigs(random).kind !== 'score') lost++;
+  expect(lost / 50000).toBeGreaterThan(0.2);
+  expect(lost / 50000).toBeLessThan(0.24);
+});
