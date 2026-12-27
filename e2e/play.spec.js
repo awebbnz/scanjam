@@ -9,8 +9,8 @@ async function phone(browser, options = {}) {
   return page;
 }
 
-async function openRoom(page, name = 'Sam', pub = 'The White Swan') {
-  await page.goto('/');
+async function openRoom(page, name = 'Sam', pub = 'The White Swan', address = '/') {
+  await page.goto(address);
   await page.getByRole('button', { name: 'Open a pub' }).click();
   await page.getByLabel('Your name').fill(name);
   await page.getByLabel('Name your pub').fill(pub);
@@ -364,13 +364,17 @@ test('the host picks a length, and the score follows the number of players', asy
   await expect(guests[0].locator('.goal')).toHaveText('Race to 90 points.');
 });
 
-test('the host picks the look for every phone, and pop art splashes each roll', async ({ browser }) => {
+test('the host picks the style for every phone, and pop art splashes each roll', async ({ browser }) => {
   const [host, mia] = await Promise.all([phone(browser), phone(browser)]);
   const link = await openRoom(host);
   await join(mia, link, 'Mia');
   const look = (page) => page.evaluate(() => document.documentElement.dataset.look);
-  const toggle = host.getByRole('switch', { name: 'Pop art' });
-  await expect(toggle).toBeChecked();
+  const pickStyle = async (name) => {
+    await host.getByRole('button', { name: 'Style' }).click();
+    await host.getByRole('radio', { name }).click();
+    await expect(host.getByRole('radio', { name })).toBeChecked();
+    await host.getByRole('button', { name: 'Done' }).click();
+  };
   expect(await look(mia)).toBe('pop');
   await startHogwash(host);
   const splash = (page) => page.locator('.splash');
@@ -386,7 +390,7 @@ test('the host picks the look for every phone, and pop art splashes each roll', 
   await host.getByRole('button', { name: 'How scoring works' }).click();
   await host.getByRole('button', { name: 'End game' }).click();
   await host.getByRole('button', { name: 'Back to the lobby' }).click();
-  await toggle.click();
+  await pickStyle('Plain');
   await expect(mia.locator('.sign')).toBeVisible();
   await expect.poll(() => look(mia)).toBe('plain');
   await startHogwash(host);
@@ -394,4 +398,57 @@ test('the host picks the look for every phone, and pop art splashes each roll', 
   await expect(host.getByText(/has one pig to go/)).toBeVisible();
   await expect(splash(host)).toHaveCount(0);
   await expect(host.locator('.cut')).toHaveCount(0); // plain headings, not cut-out letters
+});
+
+test('several games share the launcher, and one runs in its own style', async ({ browser }) => {
+  const [host, mia, tom] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
+  const link = await openRoom(host, 'Sam', 'The White Swan', '/?sample');
+  await join(mia, link, 'Mia');
+  await host.getByRole('button', { name: 'Choose a game' }).click();
+  await expect(host.getByRole('button', { name: 'Choose Lone Wolf' })).toBeDisabled(); // needs three
+  await expect(host.getByRole('button', { name: 'Choose Pop Pub Pigs' })).toBeEnabled();
+  await join(tom, link, 'Tom').catch(() => {}); // the lobby has gone, so they land on the games
+  await expect(tom.getByRole('heading', { name: 'Pick a game' })).toBeVisible();
+  await host.getByRole('button', { name: 'Choose Lone Wolf' }).click();
+  const look = () => mia.evaluate(() => document.documentElement.dataset.look);
+  await expect.poll(look).toBe('plain'); // it has no pop art
+  await host.getByRole('button', { name: 'Classic' }).click();
+  await host.getByRole('button', { name: 'Start the game' }).click();
+
+  const pick = (page, n) => page.getByRole('button', { name: String(n), exact: true }).click();
+  await pick(host, 5);
+  await expect(mia.getByRole('heading', { name: 'Pick a number' })).toBeVisible();
+  await pick(mia, 5);
+  await expect(mia.getByText('You picked 5')).toBeVisible();
+  await pick(tom, 3);
+  await expect(host.getByRole('heading', { name: 'Tom scores 3' })).toBeVisible();
+  await expect(host.getByRole('heading', { name: 'Pick a number' })).toBeVisible({ timeout: 8000 }); // the next round starts itself
+  await host.getByRole('button', { name: 'How scoring works' }).click();
+  await host.getByRole('button', { name: 'End game' }).click();
+  await expect.poll(look).toBe('pop');
+  for (const p of [host, mia, tom]) expect(p.errors).toEqual([]);
+});
+
+test('icons show on every phone, and an old browser is told', async ({ browser }) => {
+  const [host, mia, old] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
+  const link = await openRoom(host);
+  await mia.goto(link);
+  await mia.getByLabel('Your name').fill('Mia');
+  await mia.getByRole('radio', { name: 'Crown' }).click();
+  await mia.getByRole('button', { name: 'Go in' }).click();
+  await expect(host.locator('.people .dot svg')).toHaveCount(1);
+
+  await old.addInitScript(() => { delete window.structuredClone; });
+  await old.goto('/');
+  await expect(old.getByText('Missing: copying data.')).toBeVisible();
+  await old.getByRole('button', { name: 'Try anyway' }).click();
+  await expect(old.getByRole('button', { name: 'Open a pub' })).toBeVisible();
+});
+
+test('the host’s form fits a small phone', async ({ browser }) => {
+  const host = await phone(browser, { viewport: { width: 375, height: 553 } });
+  await host.goto('/');
+  await host.getByRole('button', { name: 'Open a pub' }).click();
+  await expect(host.getByRole('radio', { name: 'Dartboard' })).toBeVisible();
+  await expect.poll(() => host.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
 });

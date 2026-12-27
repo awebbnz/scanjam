@@ -1,4 +1,4 @@
-import { isPaper } from '../../ui/paper.js';
+import { isPaper } from '../ui/paper.js';
 import { paperPig } from './paper-pigs.js';
 
 // Pig artwork. One pig, drawn once, then posed. Every pose sits on y=150 in a 200x160 box.
@@ -34,8 +34,8 @@ export const PIG_COLOURS = {
   peach: { base: '#ffc19a', dark: '#f28a4e' },
 };
 
-export function pigSVG(pose, colour = 'pink', attrs = 'width="100%"') {
-  if (isPaper()) return paperPig(pose, colour, attrs);
+export function pigSVG(pose, colour = 'pink', attrs = 'width="100%"', paper = isPaper()) {
+  if (paper) return paperPig(pose, colour, attrs);
   const c = PIG_COLOURS[colour];
   const art = {
     sideSpot: () => flank(c, true),

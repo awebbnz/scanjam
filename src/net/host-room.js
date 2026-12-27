@@ -1,22 +1,13 @@
 // The room, as run by the host's phone. It knows nothing about the network: messages come in
 // through receive() and go out through the send/close callbacks, so it can be tested directly.
 import { games } from '../games/index.js';
-import { DEFAULT_LENGTH, LENGTHS } from '../games/length.js';
-
-export const MAX_PLAYERS = 8;
-export const LOOKS = ['pop', 'plain'];
-export const COLOURS = [
-  ['White', '#ffffff'], ['Pink', '#ff9ebd'], ['Blue', '#7fd4ff'], ['Orange', '#ffa65c'],
-  ['Lilac', '#cdb8ff'], ['Mint', '#7be0b0'], ['Coral', '#ff8b73'], ['Grey', '#d9d2dc'],
-];
-
-const tidy = (text, max) => String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, max).trim();
-export const cleanName = (name) => tidy(name, 12);
-export const cleanPub = (pub) => tidy(pub, 24);
+import { DEFAULT_LENGTH, LENGTHS } from '../lengths.js';
+import { cleanIcon, cleanName, cleanPub, COLOURS, MAX_PLAYERS } from '../profile.js';
+import { DEFAULT_THEME, isTheme } from '../themes.js';
 
 export class HostRoom {
   /** Pass `saved` (from save()) to restore a room, or `code`, `pub` and `profile` to open a new one. */
-  constructor({ code, pub, look = 'pop', profile, saved, send, close, random, onChange }) {
+  constructor({ code, pub, look = DEFAULT_THEME, profile, saved, send, close, random, onChange }) {
     Object.assign(this, { send, close, random, onChange });
     this.conns = new Map(); // connection id -> { playerId, token }
     if (saved) {
@@ -32,7 +23,7 @@ export class HostRoom {
 
   /** What one player may see. Rejoin tokens stay on this phone. */
   snapshot(playerId = this.data.hostId) {
-    const { code, pub, look = 'pop', hostId, length, screen, players, choice, game } = this.data;
+    const { code, pub, look = DEFAULT_THEME, hostId, length, screen, players, choice, game } = this.data;
     const shown = game && { ...game, state: games[game.id].visible(game.state, playerId) };
     return { code, pub, look, hostId, length, screen, choice, game: shown, players: players.map(({ token, ...p }) => p) };
   }
@@ -77,7 +68,7 @@ export class HostRoom {
   showLobby() { this.data.screen = 'lobby'; this.data.game = null; this.changed(); }
 
   setLook(look) {
-    if (!LOOKS.includes(look)) return;
+    if (!isTheme(look)) return;
     this.data.look = look;
     this.changed();
   }
@@ -161,7 +152,7 @@ export class HostRoom {
     };
   }
 
-  addPlayer({ name, colour }, token) {
+  addPlayer({ name, colour, icon }, token) {
     const { players } = this.data;
     const base = cleanName(name);
     const used = new Set(players.map((p) => p.name.toLowerCase()));
@@ -170,7 +161,7 @@ export class HostRoom {
     const free = COLOURS.map((_, i) => i).filter((i) => !players.some((p) => p.colour === i));
     const player = {
       id: `p${this.data.nextId++}`, token, name: unique,
-      colour: free.includes(colour) ? colour : free[0], online: true,
+      colour: free.includes(colour) ? colour : free[0], icon: cleanIcon(icon), online: true,
     };
     players.push(player);
     return player;

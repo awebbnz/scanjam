@@ -1,7 +1,7 @@
 // Pop Pub Pigs rules (first called Hogwash, hence the folder name). Pure functions only: no DOM, no network, so every rule is unit tested.
 // The host runs these; other phones only see the resulting state.
 
-import { DEFAULT_LENGTH, targetFor } from '../length.js';
+import { DEFAULT_LENGTH } from '../../lengths.js';
 
 // Per-pig landing odds. They started from the observed rolls on Wikipedia's "Pass the Pigs" page
 // (0.35, 0.302, 0.224, 0.088, 0.03, 0.006), then moved off the sides and towards the rare poses,
@@ -31,6 +31,14 @@ export const MAX_PLAYERS = 8;
 // everyone that many turns instead of a target; `climb` multiplies each roll by its place in the
 // turn; `bets` lets the others bet on the second pig of each turn's first roll; `start` is
 // everyone's first score, as a share of the target.
+// The score to reach. Smaller with more players, because each waits longer between turns.
+const TARGETS = [
+  { upTo: 4, short: 50, medium: 100, long: 150 },
+  { upTo: 6, short: 30, medium: 60, long: 90 },
+  { upTo: 8, short: 20, medium: 40, long: 60 },
+];
+export const targetFor = (length, players) => (TARGETS.find((row) => players <= row.upTo) ?? TARGETS.at(-1))[length];
+
 export const MODES = {
   classic: { name: 'Classic' },
   orders: { name: 'Last Orders', turns: { short: 3, medium: 5, long: 7 } },
@@ -302,3 +310,6 @@ export function removePlayer(g, playerId) {
   if (at === g.turn) return seatFrom(left, at);
   return closeIfAllIn({ ...left, turn: at < g.turn ? g.turn - 1 : g.turn });
 }
+
+/** Who the game can't go on without. Bets close by themselves, so only the roller counts. */
+export const waitingOn = (g) => (g.phase === 'over' ? [] : [currentPlayer(g)]);

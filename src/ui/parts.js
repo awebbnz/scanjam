@@ -1,6 +1,7 @@
 import { html, nothing, svg } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
 import qrcode from 'qrcode-generator';
+import { badge } from './badges.js';
 import { isPaper } from './paper.js';
 
 /** A heading. In the pop art look its letters are cut out one by one. */
@@ -16,9 +17,6 @@ export const helpButton = (onClick) => html`<button class="round help" aria-labe
 
 export const topBar = (title, back, extra) => html`<div class="bar">${back ?? html`<i class="gap"></i>`}<span>${title}</span>${extra ?? html`<i class="gap"></i>`}</div>`;
 
-/** Pop art on or off, for every phone in the pub. */
-export const lookSwitch = (look, choose) => html`<button class="look" role="switch" aria-checked=${look === 'pop' ? 'true' : 'false'}
-  @click=${() => choose(look === 'pop' ? 'plain' : 'pop')}>Pop art<i></i></button>`;
 
 export function qr(text) {
   const code = qrcode(0, 'M');
@@ -35,7 +33,7 @@ export function qr(text) {
 export const pubSign = (pub) => html`<div class="sign"><h1>${pub}</h1></div>`;
 
 export const people = (players, me, onTap) => html`<ul class="people">${players.map((p) => {
-  const face = html`<i class="dot" style="background:${p.hex}">${p.name[0]}</i><span>${p.name}${p.id === me ? ' (you)' : ''}</span>
+  const face = html`${badge(p)}<span>${p.name}${p.id === me ? ' (you)' : ''}</span>
     ${p.online ? nothing : html`<small>offline</small>`}`;
   return html`<li class=${p.online ? '' : 'away'}>${onTap && p.id !== me
     ? html`<button aria-label="Remove ${p.name}" @click=${() => onTap(p)}>${face}</button>` : face}</li>`;

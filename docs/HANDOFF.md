@@ -1,0 +1,119 @@
+# Handoff
+
+For anyone, or any new session, picking this up. Last updated 27 December 2026.
+
+| Document | What it holds |
+|---|---|
+| This one | State, how the code fits, shared parts, how to add a game, what's next |
+| [DESIGN.md](DESIGN.md) | Decisions shared by every game: flow, the pub, help, connecting |
+| [THEMES.md](THEMES.md) | The visual styles and how to add one |
+| [games/](games/) | One page per game: rules, odds, decisions |
+
+## Where things stand
+
+- Live at https://awebbnz.github.io/scanjam/ with one game, **Pop Pub Pigs**, and two styles, Pop art and Plain.
+- The launcher, style picker, shared kit and phone check are ready for a second game. A small sample game proves it (see below).
+- **Next**: design **One More Round** (see the end), then build it along with the Pub board game style.
+
+## How it fits together
+
+The host's phone runs everything. It holds the room, applies every action and sends each phone what that person may see. Guests only send actions and draw what comes back.
+
+| Where | What |
+|---|---|
+| `src/main.js` | The launcher: home, profile, lobby, styles, pick a game, rules, and the frame around a game |
+| `src/net/host-room.js` | The room: players, choices, the current game. No screens and no network, so it's easy to test |
+| `src/net/transport.js`, `relay.js`, `mqtt.js` | Connections: direct, with an encrypted relay as the fallback |
+| `src/profile.js` | Names, colours, icons and the player limit |
+| `src/lengths.js` | The three game lengths |
+| `src/themes.js` | The styles, and which one shows |
+| `src/baseline.js` | What a phone must be able to do |
+| `src/kit/` | Parts for game screens |
+| `src/art/` | Drawings more than one game can use |
+| `src/ui/` | Building blocks behind the launcher and the kit |
+| `src/games/` | One folder per game, listed in `index.js` |
+
+## One baseline for every phone
+
+A phone that can run one game can run them all. `src/baseline.js` holds the one list of what's required. The launcher checks it once, before anyone opens or joins a pub, and tells people with an older browser to update.
+
+- **Required**: secure random numbers and encryption, live connections (WebSocket), saved settings, pop-up pages, copying data, and current CSS layout. In practice that means Safari 16.4, Chrome 111 or Firefox 121, or newer.
+- **Optional, always with a fallback**: direct connections (falls back to the relay), motion sensor (tap), staying awake and vibration (nothing happens).
+- **Not used**: camera, microphone, location, notifications, sound, accounts, or anything that needs an install.
+
+A game can't touch phone features itself. `test/games.test.js` fails if it tries. If a game needs something new, add it to the baseline or give it a fallback in shared code, and record the decision here.
+
+Other limits every game works within: 2 to 8 players, a 375x553 screen, one hand, no sound needed, and someone dropping out at any moment.
+
+## Shared parts
+
+Built once, and right in every style. Import from `src/kit/index.js`.
+
+| Part | Use |
+|---|---|
+| `gameBar(name, pub, openGuide)` | The top line and ? button |
+| `scoreboard({ order, scores, players, me, active })` | Everyone's score, with whose move it is |
+| `heading(text, class)` | Big lettering |
+| `coach(title, text)` | The card that explains what's happening |
+| `clock(ms)` | A bar that runs down |
+| `splash({ lines, note, tone })`, `hideSplash()` | The pop-up poster. Tones: mini, small, good, great, bad, awful. Shows in Pop art only |
+| `winnerScreen({ ... })` | The end of every game |
+| `badge(player)`, `nameOf(players, id)` | A player's icon and name |
+| `calm.matches` | True when the phone asks for less motion |
+| `remembered(key)` | One small thing to remember on this phone |
+
+`view()` is also handed `tossPicker` (the tap or shake choice) and `shaking`. Mark the button a shake should press with `data-shake`.
+
+The launcher already handles these, so a game never should: names, colours, icons, pub name, length, style, rejoining, removing people, ending the game, keeping the screen awake.
+
+Add a part to the kit when a second game needs it, not before. Still inside Pop Pub Pigs, and likely to move: the secret bet buttons (`.bet`, `.choices`), the pot, and holding a result back until its animation lands (`settle` in its `view.js`).
+
+## Adding a game
+
+1. Write `docs/games/<name>.md`: rules, what length means, what people do while waiting, how someone who falls behind can recover. Agree it, with mock-ups, before building.
+2. Copy `src/games/sample/` to `src/games/<name>/`. Its three files are the pattern: `rules.js` (pure logic), `view.js` (screens), `index.js` (what the launcher needs).
+3. List it in `src/games/index.js`. The full contract is written there.
+4. Run `npm test`. `test/games.test.js` checks it automatically: every part exists, every group size and length works, junk from other phones is ignored, it can always be moved on, and it uses only shared parts.
+5. Add tests for its rules in `test/`, and one full game in `e2e/play.spec.js`.
+6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs.
+7. Check its screens at 375x553, 390x664 and 390x844 in every style it supports.
+
+**The sample game**, Lone Wolf, is a template and a test. It never reaches the live site. To see it, run `npm run dev` and add `?sample` to the address. It supports only Plain, to exercise a game that lacks the pub's style.
+
+### Things that catch people out
+
+- **Secrets**: anything a player shouldn't know must be removed in `visible()`. Hiding it on screen isn't enough, because the phone has already been sent it.
+- **`at`**: every action carries the number of the moment it was meant for (a roll or a round), and rules ignore old ones. Without it, a double tap or a slow phone acts twice.
+- **Unchanged means the same object**: when an action does nothing, return the same state. A new object is sent to every phone.
+- **`waitingOn()`** drives the "has dropped out" message. Leave out anyone a deadline already covers.
+- **Late joiners** aren't in `order`. Their screen must still draw.
+- If the saved room's shape changes, raise `v` in `store('host', ...)` in `main.js` and where it's read.
+- The pig game was first called Hogwash. That name remains in its folder and id.
+
+## Releasing
+
+Pushing to `main` runs the tests, plays games in real browsers, then publishes. A failure stops the release. The live site takes a minute or two to change.
+
+## Not yet proven
+
+- How it plays on real phones: smoothness, shaking twice in a row, swiping the length, the 15-second bet window.
+- The phone check, on a browser that really is too old. It has only been tested by removing a feature from a current one.
+- Connections between different networks over a long evening. The free relays promise no uptime.
+- Paper depth is set to light. Going deeper waits for a test on real phones (see DESIGN.md).
+
+## Next game: One More Round
+
+Suggested as the second game, and the reason for this groundwork. Nothing is designed yet, so start with a one-page design and mock-ups.
+
+- Everyone secretly picks: stay for one more, or go home.
+- The pot grows each round. People who go home split what's there. Those who stay carry on.
+- Each round can bring trouble. If the same trouble turns up twice, everyone still in the pub loses what they had that night.
+- Several nights make a game. The most points wins.
+
+Everyone plays at once, so nobody waits. The sample game already shows secret picks and rounds on a timer.
+
+To settle: the number of nights for each length, the kinds and odds of trouble, how leftovers carry over, a way back for people behind, and game types. Its length can't clash with "Lock-in", which is already the long game.
+
+This push-your-luck style exists in published games, such as Incan Gold. Use our own name, theme, wording, art and numbers.
+
+After it: Spoof, the pub guessing game with hidden coins, is the suggested third game.

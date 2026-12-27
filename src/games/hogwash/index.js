@@ -1,11 +1,12 @@
-import { act, createGame, deadline, MAX_PLAYERS, MIN_PLAYERS, removePlayer, settings, skipTurn, visible } from './rules.js';
+import { act, createGame, deadline, MAX_PLAYERS, MIN_PLAYERS, removePlayer, settings, skipTurn, visible, waitingOn } from './rules.js';
 import { art, guide, modes, tag, view } from './view.js';
 
 export const hogwash = {
   id: 'hogwash',
   name: 'Pop Pub Pigs',
   blurb: 'Score how two pigs land. Stop before they wipe you out.',
-  tags: ['2–8 players', '4 ways to play'],
+  tags: ['4 ways to play'],
+  themes: ['pop', 'plain'],
   colour: 'var(--green)',
   min: MIN_PLAYERS,
   max: MAX_PLAYERS,
@@ -16,6 +17,7 @@ export const hogwash = {
   act,
   skip: skipTurn,
   remove: removePlayer,
+  waitingOn,
   visible, // (state, playerId): what that player's phone may see
   deadline, // { key, ms, then } when the host must act by itself after a while, else null
   art,

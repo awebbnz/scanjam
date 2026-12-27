@@ -1,18 +1,23 @@
 # ScanJam
 
-Party games for the phones already in the room. Start a room, scan the QR code, play.
+Party games for the phones already in the room. Open a pub, scan the QR code, play.
 
 Play it: https://awebbnz.github.io/scanjam/
 
-First game: **Pop Pub Pigs**, a push-your-luck game with two tossed pigs. The design is in [docs/DESIGN.md](docs/DESIGN.md).
+First game: **Pop Pub Pigs**, a push-your-luck game with two tossed pigs.
 
 ## Working on it
 
 ```
 npm install
-npm run dev      # local site
-npm test         # rules and room logic
+npm run dev      # local site. Add ?sample to the address to see two games in the launcher
+npm test         # rules, room logic, and the checks every game must pass
 npm run e2e      # real browsers playing each other
 ```
 
-Pushing to `main` tests and publishes the site. To add a game, copy the shape of `src/games/hogwash` and list it in `src/games/index.js`.
+Pushing to `main` tests and publishes the site.
+
+- [docs/HANDOFF.md](docs/HANDOFF.md): start here. How it fits together, how to add a game, what's next
+- [docs/DESIGN.md](docs/DESIGN.md): decisions shared by every game
+- [docs/THEMES.md](docs/THEMES.md): the visual styles
+- [docs/games/](docs/games/): the design of each game

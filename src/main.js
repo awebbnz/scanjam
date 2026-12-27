@@ -6,12 +6,15 @@ import './pop.css';
 import { html, nothing, render } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { games } from './games/index.js';
-import { LENGTHS, targetFor } from './games/length.js';
-import { pigSVG } from './games/hogwash/pigs.js';
-import { cleanName, cleanPub, COLOURS, HostRoom, MAX_PLAYERS } from './net/host-room.js';
+import { pigSVG } from './art/pigs.js';
+import { missing } from './baseline.js';
+import { LENGTHS } from './lengths.js';
+import { HostRoom } from './net/host-room.js';
 import { guestTransport, hostTransport, isCode, newCode } from './net/transport.js';
-import { backButton, carousel, heading, lookSwitch, people, pubSign, qr, topBar, tossPicker } from './ui/parts.js';
-import { hangPaper } from './ui/paper.js';
+import { cleanIcon, cleanName, cleanPub, COLOURS, ICONS, MAX_PLAYERS } from './profile.js';
+import { DEFAULT_THEME, showTheme, startThemes, themeFor, themeName, THEMES } from './themes.js';
+import { iconArt } from './ui/badges.js';
+import { backButton, carousel, heading, people, pubSign, qr, topBar, tossPicker } from './ui/parts.js';
 import { hideSplash } from './ui/splash.js';
 import { shakeControl } from './ui/shake.js';
 
@@ -45,14 +48,14 @@ const app = {
   info: null, // guest only: colours taken, room full
   joining: false,
   ended: null,
-  form: { name: load('profile')?.name ?? '', colour: load('profile')?.colour ?? 0, pub: load('pub') ?? PUB_IDEAS[Math.floor(Math.random() * PUB_IDEAS.length)], code: '' },
+  form: { name: load('profile')?.name ?? '', colour: load('profile')?.colour ?? 0, icon: cleanIcon(load('profile')?.icon), pub: load('pub') ?? PUB_IDEAS[Math.floor(Math.random() * PUB_IDEAS.length)], code: '' },
 };
 let host = null;
 let net = null;
 
 const set = (changes) => { Object.assign(app, changes); draw(); };
 const setHash = (h) => history.replaceState(null, '', h ? `#${h}` : location.pathname + location.search);
-const joinLink = () => `${location.origin}${location.pathname}#${app.code}`;
+const joinLink = () => `${location.origin}${location.pathname}${location.search}#${app.code}`;
 
 function goHome() {
   hideSplash();
@@ -73,7 +76,7 @@ function openRoom(saved) {
   const code = saved?.code ?? newCode();
   net?.stop();
   host = new HostRoom({
-    code, saved, random, pub: app.form.pub, look: load('look') ?? 'pop',
+    code, saved, random, pub: app.form.pub, look: load('look') ?? DEFAULT_THEME,
     profile: app.form,
     send: (id, msg) => net?.send(id, msg),
     close: (id) => net?.close(id),
@@ -138,13 +141,13 @@ function submitProfile(e) {
   app.form.name = cleanName(app.form.name);
   app.form.pub = cleanPub(app.form.pub);
   if (!app.form.name || !app.form.pub) return;
-  store('profile', { name: app.form.name, colour: app.form.colour });
+  store('profile', { name: app.form.name, colour: app.form.colour, icon: app.form.icon });
   if (app.role === 'host') {
     store('pub', app.form.pub);
     openRoom();
   }
   else {
-    net.send({ t: 'join', name: app.form.name, colour: app.form.colour });
+    net.send({ t: 'join', name: app.form.name, colour: app.form.colour, icon: app.form.icon });
     set({ joining: true });
   }
 }
@@ -230,7 +233,10 @@ const profileScreen = () => {
         <label class=${taken.includes(i) ? 'taken' : ''}><input type="radio" name="colour" aria-label="${label}${taken.includes(i) ? ', taken' : ''}"
           .checked=${app.form.colour === i} ?disabled=${taken.includes(i)} @change=${() => { app.form.colour = i; draw(); }}>
           <i style="background:${hex}"></i></label>`)}</div></fieldset>
-      <div class="grow"></div>${pigArt('sideSpot', 'side')}
+      <fieldset><legend>Your icon</legend><div class="swatches icons">${ICONS.map((label, i) => html`
+        <label><input type="radio" name="icon" aria-label=${label} .checked=${app.form.icon === i} @change=${() => { app.form.icon = i; draw(); }}>
+          <i class="dot" style="background:${COLOURS[app.form.colour][1]}">${iconArt(i) || app.form.name.trim()[0] || 'A'}</i></label>`)}</div></fieldset>
+      <div class="grow"></div>
       <div class="actions"><button class="btn" ?disabled=${waiting || !cleanName(app.form.name) || (!guest && !cleanPub(app.form.pub))}>${guest
         ? app.joining ? 'Joining…' : waiting ? 'Finding the pub…' : 'Go in' : 'Open the doors'}</button></div>
     </form></main>`;
@@ -249,7 +255,31 @@ const lengthPicker = (online) => {
     slide: html`<b>${LENGTHS[at].name}</b><span>${lengthNote(online)}</span>`,
   });
 };
-const lengthNote = (online) => `${LENGTHS.find((l) => l.id === app.room.length).note}, race to ${targetFor(app.room.length, online)}`;
+// With one game we can say what the length means. With several it depends on the game, so its own cards say.
+const lengthNote = (online) => {
+  const { note } = LENGTHS.find((l) => l.id === app.room.length);
+  const [game, another] = Object.values(games);
+  if (another) return note;
+  const tag = game.tag(game.settings(game.modes[0].id, app.room.length, online));
+  return `${note}, ${tag[0].toLowerCase()}${tag.slice(1)}`;
+};
+
+// Pictures of each style, on the page where the host picks one.
+const themeDialog = () => {
+  const close = () => document.querySelector('dialog').close();
+  return html`<dialog class="screen white" aria-label="Pick a style">
+    ${topBar(app.room.pub, backButton('Back to the lobby', close))}
+    ${heading('Pick a style')}
+    <p>It changes every phone in the pub.</p>
+    <div class="themes" role="radiogroup" aria-label="Style">${THEMES.map((t) => html`
+      <button class="card" role="radio" aria-checked=${app.room.look === t.id ? 'true' : 'false'}
+        @click=${() => { store('look', t.id); command('setLook', t.id); }}>
+        <span class="peek ${t.id}">${unsafeHTML(pigSVG('feet', 'pink', 'width="100%"', t.id === 'pop'))}</span>
+        <span><h2>${t.name}</h2><p>${t.note}</p></span><i class="tick" aria-hidden="true"></i></button>`)}</div>
+    <div class="grow"></div>
+    <div class="actions"><button class="btn" @click=${close}>Done</button></div>
+  </dialog>`;
+};
 
 const lobbyScreen = (players, isHost) => {
   const online = players.filter((p) => p.online).length;
@@ -257,7 +287,7 @@ const lobbyScreen = (players, isHost) => {
   const hostName = players.find((p) => p.id === app.room.hostId)?.name;
   return html`<main class="screen yellow">
     ${topBar(isHost ? 'Your pub' : `${hostName}’s pub`, backButton(isHost ? 'Close the pub' : 'Leave the pub', isHost ? closeRoom : leaveRoom),
-      isHost ? lookSwitch(app.room.look, (look) => { store('look', look); command('setLook', look); }) : null)}
+      isHost ? html`<button class="style" @click=${() => document.querySelector('dialog').showModal()}>Style</button>` : null)}
     ${pubSign(app.room.pub)}
     <div class="card invite">${isHost && app.status === 'connecting' ? html`<div class="qr wait">Opening…</div>` : qr(joinLink())}
       <div><span>Scan to come in, or enter code</span><b>${app.code}</b></div></div>
@@ -273,21 +303,32 @@ const lobbyScreen = (players, isHost) => {
     : html`<p class="centre">Waiting for ${hostName} to choose a game.</p>
       <p class="centre small">${lengthNote(online)}</p>
       <p class="centre small">Connected ${app.detail === 'relay' ? 'through the relay' : 'directly'}.</p>`}
-  </main>`;
+  </main>${isHost ? themeDialog() : nothing}`;
 };
 
 const pickScreen = (players, isHost) => {
   const online = players.filter((p) => p.online).length;
   const hostName = players.find((p) => p.id === app.room.hostId)?.name;
+  const list = Object.values(games);
+  const several = list.length > 1;
+  const choose = (game) => () => command('showModes', game.id);
+  const about = (game) => html`${game.art()}<h2>${game.name}</h2><p>${game.blurb}</p>
+    <ul class="tags"><li>${game.min}–${game.max} players</li>${game.tags.map((t) => html`<li>${t}</li>`)}</ul>`;
+  // One game gets a poster. Several become a list of cards, each one a button.
+  const card = (game) => {
+    const short = online < game.min;
+    if (several && isHost) {
+      return html`<button class="game" style="--card:${game.colour}" aria-label="Choose ${game.name}" ?disabled=${short} @click=${choose(game)}>
+        ${about(game)}${short ? html`<span class="tag">Needs ${game.min} players</span>` : nothing}</button>`;
+    }
+    return html`<section class="game" style="--card:${game.colour}">${about(game)}
+      ${isHost ? html`<button class="btn" ?disabled=${short} @click=${choose(game)}>${short ? 'Waiting for players' : 'Choose'}</button>` : nothing}</section>`;
+  };
   return html`<main class="screen yellow">
     ${topBar(app.room.pub, isHost ? backButton('Back to the lobby', () => command('showLobby')) : backButton('Leave the pub', leaveRoom))}
     ${heading('Pick a game')}
-    ${Object.values(games).map((game) => html`<section class="game" style="background:${game.colour}">
-      ${game.art()}<h2>${game.name}</h2><p>${game.blurb}</p>
-      <ul class="tags">${game.tags.map((t) => html`<li>${t}</li>`)}</ul>
-      ${isHost ? html`<button class="btn" ?disabled=${online < game.min} @click=${() => command('showModes', game.id)}>
-        ${online < game.min ? 'Waiting for players' : 'Choose'}</button>` : nothing}</section>`)}
-    <div class="soon">More games will land here</div>
+    <div class="games ${several ? 'several' : ''}">${list.map(card)}</div>
+    ${several ? nothing : html`<div class="soon">More games will land here</div>`}
     <div class="grow"></div>
     <p class="centre small">${isHost ? 'Only you can pick. Everyone else sees this screen and waits.' : `${hostName} is picking.`}</p>
   </main>`;
@@ -301,6 +342,7 @@ const modesScreen = (players, isHost) => {
   return html`<main class="screen yellow">
     ${topBar(app.room.pub, isHost ? backButton('Back to games', () => command('showGames')) : backButton('Leave the pub', leaveRoom))}
     ${heading(isHost ? 'Which game type?' : game.name)}
+    ${game.themes.includes(app.room.look) ? nothing : html`<p>This one is played in ${themeName(game.themes[0])}.</p>`}
     <ul class="modes">${game.modes.map((m) => html`<li>${isHost
       ? html`<button class="card" @click=${() => command('showRules', m.id)}>${card(m)}</button>`
       : html`<div class="card">${card(m)}</div>`}</li>`)}</ul>
@@ -345,16 +387,16 @@ const guideDialog = () => {
 
 const gameScreen = (players, isHost) => {
   const { id, state } = app.room.game;
-  const active = players.find((p) => p.id === state.order[state.turn]);
-  const stuck = isHost && state.phase !== 'over' && active && !active.online;
+  const waitingFor = isHost && state.phase !== 'over' ? games[id].waitingOn(state) : [];
+  const gone = players.find((p) => waitingFor.includes(p.id) && !p.online);
   return html`${games[id].view({
     state, me: app.me, pub: app.room.pub, players, isHost, act, command, redraw: draw,
     shaking: shake.status === 'on', tossPicker: () => picker('turn'),
     openGuide: () => document.querySelector('dialog').showModal(),
   })}${guideDialog()}
-  ${stuck ? html`<div class="notice" role="alert"><p>${active.name} has dropped out. They can come back by opening the page again.</p>
+  ${gone ? html`<div class="notice" role="alert"><p>${gone.name} has dropped out. They can come back by opening the page again.</p>
     <div class="links"><button @click=${() => command('skipTurn')}>Skip turn</button>
-    <button @click=${() => removePlayer(active)}>Remove</button></div></div>` : nothing}`;
+    <button @click=${() => removePlayer(gone)}>Remove</button></div></div>` : nothing}`;
 };
 
 const connectionNotice = () => {
@@ -366,7 +408,16 @@ const connectionNotice = () => {
   return nothing;
 };
 
+// A browser too old for the baseline. Better to say so than to half work.
+let tryAnyway = false;
+const lacking = missing();
+const tooOldScreen = () => html`<main class="screen yellow"><div class="grow"></div>${heading('Update needed', 'centre')}
+  <p class="centre lead">This browser is too old for ${NAME}. Update your phone, or open this page in the latest Chrome or Safari.</p>
+  <p class="centre small">Missing: ${lacking.join(', ')}.</p>
+  <div class="grow"></div><button class="btn light" @click=${() => { tryAnyway = true; start(); }}>Try anyway</button></main>`;
+
 const screen = () => {
+  if (lacking.length && !tryAnyway) return tooOldScreen();
   if (app.view === 'code') return codeScreen();
   if (app.view === 'profile') return profileScreen();
   if (app.view === 'ended') {
@@ -387,7 +438,8 @@ function draw() {
   if (now !== lastScreen) scrollTo(0, 0);
   lastScreen = now;
   // The host chooses the look for the whole pub. Outside one, use this phone's last choice.
-  document.documentElement.dataset.look = app.room?.look ?? app.info?.look ?? load('look') ?? 'pop';
+  const inGame = app.room && ['modes', 'rules', 'game'].includes(app.room.screen) && games[app.room.choice?.game];
+  showTheme(themeFor(app.room?.look ?? app.info?.look ?? load('look'), inGame));
   render(html`${screen()}${connectionNotice()}`, document.getElementById('app'));
   const bg = document.querySelector('main.screen');
   if (bg) {
@@ -415,6 +467,7 @@ document.addEventListener('visibilitychange', keepAwake);
 
 // ---- start: a QR link joins, a reloaded host page restores its room ----
 function start() {
+  if (lacking.length && !tryAnyway) return draw();
   const hash = location.hash.slice(1);
   const saved = savedRoom();
   if (hash === 'host' && saved) openRoom(saved);
@@ -425,5 +478,5 @@ window.addEventListener('hashchange', () => {
   const code = location.hash.slice(1).toUpperCase();
   if (isCode(code) && code !== app.code) joinRoom(code);
 });
-hangPaper();
+startThemes();
 start();

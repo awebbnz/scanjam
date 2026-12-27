@@ -63,11 +63,12 @@ input.long:not([type=radio]) { font-size: 25px; }
 input.code { text-align: center; letter-spacing: 10px; text-transform: uppercase; font-size: 46px; height: 84px; }
 fieldset { border: 0; padding: 0; min-width: 0; }
 legend { padding: 0 0 10px; }
-.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; justify-items: center; }
-.swatches label { position: relative; width: min(100%, 11vh); aspect-ratio: 1; cursor: pointer; }
+.swatches { display: grid; grid-template-columns: repeat(8, 1fr); justify-items: center; }
+.swatches label { position: relative; width: 100%; height: 44px; padding: 3px; cursor: pointer; display: grid; place-items: center; }
 .swatches input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: inherit; }
-.swatches i { display: block; height: 100%; border-radius: 50%; }
-.swatches input:checked + i { border: 6px solid var(--ink); }
+.swatches i { display: grid; width: 36px; height: 36px; border-radius: 50%; }
+.icons i { box-shadow: none; }
+.swatches input:checked + i { box-shadow: 0 0 0 2px var(--yellow), 0 0 0 5px var(--ink); }
 .swatches input:focus-visible + i { outline: 4px solid var(--ink); outline-offset: 3px; }
 .swatches .taken { opacity: .25; cursor: default; }
 
@@ -94,7 +95,10 @@ legend { padding: 0 0 10px; }
 .people li .dot { width: 56px; height: 56px; font-size: 26px; }
 .dot { font: 21px/1 var(--display); width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px #2a123026; }
 
-.game { border-radius: 32px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.dot svg { width: 62%; height: 62%; }
+
+.games { display: flex; flex-direction: column; gap: 16px; }
+.game { background: var(--card); border-radius: 32px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
 .game h2 { font-size: 44px; }
 .tags { display: flex; gap: 8px; flex-wrap: wrap; font-size: 16px; }
 .tags li { background: #fff; border-radius: 99px; padding: 6px 14px; }
@@ -203,7 +207,10 @@ dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom));
   .ranks li { min-height: 50px; }
 }
 
-@media (max-height: 600px) { .qr { width: 25vh; } }
+@media (max-height: 600px) {
+  .qr { width: 25vh; }
+  form { gap: 5px; } legend { padding-bottom: 2px; } input:not([type=radio]) { height: 50px; font-size: 26px; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .tumble { animation: tumble .9s cubic-bezier(.3, .1, .5, 1); }
@@ -226,3 +233,18 @@ dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom));
   .invite .qr { width: 21vh; min-width: 124px; }
 }
 .people + .routes { margin-top: 8px; }
+
+/* Several games: a list of cards, picture on the left */
+.several .game { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 4px 14px; padding: 12px 16px; border-radius: 22px; text-align: left; width: 100%; }
+.several .game > :not(:first-child) { grid-column: 2; } .several .game > :first-child { grid-row: 1 / span 4; justify-self: center; padding: 0; }
+.several .game h2 { font-size: 28px; } .several .game p { font-size: 16px; line-height: 1.25; } .several .tags { font-size: 15px; gap: 6px 10px; padding-top: 4px; } .several .tags li { padding: 3px 10px; }
+.several .game .pigs .pig { width: 62px; } .several .game .big { font-size: 42px; } .several .game .tag { justify-self: start; } .several .game:disabled { opacity: .6; cursor: default; }
+
+/* The host's style picker */
+.style { min-height: 44px; padding: 0 16px; background: #fff; border-radius: 99px; font: 19px/1 var(--display); }
+.themes { display: flex; flex-direction: column; gap: 16px; }
+.themes .card { width: 100%; background: #f1ebf2; display: grid; grid-template-columns: 96px 1fr 28px; align-items: center; gap: 14px; text-align: left; }
+.themes p { font-size: 16px; }
+.peek { display: block; border-radius: 12px; padding: 12px 10px 8px; }
+.peek.pop { background: radial-gradient(#00000021 26%, transparent 29%) 0 0 / 9px 9px, #ffe500; } .peek.plain { background: #ffd13b; }
+.tick { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--ink); } [aria-checked=true] > .tick { background: radial-gradient(var(--ink) 42%, transparent 46%); }

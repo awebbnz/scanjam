@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/games/hogwash/view.js', () => ({ art: null, guide: null, tag: null, view: null, modes: [{ id: 'classic' }, { id: 'wild' }, { id: 'scratchings' }] })); // screens need a browser
-const { HostRoom, MAX_PLAYERS } = await import('../src/net/host-room.js');
+vi.stubGlobal('matchMedia', () => ({ matches: false })); // the screens ask about motion as they load
+vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} });
+const { HostRoom } = await import('../src/net/host-room.js');
+const { MAX_PLAYERS } = await import('../src/profile.js');
 
 const tokenFor = (name) => name.padEnd(16, '-');
 function setup(saved) {
@@ -27,6 +29,15 @@ describe('joining', () => {
     expect(names(room)).toEqual(['Sam', 'sam 2']);
     expect(room.data.players[1].colour).toBe(1);
     expect(last('g1')).toMatchObject({ t: 'room', you: 'p2' });
+  });
+  it('keeps the icon someone picked, or falls back to their initial', () => {
+    const { room, join, last } = setup();
+    join('g1');
+    room.receive('g2', { t: 'hello', token: tokenFor('g2') });
+    room.receive('g2', { t: 'join', name: 'Tom', colour: 3, icon: 2 });
+    room.receive('g3', { t: 'hello', token: tokenFor('g3') });
+    room.receive('g3', { t: 'join', name: 'Jo', colour: 4, icon: 'constructor' });
+    expect(last('g1').room.players.map((p) => p.icon)).toEqual([0, 0, 2, 0]);
   });
   it('tells people whose pub it is before they join', () => {
     const { room, last } = setup();

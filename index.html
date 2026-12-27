@@ -11,6 +11,13 @@
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><pattern id="halftone" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="5.5" cy="5.5" r="2.9" fill="#000" opacity=".28"/></pattern></svg>
     <div id="app"></div>
+    <script>
+      // For browsers too old to even read the game. Plain old code on purpose.
+      window.addEventListener('error', function () {
+        var app = document.getElementById('app');
+        if (!app.children.length) app.innerHTML = '<p style="padding:40px 24px;font:20px sans-serif;text-align:center">ScanJam couldn’t start. Reload the page, or open it in the latest Chrome or Safari.</p>';
+      }, true);
+    </script>
     <noscript>ScanJam needs JavaScript switched on.</noscript>
     <script type="module" src="./src/main.js"></script>
   </body>

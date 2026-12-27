@@ -1,6 +1,6 @@
 // The pop art pigs: each one is cut from separate pieces of paper, stacked back to front inside a
 // white cut edge. Same box and same poses as the plain pigs in pigs.js.
-import { shadows } from '../../ui/paper.js';
+import { shadows } from '../ui/paper.js';
 
 const INK = '#111';
 const COLOURS = {

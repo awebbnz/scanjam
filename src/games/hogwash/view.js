@@ -1,14 +1,12 @@
 import { html, nothing } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
-import { pigSVG } from './pigs.js';
+import { pigSVG } from '../../art/pigs.js';
 import { act as play, BET_MS, BETS, betsOn, combinations, currentPlayer, MODES, onTheHouse, POSES, skipTurn, STAKES, winnings } from './rules.js';
-import { heading, helpButton } from '../../ui/parts.js';
-import { hideSplash, splash } from '../../ui/splash.js';
+import { calm, clock, coach, gameBar, heading, hideSplash, nameOf, remembered, scoreboard, splash, winnerScreen } from '../../kit/index.js';
 
 const ROLL_MS = 900; // matches .tumble in style.css
-const HOWTO_KEY = 'scanjam.hogwash.howto';
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const howto = remembered('hogwash.howto');
 
 // What this phone is showing. It lags the real state while the pigs are in the air, so the
 // score never gives the result away early.
@@ -17,7 +15,7 @@ let size = 'half'; // the stake this phone has picked
 let timer = null;
 let seen = null; // the last roll announced with a splash
 let flight = null; // the pigs while something is in the air: a pose, 'waiting' or 'air' for each
-let knowsHow = localStorage.getItem(HOWTO_KEY) === 'yes';
+let knowsHow = howto.get() === 'yes';
 
 const THUDS = ['Bonk!', 'Thud!', 'Plop!', 'Boing!', 'Bam!'];
 
@@ -48,7 +46,7 @@ function settle(state, redraw) {
 
 const pig = (pose, colour, cls = '') => html`<div class="pig ${cls}">${unsafeHTML(pigSVG(pose, colour))}</div>`;
 
-const title = (g, pub) => `${g.mode === 'classic' ? 'Pop Pub Pigs' : MODES[g.mode].name} @ ${pub}`;
+const title = (g) => (g.mode === 'classic' ? 'Pop Pub Pigs' : MODES[g.mode].name);
 
 const pigs = (g, rolling, onTap) => {
   const each = (poses) => poses.map((pose, i) => pig(
@@ -62,31 +60,31 @@ const pigs = (g, rolling, onTap) => {
   return html`<div class="pigs ${last?.touching ? 'touching' : ''} ${last ? 'land' : ''}" @click=${onTap ?? null}>${pig(a, 'pink')}${pig(b, 'peach')}</div>`;
 };
 
-const coach = (title, text) => html`<div class="card coach"><h2>${title}</h2><p>${text}</p></div>`;
-
 export const art = () => html`<div class="pigs">${pig('nose', 'pink')}${pig('back', 'peach')}</div>`;
 
 export function view({ state: latest, me, pub, players, isHost, act, command, redraw, openGuide, shaking, tossPicker }) {
   settle(latest, redraw);
   const rolling = Boolean(timer);
   const g = shown;
-  const name = (id) => players.find((p) => p.id === id)?.name ?? 'Someone';
+  const name = (id) => nameOf(players, id);
   const active = currentPlayer(g);
   const mine = active === me;
   const playing = g.order.includes(me);
   const send = (action) => () => {
     if ((action === 'bank' || action === 'pass') && !knowsHow) {
       knowsHow = true;
-      localStorage.setItem(HOWTO_KEY, 'yes');
+      howto.set('yes');
     }
     act(action, g.rollId);
   };
 
-  if (g.phase === 'over') return winner({ g, me, pub, players, name, isHost, command });
+  if (g.phase === 'over') {
+    return winnerScreen({
+      name: title(g), champion: g.mode === 'classic' ? 'Champion' : `${MODES[g.mode].name} champion`,
+      art: pig('feet', 'peach', 'hop'), ...g, pub, players, me, isHost, command,
+    });
+  }
 
-  const scores = html`<ol class="scores" aria-label="Scores">${g.order.map((id) => html`
-    <li class=${id === active ? 'active' : ''} aria-current=${id === active ? 'true' : nothing}>
-      <span>${id === me ? 'You' : name(id)}</span><b>${g.scores[id]}</b></li>`)}</ol>`;
   const betting = g.phase === 'betting' && !rolling;
   const half = Boolean(g.first); // one pig down, whether or not bets are open
   const lost = g.phase === 'lost' && !rolling;
@@ -124,14 +122,13 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
     return html`${heading(`+${g.last.points}`, 'huge')}<p class="sub">${rolled()}</p>`;
   };
 
-  const betClock = () => html`<div class="clock" style="animation-duration:${BET_MS}ms"></div>`;
   const stakeName = (stake) => (stake === STAKES.pint ? 'A pint' : 'A half');
 
   const betCard = () => {
     const pint = size === 'pint' && g.scores[me] >= STAKES.pint;
     const stake = pint ? 'pint' : 'half';
     const free = onTheHouse(g, me);
-    return html`<div class="card bet"><h2>Bet on pig two</h2>${betClock()}
+    return html`<div class="card bet"><h2>Bet on pig two</h2>${clock(BET_MS)}
       ${free ? html`<p class="centre">You’re out of points, so this half is on the house.</p>` : html`<fieldset class="toss"><legend>Your stake</legend><div class="options">${Object.entries(STAKES).map(([id, points]) => html`<label>
         <input type="radio" name="stake" .checked=${live(id === stake)} ?disabled=${g.scores[me] < points}
           @click=${() => { size = id; redraw(); }}><span>${stakeName(points)} (${points})</span></label>`)}</div></fieldset>`}
@@ -183,7 +180,7 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
     }
     if (betting) {
       const all = Object.values(g.bets);
-      return html`<p class="centre">${all.filter(Boolean).length} of ${all.length} decided</p>${betClock()}
+      return html`<p class="centre">${all.filter(Boolean).length} of ${all.length} decided</p>${clock(BET_MS)}
         <div class="actions"><button class="btn tall" disabled>Bets are open…</button></div>`;
     }
     if (half) {
@@ -215,30 +212,13 @@ export function view({ state: latest, me, pub, players, isHost, act, command, re
   };
 
   return html`<main class="screen ${colour}">
-    <div class="bar"><span>${title(g, pub)}</span>${helpButton(openGuide)}</div>
-    ${scores}
+    ${gameBar(title(g), pub, openGuide)}
+    ${scoreboard({ ...g, players, me, active: [active] })}
     ${round ? html`<p class="centre turns">${round}</p>` : nothing}
     <div class="headline" role="status">${headline()}</div>
     ${pigs(g, rolling, mine && (g.phase === 'rolling' || g.phase === 'half') ? send('toss') : null)}
     ${betResults()}
     ${controls()}
-  </main>`;
-}
-
-function winner({ g, me, pub, players, name, isHost, command }) {
-  const ranked = [...g.order].sort((a, b) => (b === g.winner) - (a === g.winner) || g.scores[b] - g.scores[a]);
-  return html`<main class="screen pink">
-    <div class="bar"><span>${title(g, pub)}</span></div>
-    <div class="pigs solo">${pig('feet', 'peach', 'hop')}</div>
-    ${heading(g.winner === me ? 'You win!' : `${name(g.winner)} wins!`, 'huge fit', 'status')}
-    <p class="centre">${g.mode === 'classic' ? 'Champion' : `${MODES[g.mode].name} champion`} of ${pub}</p>
-    <ol class="card ranks">${ranked.map((id, i) => html`<li>
-      <b>${i + 1}</b><i class="dot" style="background:${players.find((p) => p.id === id)?.hex}">${name(id)[0]}</i>
-      <span>${name(id)}</span><b>${g.scores[id]}</b></li>`)}</ol>
-    <div class="grow"></div>
-    ${isHost ? html`<div class="actions"><button class="btn" @click=${() => command('startGame')}>Play again</button>
-      <button class="btn light" @click=${() => command('showGames')}>Back to games</button></div>`
-    : html`<p class="centre">Waiting for the host to choose what’s next.</p>`}
   </main>`;
 }
 
