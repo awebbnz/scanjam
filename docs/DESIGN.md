@@ -1,23 +1,21 @@
-# Scanjam design document
+# ScanJam design document
 
-Status: **draft, waiting for sign-off**. Mock-ups: https://claude.ai/artifact/9MepSXgu7JcxCRLoy9bjSJ (private link)
+Status: **locked 27 December 2026**. Mock-ups: https://claude.ai/artifact/9MepSXgu7JcxCRLoy9bjSJ (private link)
 
 ## What it is
 
-A website for playing party games on phones in the same room. One person starts a room, the others scan a QR code, the host picks a game. There is no app, account or install. The first game is Pig Toss, which plays like Pass the Pigs.
+A website for playing party games on phones in the same room. One person starts a room, the others scan a QR code, the host picks a game. There is no app, account or install. The first game is Hogwash, which plays like Pass the Pigs.
 
-"Scanjam" and "Pig Toss" are working titles.
+## Locked decisions
 
-## Decisions to lock
-
-| # | Decision | Proposed | Why |
+| # | Decision | Choice | Why |
 |---|---|---|---|
 | 1 | Name and artwork | Our own names, pose names and pig drawings | "Pass the Pigs" is a commercial product. Rules can generally be reused; its name, artwork and wording are the risky part. This is not legal advice. |
 | 2 | Connection | Phones connect directly to the host's phone (PeerJS) | Free, no server to run, works from GitHub Pages. Trade-offs are under Connecting. |
 | 3 | Rules | As listed below, first to 100 | Matches the standard scoring. |
 | 4 | Look | As in the mock-ups | Full-screen colour, one large message, one main action per screen. |
 
-Once these are locked, remaining choices are made without check-ins, unless one would cost money, need an account, or change this table.
+Remaining choices are made without check-ins, unless one would cost money, need an account, or change this table.
 
 ## Flow
 
@@ -27,7 +25,7 @@ Once these are locked, remaining choices are made without check-ins, unless one 
 4. **Pick a game** (host picks, others see it).
 5. **Play**, then **winner**, then play again or return to the games.
 
-## Pig Toss rules
+## Hogwash rules
 
 On your turn, roll two pigs as often as you like. Points add up in a pot. **Bank** to keep them and pass the turn. First player to bank a total of 100 or more wins immediately.
 
@@ -57,7 +55,7 @@ On your turn, roll two pigs as often as you like. Points add up in a pot. **Bank
 - **Colour tells you the state.** Yellow `#FFD13B`: room and menus. Green `#1FB573`: your turn. Lilac `#CDB8FF`: someone else's turn. Tomato `#FF6B4A`: turn lost. Pink `#FF9EBD`: winner. Every state is also written in words.
 - **Ink** `#2A1230` for all text and main buttons. White for cards and second buttons.
 - **Type**: Lilita One for headings, numbers and buttons; Nunito bold for everything else. Minimum 15px. Fonts are served from the site itself.
-- **Pigs** are drawn in code (`src/games/pig-toss/pigs.js`), so they stay sharp and animate cheaply.
+- **Pigs** are drawn in code (`src/games/hogwash/pigs.js`), so they stay sharp and animate cheaply.
 - **Motion**: pigs tumble for about a second, then settle. With Reduce Motion on, the result just appears.
 - Buttons are at least 44px. On tablets and laptops, the same layout sits centred at phone width.
 
@@ -79,14 +77,11 @@ Names and scores are not stored on any server. PeerJS's service handles the conn
 
 ## Build and release
 
-- Plain JavaScript with Vite. No framework.
-- Every push to `main` runs the tests, builds and deploys to GitHub Pages. Failing tests block the release.
+- Plain JavaScript with Vite, and lit-html to draw the screens.
+- Every push to `main` runs the rules tests and a multi-browser game, builds and deploys to GitHub Pages. Failing tests block the release.
 - Each game is a folder in `src/games/` with its own rules and screens. The room, QR and connection code is shared.
 
-## Plan
+## Status
 
-1. Rules engine, tests, deploy pipeline (**done**, pipeline untested until the repository exists)
-2. Room, QR code and connections, tested with several browsers
-3. Screens from the locked mock-ups, animation and coach cards
-4. Rejoining, host recovery, error messages
-5. Playtest on real phones, which needs you
+Built and tested automatically: rules, rooms, QR joining, every screen, rejoining, host recovery.
+Not yet tested: real phones, and connections between different networks.

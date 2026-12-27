@@ -1,4 +1,4 @@
-// Pig Toss rules. Pure functions only: no DOM, no network, so every rule is unit tested.
+// Hogwash rules. Pure functions only: no DOM, no network, so every rule is unit tested.
 // The host runs these; other phones only see the resulting state.
 
 // Per-pig landing odds, from the table of observed rolls on Wikipedia's "Pass the Pigs" page.
@@ -57,7 +57,7 @@ export function rollPigs(random) {
 
 export function createGame(playerIds, { target = 100, first = 0 } = {}) {
   if (playerIds.length < MIN_PLAYERS || playerIds.length > MAX_PLAYERS) {
-    throw new Error(`Pig Toss needs ${MIN_PLAYERS} to ${MAX_PLAYERS} players`);
+    throw new Error(`Hogwash needs ${MIN_PLAYERS} to ${MAX_PLAYERS} players`);
   }
   return {
     target,
@@ -79,9 +79,12 @@ const nextTurn = (g) => ({
   ...g, turn: (g.turn + 1) % g.order.length, phase: 'rolling', pot: 0, lost: 0, last: null,
 });
 
-/** Apply one player's action. Anything out of turn or invalid returns the same state. */
-export function act(g, playerId, action, random) {
-  if (g.phase === 'over' || playerId !== currentPlayer(g)) return g;
+/**
+ * Apply one player's action. Anything out of turn or invalid returns the same state.
+ * `at` is the rollId the player was looking at, so a double tap can't roll twice.
+ */
+export function act(g, playerId, action, at, random) {
+  if (g.phase === 'over' || playerId !== currentPlayer(g) || at !== g.rollId) return g;
 
   if (action === 'roll' && g.phase === 'rolling') {
     const last = rollPigs(random);
@@ -105,6 +108,9 @@ export function act(g, playerId, action, random) {
   if (action === 'pass' && g.phase === 'lost') return nextTurn(g);
   return g;
 }
+
+/** Move on without the current player. Their unbanked points are lost. */
+export const skipTurn = (g) => (g.phase === 'over' ? g : nextTurn(g));
 
 /** Take someone out mid-game. The last player left wins. */
 export function removePlayer(g, playerId) {

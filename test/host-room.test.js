@@ -1,0 +1,104 @@
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('../src/games/hogwash/view.js', () => ({ art: null, guide: null, view: null })); // screens need a browser
+const { HostRoom, MAX_PLAYERS } = await import('../src/net/host-room.js');
+
+const tokenFor = (name) => name.padEnd(16, '-');
+function setup(saved) {
+  const sent = [];
+  const room = new HostRoom({
+    code: 'K7PQ', saved, profile: { name: 'Sam', colour: 0 }, random: () => 0.7,
+    send: (id, msg) => sent.push([id, msg]), close: vi.fn(), onChange: vi.fn(),
+  });
+  const last = (id) => sent.filter(([to]) => to === id).at(-1)?.[1];
+  const join = (id, name = id, colour = 0) => {
+    room.receive(id, { t: 'hello', token: tokenFor(id) });
+    room.receive(id, { t: 'join', name, colour });
+  };
+  return { room, sent, last, join };
+}
+const names = (room) => room.data.players.map((p) => p.name);
+
+describe('joining', () => {
+  it('seats a guest and fixes clashing names and colours', () => {
+    const { room, last, join } = setup();
+    join('g1', '  sam ', 0);
+    expect(names(room)).toEqual(['Sam', 'sam 2']);
+    expect(room.data.players[1].colour).toBe(1);
+    expect(last('g1')).toMatchObject({ t: 'room', you: 'p2' });
+  });
+  it('never sends rejoin tokens to anyone', () => {
+    const { sent, join } = setup();
+    join('g1');
+    join('g2');
+    expect(JSON.stringify(sent)).not.toContain(tokenFor('g1'));
+  });
+  it('turns people away when full', () => {
+    const { room, last, join } = setup();
+    for (let i = 1; i < MAX_PLAYERS; i++) join(`g${i}`);
+    join('late');
+    expect(room.data.players).toHaveLength(MAX_PLAYERS);
+    expect(last('late')).toMatchObject({ t: 'info', full: true });
+  });
+  it('ignores junk', () => {
+    const { room } = setup();
+    for (const m of [null, 'x', {}, { t: 'join', name: 'x' }, { t: 'hello', token: 5 }, { t: 'act', action: 'roll', at: 0 }]) room.receive('bad', m);
+    expect(names(room)).toEqual(['Sam']);
+  });
+});
+
+describe('dropping out and coming back', () => {
+  it('keeps the seat, and the newest page wins', () => {
+    const { room, join, last } = setup();
+    join('g1', 'Mia');
+    room.disconnected('g1');
+    expect(room.data.players[1].online).toBe(false);
+    room.receive('g1b', { t: 'hello', token: tokenFor('g1') });
+    expect(room.data.players).toHaveLength(2);
+    expect(room.data.players[1].online).toBe(true);
+    room.receive('g1c', { t: 'hello', token: tokenFor('g1') });
+    expect(last('g1b')).toEqual({ t: 'replaced' });
+    room.disconnected('g1b');
+    expect(room.data.players[1].online).toBe(true);
+  });
+  it('restores a saved room with the game in progress', () => {
+    const { room, join } = setup();
+    join('g1', 'Mia');
+    room.startGame('hogwash');
+    room.act('p1', 'roll', 0);
+    const again = setup(JSON.parse(JSON.stringify(room.save())));
+    expect(again.room.data.game.state.pot).toBe(20);
+    again.room.receive('new', { t: 'hello', token: tokenFor('g1') });
+    expect(again.last('new')).toMatchObject({ t: 'room', you: 'p2' });
+  });
+});
+
+describe('playing', () => {
+  it('needs two online players', () => {
+    const { room, join } = setup();
+    room.startGame('hogwash');
+    expect(room.data.game).toBeNull();
+    join('g1');
+    room.disconnected('g1');
+    room.startGame('hogwash');
+    expect(room.data.game).toBeNull();
+  });
+  it('only lets a guest act as themselves, on their turn', () => {
+    const { room, join } = setup();
+    join('g1');
+    room.startGame('hogwash');
+    room.receive('g1', { t: 'act', action: 'roll', at: 0 });
+    expect(room.data.game.state.rollId).toBe(0);
+    room.act('p1', 'roll', 0);
+    room.act('p1', 'bank', 1);
+    room.receive('g1', { t: 'act', action: 'roll', at: 1 });
+    expect(room.data.game.state).toMatchObject({ rollId: 2, pot: 20, turn: 1, scores: { p1: 20 } });
+  });
+  it('leaving mid-game hands the win to the last player', () => {
+    const { room, join } = setup();
+    join('g1');
+    room.startGame('hogwash');
+    room.receive('g1', { t: 'bye' });
+    expect(room.data.game.state).toMatchObject({ phase: 'over', winner: 'p1' });
+  });
+});

@@ -1,0 +1,326 @@
+import '@fontsource/lilita-one/latin-400.css';
+import '@fontsource-variable/nunito/wght.css';
+import './style.css';
+import { html, nothing, render } from 'lit-html';
+import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
+import { games } from './games/index.js';
+import { pigSVG } from './games/hogwash/pigs.js';
+import { cleanName, COLOURS, HostRoom, MAX_PLAYERS } from './net/host-room.js';
+import { guestTransport, hostTransport, isCode, newCode } from './net/transport.js';
+import { backButton, people, qr, topBar } from './ui/parts.js';
+
+const NAME = 'ScanJam';
+const ROOM_LIFE_MS = 6 * 60 * 60 * 1000;
+
+// ---- things remembered on this phone ----
+const load = (key) => { try { return JSON.parse(localStorage.getItem(`scanjam.${key}`)); } catch { return null; } };
+const store = (key, value) => localStorage.setItem(`scanjam.${key}`, JSON.stringify(value));
+const forget = (key) => localStorage.removeItem(`scanjam.${key}`);
+
+let token = load('token');
+if (!token) store('token', token = [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, '0')).join(''));
+const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+const savedRoom = () => { const s = load('host'); return s && Date.now() - s.at < ROOM_LIFE_MS ? s.room : null; };
+
+// ---- app state ----
+const app = {
+  view: 'home', // home | code | profile | room | ended
+  role: null, // host | guest
+  code: null,
+  room: null,
+  me: null,
+  status: null, // connection status from the transport
+  info: null, // guest only: colours taken, room full
+  joining: false,
+  ended: null,
+  form: { name: load('profile')?.name ?? '', colour: load('profile')?.colour ?? 0, code: '' },
+};
+let host = null;
+let net = null;
+
+const set = (changes) => { Object.assign(app, changes); draw(); };
+const setHash = (h) => history.replaceState(null, '', h ? `#${h}` : location.pathname + location.search);
+const joinLink = () => `${location.origin}${location.pathname}#${app.code}`;
+
+function goHome() {
+  net?.stop();
+  net = host = null;
+  setHash('');
+  document.querySelector('dialog')?.close();
+  set({ view: 'home', role: null, code: null, room: null, me: null, status: null, info: null, joining: false });
+}
+
+function end(title, text) {
+  goHome();
+  set({ view: 'ended', ended: { title, text } });
+}
+
+// ---- hosting ----
+function openRoom(saved) {
+  const code = saved?.code ?? newCode();
+  net?.stop();
+  host = new HostRoom({
+    code, saved, random,
+    profile: app.form,
+    send: (id, msg) => net?.send(id, msg),
+    close: (id) => net?.close(id),
+    onChange: (room) => { store('host', { at: Date.now(), room: host.save() }); set({ room }); },
+  });
+  net = hostTransport(code, {
+    onStatus(status) {
+      // A code already in use is only a problem for a new room. A restored one is usually our own
+      // old connection that hasn't timed out yet, and the transport keeps trying.
+      if (status === 'taken' && !saved) return openRoom();
+      set({ status: status === 'open' ? 'open' : 'offline' });
+    },
+    onMessage: (id, msg) => host?.receive(id, msg),
+    onGone: (id) => host?.disconnected(id),
+  });
+  setHash('host');
+  Object.assign(app, { view: 'room', role: 'host', code, me: host.data.hostId, status: 'connecting' });
+  host.changed();
+}
+
+function closeRoom() {
+  if (!confirm('Close this room for everyone?')) return;
+  host.closeRoom();
+  forget('host');
+  goHome();
+}
+
+// ---- joining ----
+function joinRoom(code) {
+  net?.stop();
+  setHash(code);
+  Object.assign(app, { view: 'profile', role: 'guest', code, info: null, room: null, joining: false });
+  net = guestTransport(code, {
+    onStatus(status) {
+      if (status === 'open') net.send({ t: 'hello', token });
+      if (status !== 'open') app.joining = false;
+      set({ status });
+    },
+    onMessage(msg) {
+      if (msg.t === 'info') {
+        const free = COLOURS.map((_, i) => i).filter((i) => !msg.taken.includes(i));
+        if (!free.includes(app.form.colour) && free.length) app.form.colour = free[0];
+        set({ info: msg, joining: app.joining && !msg.full });
+      } else if (msg.t === 'room') set({ view: 'room', room: msg.room, me: msg.you, joining: false });
+      else if (msg.t === 'removed') end('You’ve left the room', 'The host took you out. Scan the code to come back in.');
+      else if (msg.t === 'closed') end('That’s a wrap', 'The host closed the room.');
+      else if (msg.t === 'replaced') end('Playing somewhere else', 'This room is open in another tab on this phone.');
+    },
+  });
+}
+
+function leaveRoom() {
+  if (!confirm('Leave this room?')) return;
+  net.send({ t: 'bye' });
+  goHome();
+}
+
+function submitProfile(e) {
+  e.preventDefault();
+  app.form.name = cleanName(app.form.name);
+  if (!app.form.name) return;
+  store('profile', { name: app.form.name, colour: app.form.colour });
+  if (app.role === 'host') openRoom();
+  else {
+    net.send({ t: 'join', name: app.form.name, colour: app.form.colour });
+    set({ joining: true });
+  }
+}
+
+const command = (name, ...args) => host?.[name](...args);
+const act = (action, at) => (app.role === 'host' ? host.act(app.me, action, at) : net.send({ t: 'act', action, at }));
+const removePlayer = (p) => { if (confirm(`Take ${p.name} out of the room?`)) host.removePlayer(p.id); };
+
+// ---- screens ----
+const pigArt = (pose, cls = '') => html`<div class="pig ${cls}">${unsafeHTML(pigSVG(pose))}</div>`;
+
+const homeScreen = () => {
+  const saved = savedRoom();
+  return html`<main class="screen yellow">
+    <div class="grow"></div>${pigArt('feet', 'hero')}
+    <h1 class="logo">${NAME}</h1><p class="centre lead">Party games for the phones already in the room.</p>
+    <div class="grow"></div>
+    ${saved ? html`<button class="btn" @click=${() => openRoom(saved)}>Back to room ${saved.code}</button>` : nothing}
+    <button class="btn ${saved ? 'light' : ''}" @click=${() => { setHash('new'); set({ view: 'profile', role: 'host' }); }}>Start a room</button>
+    <button class="btn light" @click=${() => set({ view: 'code' })}>Join a room</button>
+    <p class="centre small">Joining? Point your camera at the QR code on your friend’s phone.</p>
+  </main>`;
+};
+
+const codeScreen = () => html`<main class="screen yellow">
+  ${topBar('Join a room', backButton('Back', goHome))}
+  <h1>Enter the code</h1>
+  <form @submit=${(e) => { e.preventDefault(); if (isCode(app.form.code)) joinRoom(app.form.code); }}>
+    <label for="code">The four characters under the QR code</label>
+    <input id="code" class="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus
+      .value=${app.form.code} @input=${(e) => { app.form.code = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); draw(); }}>
+    <div class="grow"></div>${pigArt('nose', 'side')}
+    <button class="btn" ?disabled=${!isCode(app.form.code)}>Find the room</button>
+  </form></main>`;
+
+const profileScreen = () => {
+  const guest = app.role === 'guest';
+  const taken = guest ? app.info?.taken ?? [] : [];
+  if (guest && (app.status === 'notfound' || app.status === 'blocked' || app.info?.full)) {
+    const [title, text] = app.info?.full
+      ? ['Room’s full', `Room ${app.code} already has ${MAX_PLAYERS} players.`]
+      : app.status === 'notfound'
+        ? ['No room there', `Can’t find room ${app.code}. Check the code, and that the host’s phone is on and showing the game.`]
+        : ['Can’t connect', 'This network may be blocking it. Put both phones on the same Wi-Fi, or switch to mobile data, then try again.'];
+    return html`<main class="screen yellow">${topBar(`Room ${app.code}`, backButton('Back', goHome))}
+      <h1>${title}</h1><p class="lead" role="status">${text}</p><div class="grow"></div>${pigArt('back', 'side')}
+      <button class="btn" @click=${() => joinRoom(app.code)}>Try again</button></main>`;
+  }
+  const waiting = guest && (!app.info || app.joining || app.status !== 'open');
+  return html`<main class="screen yellow">
+    ${topBar(guest ? `Room ${app.code}` : 'New room', backButton('Back', goHome))}
+    <h1>${guest ? 'You’re nearly in' : 'Who’s hosting?'}</h1>
+    <form @submit=${submitProfile}>
+      <label for="name">Your name</label>
+      <input id="name" maxlength="12" autocomplete="given-name" .value=${app.form.name}
+        @input=${(e) => { app.form.name = e.target.value; draw(); }}>
+      <fieldset><legend>Your colour</legend><div class="swatches">${COLOURS.map(([label, hex], i) => html`
+        <label class=${taken.includes(i) ? 'taken' : ''}><input type="radio" name="colour" aria-label="${label}${taken.includes(i) ? ', taken' : ''}"
+          .checked=${app.form.colour === i} ?disabled=${taken.includes(i)} @change=${() => { app.form.colour = i; draw(); }}>
+          <i style="background:${hex}"></i></label>`)}</div></fieldset>
+      <div class="grow"></div>${pigArt('sideSpot', 'side')}
+      <button class="btn" ?disabled=${waiting || !cleanName(app.form.name)}>${guest
+        ? app.joining ? 'Joining…' : waiting ? 'Finding the room…' : 'Join the room' : 'Open the room'}</button>
+    </form></main>`;
+};
+
+const lobbyScreen = (players, isHost) => {
+  const online = players.filter((p) => p.online).length;
+  const left = MAX_PLAYERS - players.length;
+  const hostName = players.find((p) => p.id === app.room.hostId)?.name;
+  return html`<main class="screen yellow">
+    ${topBar(isHost ? 'Your room' : `${hostName}’s room`, backButton(isHost ? 'Close room' : 'Leave room', isHost ? closeRoom : leaveRoom))}
+    <h1 class="centre">${isHost ? 'Scan to join' : 'You’re in!'}</h1>
+    <div class="card invite">${isHost && app.status === 'connecting' ? html`<div class="qr wait">Opening…</div>` : qr(joinLink())}
+      <span>or enter code</span><b>${app.code}</b></div>
+    <div class="count" role="status"><h2>${players.length} ${players.length === 1 ? 'player' : 'players'} in</h2>
+      <span>${left ? `Room for ${left} more` : 'Full house'}</span></div>
+    ${people(players, app.me, isHost ? removePlayer : null)}
+    <div class="grow"></div>
+    ${isHost ? html`<button class="btn" ?disabled=${online < 2} @click=${() => command('showGames')}>${online < 2 ? 'Waiting for players' : 'Choose a game'}</button>
+      <p class="centre small">Keep this phone open. It runs the room.</p>`
+    : html`<p class="centre">Waiting for ${hostName} to choose a game.</p>`}
+  </main>`;
+};
+
+const pickScreen = (players, isHost) => {
+  const online = players.filter((p) => p.online).length;
+  const hostName = players.find((p) => p.id === app.room.hostId)?.name;
+  return html`<main class="screen yellow">
+    ${topBar(`${players.length} players in`, isHost ? backButton('Back to the room', () => command('showLobby')) : backButton('Leave room', leaveRoom))}
+    <h1>Pick a game</h1>
+    ${Object.values(games).map((game) => html`<section class="game" style="background:${game.colour}">
+      ${game.art()}<h2>${game.name}</h2><p>${game.blurb}</p>
+      <ul class="tags">${game.tags.map((t) => html`<li>${t}</li>`)}</ul>
+      ${isHost ? html`<button class="btn" ?disabled=${online < game.min} @click=${() => command('startGame', game.id)}>
+        ${online < game.min ? 'Waiting for players' : 'Play'}</button>` : nothing}</section>`)}
+    <div class="soon">More games will land here</div>
+    <div class="grow"></div>
+    <p class="centre small">${isHost ? 'Only you can pick. Everyone else sees this screen and waits.' : `${hostName} is picking.`}</p>
+  </main>`;
+};
+
+const guideDialog = () => {
+  const { game } = app.room;
+  const close = () => document.querySelector('dialog').close();
+  const andClose = (fn) => () => { close(); fn(); };
+  const over = game.state.phase === 'over';
+  return html`<dialog class="screen white" aria-label="How to play">
+    ${topBar(games[game.id].name, backButton('Back to the game', close))}
+    ${games[game.id].guide()}
+    <div class="grow"></div>
+    <button class="btn" @click=${close}>Got it</button>
+    ${over ? nothing : html`<div class="links">${app.role === 'host'
+      ? html`<button @click=${andClose(() => command('skipTurn'))}>Skip this turn</button>
+        <button @click=${andClose(() => confirm('End this game for everyone?') && command('showGames'))}>End game</button>`
+      : html`<button @click=${andClose(leaveRoom)}>Leave room</button>`}</div>`}
+  </dialog>`;
+};
+
+const gameScreen = (players, isHost) => {
+  const { id, state } = app.room.game;
+  const active = players.find((p) => p.id === state.order[state.turn]);
+  const stuck = isHost && state.phase !== 'over' && active && !active.online;
+  return html`${games[id].view({
+    state, me: app.me, players, isHost, act, command, redraw: draw,
+    openGuide: () => document.querySelector('dialog').showModal(),
+  })}${guideDialog()}
+  ${stuck ? html`<div class="notice" role="alert"><p>${active.name} has dropped out. They can come back by opening the page again.</p>
+    <div class="links"><button @click=${() => command('skipTurn')}>Skip turn</button>
+    <button @click=${() => removePlayer(active)}>Remove</button></div></div>` : nothing}`;
+};
+
+const connectionNotice = () => {
+  if (app.view !== 'room') return nothing;
+  if (app.role === 'guest' && app.status !== 'open') {
+    return html`<div class="notice" role="alert"><p>Lost the host’s phone. Trying to get back in…</p>
+      <div class="links"><button @click=${leaveRoom}>Leave room</button></div></div>`;
+  }
+  if (app.role === 'host' && app.status === 'offline' && app.room.screen === 'lobby') {
+    return html`<div class="notice" role="alert"><p>Can’t reach the connection service. New players can’t join until it’s back.</p></div>`;
+  }
+  return nothing;
+};
+
+const screen = () => {
+  if (app.view === 'code') return codeScreen();
+  if (app.view === 'profile') return profileScreen();
+  if (app.view === 'ended') {
+    return html`<main class="screen yellow"><div class="grow"></div>${pigArt('sideSpot', 'hero')}
+      <h1 class="centre">${app.ended.title}</h1><p class="centre lead">${app.ended.text}</p>
+      <div class="grow"></div><button class="btn" @click=${goHome}>Home</button></main>`;
+  }
+  if (app.view !== 'room') return homeScreen();
+  const isHost = app.role === 'host';
+  const players = app.room.players.map((p) => ({ ...p, hex: COLOURS[p.colour][1] }));
+  const by = { lobby: lobbyScreen, pick: pickScreen, game: gameScreen }[app.room.screen];
+  return by(players, isHost);
+};
+
+function draw() {
+  render(html`${screen()}${connectionNotice()}`, document.getElementById('app'));
+  const bg = document.querySelector('main.screen');
+  if (bg) {
+    const colour = getComputedStyle(bg).backgroundColor;
+    document.body.style.background = colour;
+    document.querySelector('meta[name=theme-color]').content = colour;
+  }
+  keepAwake();
+}
+
+// ---- keep the screen on while in a room ----
+let lock = null;
+async function keepAwake() {
+  const want = app.view === 'room' && document.visibilityState === 'visible';
+  if (!want) { const old = lock; lock = null; if (old?.release) old.release(); return; }
+  if (lock || !navigator.wakeLock) return;
+  lock = {}; // asking
+  try {
+    const got = await navigator.wakeLock.request('screen');
+    lock = got;
+    got.addEventListener('release', () => { if (lock === got) lock = null; });
+  } catch { setTimeout(() => { lock = null; }, 10000); } // refused, for example on low battery
+}
+document.addEventListener('visibilitychange', keepAwake);
+
+// ---- start: a QR link joins, a reloaded host page restores its room ----
+function start() {
+  const hash = location.hash.slice(1);
+  const saved = savedRoom();
+  if (hash === 'host' && saved) openRoom(saved);
+  else if (isCode(hash.toUpperCase())) joinRoom(hash.toUpperCase());
+  else { setHash(''); draw(); }
+}
+window.addEventListener('hashchange', () => {
+  const code = location.hash.slice(1).toUpperCase();
+  if (isCode(code) && code !== app.code) joinRoom(code);
+});
+start();

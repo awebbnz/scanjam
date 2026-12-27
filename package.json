@@ -8,7 +8,8 @@
   "scripts": {
     "test": "vitest run",
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "e2e": "playwright test"
   },
   "keywords": [],
   "author": "",
@@ -16,10 +17,13 @@
   "dependencies": {
     "@fontsource-variable/nunito": "^6.0.1",
     "@fontsource/lilita-one": "^6.0.0",
+    "lit-html": "^3.3.3",
     "peerjs": "^1.5.5",
     "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "peer": "^1.0.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },

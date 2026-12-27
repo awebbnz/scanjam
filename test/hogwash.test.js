@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  act, createGame, currentPlayer, removePlayer, rollPigs, scoreRoll,
-} from '../src/games/pig-toss/rules.js';
+  act, createGame, currentPlayer, removePlayer, rollPigs, scoreRoll, skipTurn,
+} from '../src/games/hogwash/rules.js';
 
 // Random source that replays fixed values: [touching?, pig one, pig two]
 const seq = (...v) => () => v.shift();
@@ -30,38 +30,47 @@ describe('scoring', () => {
 describe('turns', () => {
   it('adds up rolls, then banks and moves on', () => {
     let g = createGame(['a', 'b']);
-    g = act(g, 'a', 'roll', backs());
-    g = act(g, 'a', 'roll', backs());
+    g = act(g, 'a', 'roll', g.rollId, backs());
+    g = act(g, 'a', 'roll', g.rollId, backs());
     expect(g).toMatchObject({ pot: 40, scores: { a: 0 } });
-    g = act(g, 'a', 'bank');
+    g = act(g, 'a', 'bank', g.rollId);
     expect(g).toMatchObject({ pot: 0, scores: { a: 40, b: 0 } });
     expect(currentPlayer(g)).toBe('b');
   });
   it('a split loses the pot but keeps banked points', () => {
     let g = { ...createGame(['a', 'b']), scores: { a: 34, b: 0 }, pot: 27 };
-    g = act(g, 'a', 'roll', splitRoll());
+    g = act(g, 'a', 'roll', g.rollId, splitRoll());
     expect(g).toMatchObject({ phase: 'lost', lost: 27, pot: 0, scores: { a: 34 } });
-    expect(currentPlayer(act(g, 'a', 'pass'))).toBe('b');
+    expect(currentPlayer(act(g, 'a', 'pass', g.rollId))).toBe('b');
   });
   it('a pile loses banked points too', () => {
     let g = { ...createGame(['a', 'b']), scores: { a: 34, b: 9 }, pot: 27 };
-    g = act(g, 'a', 'roll', pile());
+    g = act(g, 'a', 'roll', g.rollId, pile());
     expect(g).toMatchObject({ phase: 'lost', lost: 61, scores: { a: 0, b: 9 } });
   });
   it('ignores out-of-turn and invalid actions', () => {
     const g = createGame(['a', 'b']);
-    expect(act(g, 'b', 'roll', backs())).toBe(g);
-    expect(act(g, 'a', 'bank')).toBe(g);
-    expect(act(g, 'a', 'pass')).toBe(g);
-    expect(act(g, 'a', 'nonsense')).toBe(g);
+    expect(act(g, 'b', 'roll', g.rollId, backs())).toBe(g);
+    expect(act(g, 'a', 'bank', g.rollId)).toBe(g);
+    expect(act(g, 'a', 'pass', g.rollId)).toBe(g);
+    expect(act(g, 'a', 'nonsense', g.rollId)).toBe(g);
+  });
+  it('ignores a double tap', () => {
+    const g = createGame(['a', 'b']);
+    const once = act(g, 'a', 'roll', 0, backs());
+    expect(act(once, 'a', 'roll', 0, backs())).toBe(once);
+  });
+  it('skipping loses the pot', () => {
+    const g = { ...createGame(['a', 'b']), pot: 9, scores: { a: 5, b: 0 } };
+    expect(skipTurn(g)).toMatchObject({ turn: 1, pot: 0, scores: { a: 5 } });
   });
   it('wins only on banking the target', () => {
     let g = { ...createGame(['a', 'b']), scores: { a: 80, b: 0 } };
-    g = act(g, 'a', 'roll', backs());
+    g = act(g, 'a', 'roll', g.rollId, backs());
     expect(g.winner).toBeNull();
-    g = act(g, 'a', 'bank');
+    g = act(g, 'a', 'bank', g.rollId);
     expect(g).toMatchObject({ phase: 'over', winner: 'a', scores: { a: 100 } });
-    expect(act(g, 'a', 'roll', backs())).toBe(g);
+    expect(act(g, 'a', 'roll', g.rollId, backs())).toBe(g);
   });
 });
 
