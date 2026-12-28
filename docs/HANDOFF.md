@@ -120,10 +120,9 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 ## Next
 
 1. **Try Deck of cards on a real phone**: scan the lobby's QR code, and scroll the rules on an older one. Do the same for version 2 of Pub board game.
-   - Remove the mock-up code for it and for Plain: `.pub` and `.plain` in `styles-v2.css`, their drawings in `styles-v2-art.js` (`flatArt` and `flatPiece` for Plain), and their uses in `styles-next.html` and `styles-next.mjs`. Check the other mock-ups still draw.
-   - Then build version 2 of Pop art.
-2. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
-3. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
+2. **Build version 2 of Pop art**, from [styles/version-2.md](styles/version-2.md#pop-art).
+3. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
+4. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
 
 ### Reusing what's there
 

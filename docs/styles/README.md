@@ -27,7 +27,7 @@ npm run dev      # then open the address below
 node docs/mockups/styles-next.mjs <folder> <style>    # or save pictures. Leave out <folder> only to replace the ones in docs/mockups
 ```
 
-`/docs/mockups/styles-next.html?style=paper&screen=lobby`. Styles: `paper`, `neon`, `pop`, `pub`, `plain`. Screens: `lobby`, `games`, `play`, `win`.
+`/docs/mockups/styles-next.html?style=paper&screen=lobby`. Styles: `paper`, `neon`, `pop`. The live ones have been taken out. Screens: `lobby`, `games`, `play`, `win`.
 
 The mock-up is the source for exact values: colours, shadows and sizes are in the `<style>` block of `styles-next.html`, and the drawings are in `styles-next-art.js`. It isn't the real app. Its HTML is simpler and its classes differ:
 

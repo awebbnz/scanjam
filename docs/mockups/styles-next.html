@@ -1,8 +1,8 @@
 <!doctype html>
-<!-- Mock-ups of the new styles still to build, and of version 2 of the three on the live site, on the screens every game shares. Nothing here is on the live site.
-     The fonts aren't installed with the project. First: npm i --no-save @fontsource/tilt-neon @fontsource/barlow-condensed @fontsource/goudy-bookletter-1911 @fontsource/eb-garamond @fontsource/cinzel @fontsource/alegreya-sans
+<!-- Mock-ups of the new styles still to build, and of version 2 of Pop art, on the screens every game shares. Nothing here is on the live site.
+     The fonts aren't installed with the project. First: npm i --no-save @fontsource/tilt-neon @fontsource/barlow-condensed @fontsource/goudy-bookletter-1911 @fontsource/eb-garamond
      To look: npm run dev, then /docs/mockups/styles-next.html?style=paper&screen=lobby
-     style: paper, neon, pop, pub, plain. screen: lobby, games, play, win, pick (neon only), wall (paper only, with &wall=willow, oak, hops or honesty).
+     style: paper, neon, pop. screen: lobby, games, play, win, pick (neon only), wall (paper only, with &wall=willow, oak, hops or honesty).
      To save the pictures: node docs/mockups/styles-next.mjs -->
 <html lang="en">
 <head>
@@ -76,23 +76,18 @@ import '@fontsource/goudy-bookletter-1911/latin-400.css';
 import '@fontsource/eb-garamond/latin-600.css';
 import '@fontsource/eb-garamond/latin-600-italic.css';
 import '@fontsource/bangers/latin-400.css';
-import '@fontsource/lilita-one/latin-400.css';
 import '@fontsource-variable/nunito/wght.css';
-import '@fontsource/cinzel/latin-700.css';
-import '@fontsource/cinzel/latin-800.css';
-import '@fontsource/alegreya-sans/latin-700.css';
 import qrcode from 'qrcode-generator';
 import { iconShape } from '/src/art/icons.js';
 import { COLOURS } from '/src/profile.js';
 import { cardBack, neonArt, painting, wallpaper } from './styles-next-art.js';
-import { banding, blockLetters, brushed, engineTurned, flatArt, flatPiece, leather, medal, photoCorner, popArt, popBurst, popFade, popPanel, popPiece, popScene, shadowDots, tooling, turnedPawn, walnut } from './styles-v2-art.js';
+import { blockLetters, popArt, popBurst, popFade, popPanel, popPiece, popScene, shadowDots } from './styles-v2-art.js';
 import { neonScene, tubeFrame } from './styles-next-neon.js';
 
 const ask = new URLSearchParams(location.search);
 const style = ask.get('style') ?? 'paper', screen = ask.get('screen') ?? 'lobby', wall = ask.get('wall');
 const pick = (by) => by[style], url = (address) => `url(${address})`;
 document.documentElement.className = style;
-await Promise.all(['700 20px Cinzel', '800 20px Cinzel'].map((f) => document.fonts.load(f, 'A')));
 const set = (name, value) => document.documentElement.style.setProperty(name, value);
 
 const person = (name, colour, icon, score) => ({ name, hex: COLOURS[colour][1], icon, score });
@@ -102,20 +97,19 @@ const shape = (p) => iconShape(p.icon);
 // ---- the few parts that are drawn differently in each style ----
 let n = 0;
 const piece = pick({
-  pop: () => (p, on) => popPiece(p, shape(p), on), pub: () => (p) => turnedPawn(p, shape(p)), plain: () => (p) => flatPiece(p, shape(p)),
+  pop: () => (p, on) => popPiece(p, shape(p), on),
   paper: () => (p) => { const i = `m${n++}`; return `<svg class="piece" viewBox="0 0 50 60"><defs><linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c5a24"/><stop offset=".25" stop-color="#fbe9b4"/><stop offset=".5" stop-color="#a97b33"/><stop offset=".75" stop-color="#f1d48c"/><stop offset="1" stop-color="#5f4115"/></linearGradient><radialGradient id="${i}b" cx=".35" cy=".25"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2d1606" stop-opacity=".5"/></radialGradient>
     <filter id="${i}f" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.800"/></filter><filter id="${i}s"><feTurbulence type="fractalNoise" baseFrequency=".05 .3" numOctaves="3" seed="${n}"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .1  0 0 0 0 .05  1.600 0 0 0 -.65"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
     <ellipse cx="26" cy="33" rx="23" ry="27" fill="#1a0f05" opacity=".35"/><ellipse cx="25" cy="30" rx="24" ry="28.500" fill="url(#${i})" stroke="#4d350f" stroke-width=".8"/><ellipse cx="25" cy="30" rx="19.500" ry="24" fill="${p.hex}" stroke="#4d350f" stroke-width=".9"/><ellipse cx="25" cy="30" rx="19" ry="23.500" filter="url(#${i}s)" opacity=".55"/><ellipse cx="25" cy="30" rx="19" ry="23.500" fill="url(#${i}b)"/><g filter="url(#${i}f)"><svg x="12.500" y="17.500" width="25" height="25" viewBox="0 0 24 24" fill="#35201a" color="#35201a">${shape(p)}</svg></g></svg>`; },
   neon: () => (p) => `<svg class="piece" viewBox="0 0 52 56"><circle cx="26" cy="31" r="24" fill="#000" opacity=".6"/><circle cx="26" cy="27" r="24" fill="#2d353b" stroke="#000"/><circle cx="26" cy="27" r="20" fill="#080b0e"/><circle cx="26" cy="27" r="18" fill="none" stroke="${p.hex}" stroke-width="7" opacity=".45" style="filter:blur(3px)"/><circle cx="26" cy="27" r="18" fill="none" stroke="${p.hex}" stroke-width="3.600"/><circle cx="26" cy="27" r="18" fill="none" stroke="#fff" stroke-width="1.300"/><svg x="15" y="16" width="22" height="22" viewBox="0 0 24 24" fill="${p.hex}" color="${p.hex}" style="overflow:visible;filter:drop-shadow(0 0 2px ${p.hex}) drop-shadow(0 0 5px ${p.hex})">${shape(p)}</svg></svg>`,
 })();
-const art = pick({ paper: () => (k) => `<img alt="" src="${painting(k, 130, 130, k === 'pig' ? 0.62 : 0.78)}">`, neon: () => neonArt, pop: () => popArt, pub: () => (k) => medal(k, 108), plain: () => flatArt })();
+const art = pick({ paper: () => (k) => `<img alt="" src="${painting(k, 130, 130, k === 'pig' ? 0.62 : 0.78)}">`, neon: () => neonArt, pop: () => popArt })();
 const sheet = (cls, inside, { own = '' } = {}) => `<div class="sheet ${cls}" style="${own.replaceAll('"', '&quot;')}"><div class="face">${inside}</div></div>`;
 const button = (text, second) => `<button class="btn ${second ? 'second' : ''}"><span>${text}</span></button>`;
 const bar = (text, back = false) => `<header class="bar">${back ? '<button class="round">‹</button>' : ''}<span>${text}</span><button class="round">?</button></header>`;
 const qr = () => { const q = qrcode(0, 'M'); q.addData('https://awebbnz.github.io/scanjam/#MOCK'); q.make(); const c = q.getModuleCount(); let d = ''; for (let y = 0; y < c; y++) for (let x = 0; x < c; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`; return `<div class="qr"><svg viewBox="0 0 ${c} ${c}" shape-rendering="crispEdges"><path d="${d}" fill="#111"/></svg></div>`; };
 
 // ---- colours and backgrounds for each screen ----
-let HIDES;
 const GAME = { hogwash: 'oak', round: 'hops', spoof: 'honesty' };
 if (style === 'paper') {
   const name = wall ?? { lobby: 'willow', games: 'willow', play: 'honesty', win: 'oak' }[screen];
@@ -125,13 +119,6 @@ if (style === 'paper') {
 } else if (style === 'pop') {
   set('--scene', popScene({ lobby: 'menu', games: 'menu', play: 'turn', win: 'win' }[screen], 430, 900, screen === 'games' ? 800 : 0)); set('--shadow-dots', shadowDots); set('--letters', blockLetters('#f0242e'));
   set('--hot', '#f0242e'); set('--fade', popFade('#8e0a1c')); set('--fade-blue', popFade('#33bdf7', 160)); set('--fade-orange', popFade('#ffb400', 290, 11)); set('--fade-grey', popFade('#c9c2d0')); set('--boom', popBurst(...(screen === 'win' ? ['#ffe500', '#ff8a00', 15, 0.78] : ['#f0242e', '#ffe500', 11, 0.72]))); set('--shout', popBurst('#fff', '#33bdf7', 10, 0.78));
-} else if (style === 'pub') {
-  HIDES = { red: leather(['#1a0405', '#4a1013', '#7a2224', '#a8413c']), green: leather(['#03130e', '#0d3529', '#1d5a47', '#3c806a']), navy: leather(['#040b16', '#10243d', '#21436a', '#44699a']) };
-  set('--walnut', walnut()); set('--hide', HIDES[{ lobby: 'green', games: 'red', play: 'green', win: 'navy' }[screen]]); set('--brushed', brushed()); set('--tooled', tooling('gold')); set('--cut', tooling('cut')); set('--banding', banding()); set('--turned', engineTurned('#ffffff3d')); set('--enamel', { win: '#7d1a20', play: '#0f5c45' }[screen] ?? '#7d1a20');
-  [0, 90, 180, 270].forEach((turn, i) => set(`--corner${i + 1}`, photoCorner(turn)));
-} else if (style === 'plain') {
-  const [base, tone, edge] = { lobby: ['#ffd13b', '#ffdb62', '#e3ae12'], games: ['#ffd13b', '#ffdb62', '#e3ae12'], play: ['#35c284', '#58d09a', '#1d9c64'], win: ['#ff9ebd', '#ffb3cb', '#e2779b'] }[screen];
-  set('--base', base); set('--tone', tone); set('--edge', edge);
 } else {
   const [glow, second] = { lobby: ['#ff3f8e', '#25c8ff'], games: ['#ff3f8e', '#25c8ff'], play: ['#16e0a0', '#ff8a2a'], win: ['#ffa51f', '#ff3f6e'], pick: ['#ff3f8e', '#25c8ff'] }[screen];
   set('--glow', glow); set('--second', second); 
@@ -141,7 +128,7 @@ if (style === 'paper') {
 const people = `<ul class="people">${PEOPLE.map((p) => `<li>${piece(p)}${p.name}</li>`).join('')}</ul>`;
 const strip = `<ol class="strip">${PEOPLE.map((p, i) => `<li class="${i === 1 ? 'on' : ''}">${piece(p, i === 1)}${i === 1 ? 'You' : p.name}<b>${p.score}</b></li>`).join('')}</ol>`;
 const game = (kind, name, line, tag, neon) => sheet('game', `<div class="art">${art(kind)}</div><div><h2>${name}</h2><p>${line}</p><span class="tag">${tag}</span></div>`,
-  { own: { pop: `--panel:${popPanel(kind)}`, pub: `--own:${HIDES?.[{ pig: 'red', pint: 'green', cup: 'navy' }[kind]]}`, plain: `--own:${{ pig: '#ffe3ec', pint: '#d5effb', cup: '#fff0c4' }[kind]}` }[style] ?? (style === 'paper' ? `--own:${url(wallpaper(GAME[{ pig: 'hogwash', pint: 'round', cup: 'spoof' }[kind]]))}` : `--own:${neon}`) });
+  { own: style === 'pop' ? `--panel:${popPanel(kind)}` : style === 'paper' ? `--own:${url(wallpaper(GAME[{ pig: 'hogwash', pint: 'round', cup: 'spoof' }[kind]]))}` : `--own:${neon}` });
 const main = (cls, ...inside) => `<main class="screen ${cls}">${inside.join('')}</main>`;
 const SCREENS = {
   lobby: () => main('', sheet('title', `<h1>The White Swan</h1>`), sheet('invite', `${qr()}<div><p>Scan to join, or type</p><b class="code">K7PQ</b></div>`),
@@ -154,8 +141,6 @@ const SCREENS = {
   win: () => main('win', bar('Hogwash'), pick({
     paper: () => `<div class="sheet portrait"><img alt="" src="${painting('pig', 210, 178, 0.98)}"></div>${sheet('plaque', '<h1>Mia wins!</h1><p>Champion of The White Swan</p>')}`,
     pop: () => `<div class="portrait"><div class="boom"></div>${popArt('pig')}<em>Oink!</em></div><h1>Mia wins!</h1><p class="champ">Champion of The White Swan</p>`,
-    pub: () => `<div class="portrait">${medal('pig', 232, ['HOGWASH', 'CHAMPION'])}</div>${sheet('plaque', '<h1>Mia wins!</h1><p>Champion of The White Swan</p>')}`,
-    plain: () => `<div class="portrait">${flatArt('pig')}</div><h1>Mia wins!</h1><p class="champ">Champion of The White Swan</p>`,
     neon: () => `<div class="portrait">${neonArt('pig')}</div><h1>Mia wins!</h1><p class="champ">Champion of The White Swan</p>`,
   })(), sheet('ranks', PEOPLE.slice(0, 4).map((p, i) => `<li>${i + 1} ${piece(p)}<span style="text-align:left">${p.name}</span><b>${[104, 87, 66, 41][i]}</b></li>`).join('')), '<div class="grow"></div>', `<div class="actions">${button('Play again')}${button('Back to games', true)}</div>`),
   pick: () => main('', bar('The White Swan', true), sheet('title', '<h1>Style</h1>'), `<div class="picks">${[
