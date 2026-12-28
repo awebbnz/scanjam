@@ -1,6 +1,6 @@
 # Deck of cards
 
-Status: **built 28 December 2026 on the branch `claude/deck-of-cards-style`, not live.** The look is approved. The parts under [Proposed](#proposed-not-approved-yet) are built, and wait for Aidan to see them in the real game. How the code fits is in [THEMES.md](../THEMES.md#deck-of-cards).
+Status: **live since 28 December 2026.** Aidan approved the look, then every part from pictures of the real game. How the code fits is in [THEMES.md](../THEMES.md#deck-of-cards).
 
 ![Deck of cards](../mockups/styles-next-a-cards.jpg)
 
@@ -31,8 +31,8 @@ Both fonts have open licences. All the artwork is small SVG, so there are no ima
 | Menus | Red | `#b3142b`, `#f7e9d2` | Approved |
 | Your turn | Green | `#0f5a45`, `#f1ead2` | Approved |
 | Winner | Gold | `#b5811c`, `#fff3d0` | Approved |
-| Someone else's turn | Blue | `#1d3f78`, `#eef0e6` | Proposed |
-| Lost | Black | `#26211f`, `#e9dcc0` | Proposed |
+| Someone else's turn | Blue | `#1d3f78`, `#eef0e6` | Approved |
+| Lost | Black | `#26211f`, `#e9dcc0` | Approved |
 
 ## Parts
 
@@ -56,7 +56,7 @@ A face-down number shows no figure. Keep "taken" in its label for screen readers
 
 ## Chosen while building
 
-Small gaps between the picture and this page. Aidan hasn't confirmed these.
+Where the build settles a gap between the picture and this page. Aidan was shown these and approved.
 
 - The pub's sign carries A and a **heart**, as in the picture. The line above says spades for the pub.
 - Panels in a game carry the game's own letter and suit (S and a diamond for Spoof). The picture showed 5 and a spade.
@@ -64,7 +64,7 @@ Small gaps between the picture and this page. Aidan hasn't confirmed these.
 - Upside-down and leaning pigs have dropped their crown, which helps show the pose. The black spot is in front of the coat.
 - On short phones the double line becomes a single one, then the smallest lose some corner marks.
 
-## Proposed, not approved yet
+## The rest of the parts
 
 - **Pop-up**: one large card flips over in the middle of the screen. Good news is a red court card, spot on is an ace, and lost points are the joker in black. For the small tone, two number cards fan out. The card turns in 250ms. With less motion, it appears face up.
 - **Hogwash**: the pigs lie on a plain card. They're woodcuts like the one in `courtArt('pig')`: ink outline, red and gold coat, hatched shadow. The peach pig wears blue and gold. The coat must not hide which way up a pig is, so test all six poses at 100px. The black spot on `sideSpot` has to sit clear of the coat, because it decides the score.

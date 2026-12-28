@@ -47,8 +47,8 @@ The host picks a style in the lobby, and every phone in the pub follows. A guest
 |---|---|---|
 | **Pop art** | Live, the default | Posters built from cut paper: flat bright colour, halftone dots, ink outlines and comic lettering (Bangers, open licence), with white cut edges and light shadows |
 | **Plain** | Live | The original bold, flat look, with no pop-ups |
-| **Pub board game** | Built | A traditional board game on a pub table: wood, leather, brass, enamel signs and printed cards |
-| **Deck of cards** | Built, not live until Aidan approves the new parts | Every panel is a playing card on a table of engraved card backs. The winner is a king, both ways up |
+| **Pub board game** | Live | A traditional board game on a pub table: wood, leather, brass, enamel signs and printed cards |
+| **Deck of cards** | Live | Every panel is a playing card on a table of engraved card backs. The winner is a king, both ways up |
 | **Wallpaper**, **Neon** (HD) | Approved, not built | See [styles/](styles/README.md) |
 | **Version 2** of all three live styles | Approved, not built | See [version-2.md](styles/version-2.md) |
 

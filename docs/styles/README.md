@@ -2,11 +2,11 @@
 
 What every new style has to cover. Read this with the style's own page. [THEMES.md](../THEMES.md) holds the rules, and this is the work.
 
-Aidan approved the look of all six on 28 December 2026. Deck of cards is built on a branch and waits for approval of its new parts. The rest aren't started.
+Aidan approved the look of all six on 28 December 2026. Deck of cards is live. The rest aren't started.
 
 | Order | Style | Page | Size of the job |
 |---|---|---|---|
-| 1 | Deck of cards | [cards.md](cards.md) | Built, not live |
+| 1 | Deck of cards | [cards.md](cards.md) | Live |
 | 2 | Plain, version 2 | [version-2.md](version-2.md#plain) | Small |
 | 3 | Pub board game, version 2 | [version-2.md](version-2.md#pub-board-game) | Medium: new materials on the same parts |
 | 4 | Pop art, version 2 | [version-2.md](version-2.md#pop-art) | Large: every drawing changes |
@@ -22,12 +22,12 @@ Aidan approved the pictures: four screens (lobby, game list, a Spoof turn, winne
 ## See the mock-ups running
 
 ```
-npm i --no-save @fontsource/cinzel @fontsource/alegreya-sans @fontsource/abril-fatface @fontsource-variable/source-serif-4 @fontsource/tilt-neon @fontsource/barlow-condensed @fontsource/goudy-bookletter-1911 @fontsource/eb-garamond
+npm i --no-save @fontsource/cinzel @fontsource/alegreya-sans @fontsource/tilt-neon @fontsource/barlow-condensed @fontsource/goudy-bookletter-1911 @fontsource/eb-garamond
 npm run dev      # then open the address below
 node docs/mockups/styles-next.mjs <folder> <style>    # or save pictures. Leave out <folder> only to replace the ones in docs/mockups
 ```
 
-`/docs/mockups/styles-next.html?style=cards&screen=lobby`. Styles: `cards`, `paper`, `neon`, `pop`, `pub`, `plain`. Screens: `lobby`, `games`, `play`, `win`.
+`/docs/mockups/styles-next.html?style=paper&screen=lobby`. Styles: `paper`, `neon`, `pop`, `pub`, `plain`. Screens: `lobby`, `games`, `play`, `win`.
 
 The mock-up is the source for exact values: colours, shadows and sizes are in the `<style>` block of `styles-next.html`, and the drawings are in `styles-next-art.js`. It isn't the real app. Its HTML is simpler and its classes differ:
 
@@ -69,7 +69,7 @@ Each of these looks up the style showing with `look()`, so a new style adds one 
 
 ## Small phones
 
-The mock-ups fit 390x844. At smaller sizes they run too tall (for example, the cards winner is 291px over at 375x553). `src/pub.css` has the pattern: one block for `max-height: 700px`, one for `600px`. In order, cut decoration, then padding, then heading size. Never cut text below 15px or buttons below 44px.
+The mock-ups fit 390x844. At smaller sizes they run too tall. `src/pub.css` has the pattern: one block for `max-height: 700px`, one for `600px`. In order, cut decoration, then padding, then heading size. Never cut text below 15px or buttons below 44px.
 
 ## Steps
 

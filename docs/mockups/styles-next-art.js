@@ -10,10 +10,10 @@ export const PIG = {
 export const PINT = { glass: 'M58 30H142L131 130H69Z', beer: 'M61 48H139L130 126H70Z', foam: 'M54 44C46 30 60 20 70 25C74 11 94 9 100 19C110 8 130 12 130 25C146 20 154 34 146 45C140 54 132 48 126 50C120 60 110 52 104 50C96 56 90 50 84 50C74 58 58 54 54 44Z', lines: 'M78 64L82 112M100 64V112M122 64L118 112' };
 export const CUP = { body: 'M75 10Q76 2 84 2H116Q124 2 125 10L135 84H65Z', rim: 'M62 82H138Q145 82 145 89T138 96H62Q55 96 55 89T62 82Z', coins: [[139, 94], [158, 112], [130, 121]] };
 
-// ---- A: deck of cards ----
-const LINE = { red: ['#b3142b', '#f7e9d2'], green: ['#0f5a45', '#f1ead2'], blue: ['#1d3f78', '#eef0e6'], gold: ['#b5811c', '#fff3d0'] };
+// ---- A: deck of cards is built, in src/. The style picker still shows its card back ----
+const LINE = { red: ['#b3142b', '#f7e9d2'] };
 const PIPS = { heart: 'M12 21C4 15 2 11.5 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 3.5-2 7-10 13z', diamond: 'M12 1.5 20 12 12 22.5 4 12z', club: 'M12 2.5a4.6 4.6 0 0 1 3.8 7.2A4.6 4.6 0 1 1 13.2 16l1.6 5.5H9.2L10.8 16a4.6 4.6 0 1 1-2.6-6.3A4.6 4.6 0 0 1 12 2.5z', spade: 'M12 1.5C15 6 21 9.5 21 14a4.5 4.5 0 0 1-7.8 3l1.6 5H9.2l1.6-5A4.5 4.5 0 0 1 3 14C3 9.5 9 6 12 1.5z' };
-export const pip = (name, x = 0, y = 0, size = 24, fill = 'currentColor') => `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}"><path d="${PIPS[name]}"/></svg>`;
+const pip = (name, x = 0, y = 0, size = 24, fill = 'currentColor') => `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}"><path d="${PIPS[name]}"/></svg>`;
 /** The back of a pack of cards: engraved lattice, rosettes and suits, on one flat colour. */
 export function cardBack(colour) {
   const [ground, line] = LINE[colour], petals = Array.from({ length: 12 }, (_, i) => `<ellipse cx="0" cy="-8.5" rx="2.6" ry="6" transform="rotate(${i * 30})"/>`).join('');
@@ -22,24 +22,6 @@ export function cardBack(colour) {
     ${[-4, 0, 4].map((d) => `<path d="M${d} 0L${84 + d} 84M${84 + d} 0L${d} 84" ${d ? 'opacity=".6"' : ''}/>`).join('')}
     <circle cx="42" cy="0" r="12"/><circle cx="42" cy="84" r="12"/><circle cx="0" cy="42" r="12"/><circle cx="84" cy="42" r="12"/>${rosette(42, 42)}${[[0, 0], [84, 0], [0, 84], [84, 84]].map((p) => rosette(...p)).join('')}</g>
     ${pip('heart', 35, -7, 14, line)}${pip('heart', 35, 77, 14, line)}${pip('spade', -7, 35, 14, line)}${pip('spade', 77, 35, 14, line)}</svg>`);
-}
-/** Linen finish, for the faint weave on a good card. */
-export const linen = uri('<svg xmlns="http://www.w3.org/2000/svg" width="5" height="5"><path d="M0 .5H5M.5 0V5" stroke="#6b4a1e" stroke-opacity=".075"/><path d="M0 3H5M3 0V5" stroke="#fff" stroke-opacity=".5"/></svg>');
-/** A corner of the card lifting off the table. Sits in the bottom right. */
-export const curl = `<svg class="curl" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="cu" x1="0" y1="0" x2="1" y2="1"><stop offset=".05" stop-color="#d8cbb0"/><stop offset=".2" stop-color="#fffdf6"/><stop offset=".34" stop-color="#f3ead6"/><stop offset=".45" stop-color="#b7a888"/><stop offset=".5" stop-color="#8d7e60"/></linearGradient></defs>
-  <path d="M-3 38C2 26 1 12-3-3C12 1 26 2 38-3L40 0L0 40Z" fill="#3a2508" opacity=".22"/><path d="M0 40C8 30 8 15 4 4C15 8 30 8 40 0Z" fill="url(#cu)" stroke="#a3936f" stroke-width=".6"/></svg>`;
-const hatch = (id, colour, gap = 3.2, turn = 45) => `<pattern id="${id}" width="${gap}" height="${gap}" patternUnits="userSpaceOnUse" patternTransform="rotate(${turn})"><path d="M0 0H${gap}" stroke="${colour}" stroke-width="1.1"/></pattern>`;
-/** Woodcut in the four court-card inks. */
-export function courtArt(kind) {
-  const ink = '#17120f', red = '#c4162c', gold = '#f2b829', blue = '#1f4f96', o = `stroke="${ink}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
-  const defs = `<defs>${hatch(`h${kind}`, ink)}${hatch(`g${kind}`, gold, 5, -45)}</defs>`;
-  const crown = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 22 -3 2 9 12 16-4 23 12 35 2 32 22Z" fill="${gold}" ${o}/><path d="M0 22H32V28H0Z" fill="${red}" ${o}/><circle cx="16" cy="-5" r="3" fill="${red}" ${o}/></g>`;
-  const by = {
-    pig: `<path d="${PIG.tail}" fill="none" ${o}/><path d="${PIG.body}" fill="#fbe3cf" ${o}/><path d="M92 28C88 60 90 90 94 110C112 112 126 110 139 108C146 84 146 50 138 28C122 25 106 26 92 28Z" fill="${red}" ${o}/><path d="M92 28C88 60 90 90 94 110C112 112 126 110 139 108C146 84 146 50 138 28C122 25 106 26 92 28Z" fill="url(#g${kind})"/><path d="M89 27V110M97 26V111M134 27C142 52 142 82 134 109" fill="none" stroke="${gold}" stroke-width="3"/><path d="M61 101L64 127H80L83 108C75 106 67 104 61 101ZM150 105 158 127 160 101Z" fill="url(#h${kind})"/><path d="${PIG.ear}" fill="${gold}" ${o}/><path d="${PIG.lines}" fill="none" ${o}/><circle cx="46" cy="62" r="3" fill="${ink}"/>${crown(58, 0, 0.72)}`,
-    pint: `<path d="${PINT.glass}" fill="#fff" ${o}/><path d="${PINT.beer}" fill="${gold}" ${o}/><path d="M61 48H84L88 126H70Z" fill="url(#h${kind})" opacity=".55"/><path d="M72 78H128V104H72Z" fill="${red}" ${o}/>${pip('club', 88, 79, 24, '#fff')}<path d="${PINT.foam}" fill="#fff" ${o}/><path d="M66 36C72 30 78 34 78 38M98 30C104 24 112 28 112 34M124 38C130 32 138 36 136 40" fill="none" stroke="${ink}" stroke-width="1.6"/>`,
-    cup: `<g transform="translate(-12 22)"><path d="${CUP.body}" fill="${red}" ${o}/><path d="M75 10 65 84H86L89 2H84Q76 2 75 10Z" fill="url(#h${kind})" opacity=".5"/><circle cx="101" cy="42" r="19" fill="#fff6e2" ${o}/>${pip('diamond', 88, 29, 26, red)}<path d="${CUP.rim}" fill="${gold}" ${o}/></g>${CUP.coins.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15" fill="${gold}" ${o}/><circle cx="${x}" cy="${y}" r="10" fill="none" stroke="${ink}" stroke-width="1.4" stroke-dasharray="2 2"/>${pip('diamond', x - 6, y - 6, 12, red)}`).join('')}`,
-  };
-  return `<svg viewBox="0 0 200 140" aria-hidden="true">${defs}${by[kind]}</svg>`;
 }
 
 // ---- B: painted wallpaper ----

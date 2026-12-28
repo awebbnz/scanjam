@@ -50,7 +50,7 @@ Approved and built on 28 December 2026, in `src/pub.css`. The mock-ups are `docs
 
 ## Deck of cards
 
-Built on 28 December 2026 on the branch `claude/deck-of-cards-style`, not live yet. Its look and what's waiting for approval are in [styles/cards.md](styles/cards.md).
+Approved, built and published on 28 December 2026. Its look is in [styles/cards.md](styles/cards.md).
 
 | Part | Where |
 |---|---|

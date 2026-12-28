@@ -1,8 +1,8 @@
 <!doctype html>
-<!-- Mock-ups of the three new styles, and of version 2 of the three on the live site, on the screens every game shares. Nothing here is on the live site.
-     The fonts aren't installed with the project. First: npm i --no-save @fontsource/abril-fatface @fontsource-variable/source-serif-4 @fontsource/tilt-neon @fontsource/barlow-condensed @fontsource/goudy-bookletter-1911 @fontsource/eb-garamond @fontsource/cinzel @fontsource/alegreya-sans
-     To look: npm run dev, then /docs/mockups/styles-next.html?style=cards&screen=lobby
-     style: cards, paper, neon, pop, pub, plain. screen: lobby, games, play, win, pick (neon only), wall (paper only, with &wall=willow, oak, hops or honesty).
+<!-- Mock-ups of the new styles still to build, and of version 2 of the three on the live site, on the screens every game shares. Nothing here is on the live site.
+     The fonts aren't installed with the project. First: npm i --no-save @fontsource/tilt-neon @fontsource/barlow-condensed @fontsource/goudy-bookletter-1911 @fontsource/eb-garamond @fontsource/cinzel @fontsource/alegreya-sans
+     To look: npm run dev, then /docs/mockups/styles-next.html?style=paper&screen=lobby
+     style: paper, neon, pop, pub, plain. screen: lobby, games, play, win, pick (neon only), wall (paper only, with &wall=willow, oak, hops or honesty).
      To save the pictures: node docs/mockups/styles-next.mjs -->
 <html lang="en">
 <head>
@@ -29,29 +29,6 @@ h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.08; } h1 
 /* the style picker */
 .picks { display: flex; flex-direction: column; gap: 6px; } .pick .face { display: flex; align-items: center; gap: 13px; padding: 9px 11px; } .pick h2 { font-size: 21px; display: flex; align-items: center; gap: 9px; } .pick p { font-size: 16px; line-height: 1.2; } .peek { width: 54px; height: 54px; border-radius: 6px; flex: none; box-shadow: 0 0 0 1.5px #000; } .hd { font: 700 15px/1 'Barlow Condensed', sans-serif; letter-spacing: .08em; padding: 3px 6px 3px 7px; border-radius: 4px; background: #ffc23d; color: #14100a; box-shadow: 0 0 12px #ffb02099; text-shadow: none; }
 .neon .s-pick { gap: 9px; } .neon .chosen::after { content: ''; position: absolute; inset: 4px; border: 3px solid #fff; border-radius: 10px; box-shadow: 0 0 5px var(--glow), 0 0 14px var(--glow), inset 0 0 6px var(--glow); }
-
-/* ---- A: deck of cards ---- */
-.cards { --display: 'Abril Fatface', serif; --ink: #17120f; --red: #bd1a30; color: var(--ink); font: 600 18px/1.35 'Source Serif 4 Variable', Georgia, serif; }
-.cards .screen { background: var(--back); background-size: 84px; } .cards .screen::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 80% at 50% 25%, #ffffff1f, transparent 50%, #0000006b); }
-.cards .sheet { filter: drop-shadow(0 1px 0 #cfc3a8) drop-shadow(0 2px 0 #a8987a) drop-shadow(0 5px 5px #0000007a); }
-.cards .face { background: var(--linen), radial-gradient(130% 100% at 30% 0, #fffef9, #f8f1e1 65%, #e9dcc0); border-radius: 13px; }
-.cards .face::before { content: ''; position: absolute; inset: 7px; border: 1.3px solid var(--line, var(--ink)); outline: .7px solid var(--line, var(--ink)); outline-offset: 2px; border-radius: 6px; pointer-events: none; opacity: .75; }
-.cards .curled > .face { mask-image: linear-gradient(-45deg, transparent 28.3px, #000 29px); } .cards .curl { position: absolute; right: 0; bottom: 0; width: 40px; height: 40px; z-index: 2; }
-.cards .corner { position: absolute; top: 12px; left: 13px; width: 20px; text-align: center; font: 21px/1 var(--display); color: var(--suit, var(--red)); background: #fdf8ec; padding: 2px 0; z-index: 1; } .cards .corner svg { width: 16px; height: 16px; margin: 2px auto 0; } .cards .corner.end { top: auto; left: auto; right: 13px; bottom: 12px; rotate: 180deg; background: #f2e8d3; } .cards .curled .corner.end { display: none; }
-.cards .title { align-self: center; text-align: center; } .cards .title .face { padding: 15px 52px; } .cards .title h1 { font-size: 31px; }
-.cards .round { background: var(--linen), #fbf5e6; border-radius: 9px; color: var(--red); box-shadow: inset 0 0 0 3px #fbf5e6, inset 0 0 0 4.2px var(--ink), 0 2px 0 #a8987a, 0 5px 7px #0008; }
-.cards .bar > span { background: var(--linen), #fbf5e6; border-radius: 7px; padding: 8px 14px; box-shadow: 0 2px 0 #a8987a, 0 4px 6px #0007; }
-.cards .qr { border: 1.3px solid var(--ink); } .cards .invite .face, .cards .crowd .face { padding: 22px 24px; } .cards .code { color: var(--red); }
-.cards .btn { color: #fff8e6; background: var(--btnback) center / 63px; border-radius: 11px; box-shadow: inset 0 0 0 5px #fdf7e8, inset 0 0 0 6.5px var(--red), 0 2px 0 #a8987a, 0 4px 0 #8a7a5b, 0 8px 10px #0008; } .cards .btn span { background: var(--red); padding: 8px 20px 9px; border-radius: 4px; box-shadow: 0 0 0 1.5px #f7e9d2, 0 0 0 4px var(--red); }
-.cards .btn.second { background: var(--linen), #fbf5e6; color: var(--ink); box-shadow: inset 0 0 0 5px #fbf5e6, inset 0 0 0 6.3px var(--ink), 0 2px 0 #a8987a, 0 4px 0 #8a7a5b, 0 8px 10px #0008; } .cards .btn.second span { background: none; box-shadow: none; }
-.cards .length { color: #fff8e6; text-shadow: 0 1px 3px #000; background: #0005; border-radius: 9px; padding: 6px; }
-.cards .game .face { padding: 20px 24px 20px 38px; } .cards .game .art { width: 112px; } .cards .tag { border: 1.3px solid var(--ink); border-radius: 4px; padding: 1px 8px; display: inline-block; }
-.cards .strip { background: var(--linen), #fbf5e6; border-radius: 10px; padding: 9px 4px 6px; box-shadow: 0 2px 0 #a8987a, 0 5px 8px #0007; } .cards .strip .on .piece { translate: 0 -11px; margin-bottom: -7px; scale: 1.13; } .cards .strip .on { color: var(--red); }
-.cards .numbers > * { background: var(--linen), #fffdf5; border-radius: 6px; box-shadow: 0 0 0 1px #6b5b3f, 0 2px 0 #c4b592, 0 3px 4px #0004; } .cards .numbers > *:nth-child(odd) { color: var(--red); } .cards .numbers > .said { background: var(--who); color: var(--ink); } .cards .numbers > .cant { background: var(--btnback) center / 42px; box-shadow: 0 0 0 1px #6b5b3f, inset 0 0 0 3px #fffdf5; color: transparent; } .cards .numbers > .on { background: var(--ink); color: #ffe08a; translate: 0 -5px; rotate: -3deg; box-shadow: inset 0 0 0 2.5px var(--ink), inset 0 0 0 3.7px #ffe08a, 0 8px 9px #0008; }
-.cards .board .face, .cards .coach .face { padding: 24px 24px 26px; } .cards .coach .face { padding-block: 18px; }
-.cards .clock { background: #fbf5e6; border-radius: 3px; padding: 2px; box-shadow: 0 0 0 1px var(--ink), 0 3px 5px #0007; } .cards .clock i { background: repeating-linear-gradient(-45deg, var(--red) 0 5px, #7d0d1e 5px 7px); }
-.cards .portrait .face { width: 230px; height: 296px; padding: 0; } .cards .portrait .half { position: absolute; inset: 14px 32px 50%; overflow: hidden; } .cards .portrait .half + .half { rotate: 180deg; inset: 50% 32px 14px; } .cards .portrait .half svg:not(.x) { width: 142px; margin: 0 auto; } .cards .portrait .half h1 { font-size: 29px; margin-top: -4px; } .cards .portrait .bar2 { position: absolute; left: 10px; right: 10px; top: calc(50% - 5px); height: 10px; background: repeating-linear-gradient(90deg, #f2b829 0 8px, var(--red) 8px 16px, #1f4f96 16px 24px); border-block: 1.6px solid var(--ink); } .cards .win .champ { color: var(--ink); text-shadow: none; align-self: center; background: var(--linen), #fbf5e6; padding: 5px 16px; border-radius: 7px; box-shadow: 0 2px 0 #a8987a, 0 4px 6px #0007; } .cards .ranks .face { padding: 18px 26px; } .cards .ranks li + li { border-top: 1px solid #17120f55; }
-.cards .portrait { rotate: -2deg; }
 
 /* ---- B: painted wallpaper ---- */
 .paper { --display: 'Goudy Bookletter 1911', serif; --ink: #2d231a; --gilt: linear-gradient(135deg, #7c5a24, #f4deA0 18%, #b98b3c 34%, #fdf0bd 50%, #94692a 66%, #ecd08a 84%, #6d4c1c); color: var(--ink); font: 600 19px/1.3 'EB Garamond', Georgia, serif; }
@@ -93,8 +70,6 @@ h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.08; } h1 
 <body>
 <div id="app"></div>
 <script type="module">
-import '@fontsource/abril-fatface/latin-400.css';
-import '@fontsource-variable/source-serif-4/index.css';
 import '@fontsource/tilt-neon/latin-400.css';
 import '@fontsource/barlow-condensed/latin-600.css';
 import '@fontsource/goudy-bookletter-1911/latin-400.css';
@@ -109,12 +84,12 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import qrcode from 'qrcode-generator';
 import { iconShape } from '/src/art/icons.js';
 import { COLOURS } from '/src/profile.js';
-import { cardBack, courtArt, curl, linen, neonArt, painting, pip, wallpaper } from './styles-next-art.js';
+import { cardBack, neonArt, painting, wallpaper } from './styles-next-art.js';
 import { banding, blockLetters, brushed, engineTurned, flatArt, flatPiece, leather, medal, photoCorner, popArt, popBurst, popFade, popPanel, popPiece, popScene, shadowDots, tooling, turnedPawn, walnut } from './styles-v2-art.js';
 import { neonScene, tubeFrame } from './styles-next-neon.js';
 
 const ask = new URLSearchParams(location.search);
-const style = ask.get('style') ?? 'cards', screen = ask.get('screen') ?? 'lobby', wall = ask.get('wall');
+const style = ask.get('style') ?? 'paper', screen = ask.get('screen') ?? 'lobby', wall = ask.get('wall');
 const pick = (by) => by[style], url = (address) => `url(${address})`;
 document.documentElement.className = style;
 await Promise.all(['700 20px Cinzel', '800 20px Cinzel'].map((f) => document.fonts.load(f, 'A')));
@@ -128,15 +103,13 @@ const shape = (p) => iconShape(p.icon);
 let n = 0;
 const piece = pick({
   pop: () => (p, on) => popPiece(p, shape(p), on), pub: () => (p) => turnedPawn(p, shape(p)), plain: () => (p) => flatPiece(p, shape(p)),
-  cards: () => (p) => `<svg class="piece" viewBox="0 0 46 60"><rect x="2" y="4" width="43" height="56" rx="5" fill="#0006"/><rect x="1" y="1" width="43" height="56" rx="5" fill="#fffaf0" stroke="#5d4d33" stroke-width=".8"/><rect x="5.500" y="5.500" width="34" height="47" rx="2" fill="${p.hex}" stroke="#17120f" stroke-width="1.200"/><path d="M5.500 14 14 5.500M39.500 44 31 52.500" stroke="#17120f" stroke-width=".8"/><svg x="10" y="16.500" width="25" height="25" viewBox="0 0 24 24" fill="#17120f" color="#17120f">${shape(p)}</svg></svg>`,
   paper: () => (p) => { const i = `m${n++}`; return `<svg class="piece" viewBox="0 0 50 60"><defs><linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c5a24"/><stop offset=".25" stop-color="#fbe9b4"/><stop offset=".5" stop-color="#a97b33"/><stop offset=".75" stop-color="#f1d48c"/><stop offset="1" stop-color="#5f4115"/></linearGradient><radialGradient id="${i}b" cx=".35" cy=".25"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2d1606" stop-opacity=".5"/></radialGradient>
     <filter id="${i}f" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.800"/></filter><filter id="${i}s"><feTurbulence type="fractalNoise" baseFrequency=".05 .3" numOctaves="3" seed="${n}"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .1  0 0 0 0 .05  1.600 0 0 0 -.65"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
     <ellipse cx="26" cy="33" rx="23" ry="27" fill="#1a0f05" opacity=".35"/><ellipse cx="25" cy="30" rx="24" ry="28.500" fill="url(#${i})" stroke="#4d350f" stroke-width=".8"/><ellipse cx="25" cy="30" rx="19.500" ry="24" fill="${p.hex}" stroke="#4d350f" stroke-width=".9"/><ellipse cx="25" cy="30" rx="19" ry="23.500" filter="url(#${i}s)" opacity=".55"/><ellipse cx="25" cy="30" rx="19" ry="23.500" fill="url(#${i}b)"/><g filter="url(#${i}f)"><svg x="12.500" y="17.500" width="25" height="25" viewBox="0 0 24 24" fill="#35201a" color="#35201a">${shape(p)}</svg></g></svg>`; },
   neon: () => (p) => `<svg class="piece" viewBox="0 0 52 56"><circle cx="26" cy="31" r="24" fill="#000" opacity=".6"/><circle cx="26" cy="27" r="24" fill="#2d353b" stroke="#000"/><circle cx="26" cy="27" r="20" fill="#080b0e"/><circle cx="26" cy="27" r="18" fill="none" stroke="${p.hex}" stroke-width="7" opacity=".45" style="filter:blur(3px)"/><circle cx="26" cy="27" r="18" fill="none" stroke="${p.hex}" stroke-width="3.600"/><circle cx="26" cy="27" r="18" fill="none" stroke="#fff" stroke-width="1.300"/><svg x="15" y="16" width="22" height="22" viewBox="0 0 24 24" fill="${p.hex}" color="${p.hex}" style="overflow:visible;filter:drop-shadow(0 0 2px ${p.hex}) drop-shadow(0 0 5px ${p.hex})">${shape(p)}</svg></svg>`,
 })();
-const art = pick({ cards: () => courtArt, paper: () => (k) => `<img alt="" src="${painting(k, 130, 130, k === 'pig' ? 0.62 : 0.78)}">`, neon: () => neonArt, pop: () => popArt, pub: () => (k) => medal(k, 108), plain: () => flatArt })();
-const corner = (letter, suit) => (style === 'cards' ? `<i class="corner" style="--suit:${'heart diamond'.includes(suit) ? 'var(--red)' : 'var(--ink)'}">${letter}${pip(suit)}</i><i class="corner end" style="--suit:${'heart diamond'.includes(suit) ? 'var(--red)' : 'var(--ink)'}">${letter}${pip(suit)}</i>` : '');
-const sheet = (cls, inside, { curled = false, own = '' } = {}) => `<div class="sheet ${cls} ${curled ? 'curled' : ''}" style="${own.replaceAll('"', '&quot;')}"><div class="face">${inside}</div>${curled && style === 'cards' ? curl : ''}</div>`;
+const art = pick({ paper: () => (k) => `<img alt="" src="${painting(k, 130, 130, k === 'pig' ? 0.62 : 0.78)}">`, neon: () => neonArt, pop: () => popArt, pub: () => (k) => medal(k, 108), plain: () => flatArt })();
+const sheet = (cls, inside, { own = '' } = {}) => `<div class="sheet ${cls}" style="${own.replaceAll('"', '&quot;')}"><div class="face">${inside}</div></div>`;
 const button = (text, second) => `<button class="btn ${second ? 'second' : ''}"><span>${text}</span></button>`;
 const bar = (text, back = false) => `<header class="bar">${back ? '<button class="round">‹</button>' : ''}<span>${text}</span><button class="round">?</button></header>`;
 const qr = () => { const q = qrcode(0, 'M'); q.addData('https://awebbnz.github.io/scanjam/#MOCK'); q.make(); const c = q.getModuleCount(); let d = ''; for (let y = 0; y < c; y++) for (let x = 0; x < c; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`; return `<div class="qr"><svg viewBox="0 0 ${c} ${c}" shape-rendering="crispEdges"><path d="${d}" fill="#111"/></svg></div>`; };
@@ -144,9 +117,7 @@ const qr = () => { const q = qrcode(0, 'M'); q.addData('https://awebbnz.github.i
 // ---- colours and backgrounds for each screen ----
 let HIDES;
 const GAME = { hogwash: 'oak', round: 'hops', spoof: 'honesty' };
-if (style === 'cards') {
-  set('--back', cardBack({ lobby: 'red', games: 'red', play: 'green', win: 'gold' }[screen])); set('--btnback', cardBack('red')); set('--linen', linen);
-} else if (style === 'paper') {
+if (style === 'paper') {
   const name = wall ?? { lobby: 'willow', games: 'willow', play: 'honesty', win: 'oak' }[screen];
   set('--wall', url(wallpaper(name))); set('--deep', { willow: '#3f6250', oak: '#6d3445', hops: '#8a5a17', honesty: '#1f4660' }[name]);
   const noise = (freq, alpha, c) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><filter id="f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="3" seed="6" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 ${c}  0 0 0 0 ${c}  0 0 0 0 ${c}  ${alpha} 0 0 0 ${-alpha * 0.42}"/></filter><rect width="200" height="200" filter="url(#f)"/></svg>`)}")`;
@@ -169,19 +140,18 @@ if (style === 'cards') {
 // ---- the screens ----
 const people = `<ul class="people">${PEOPLE.map((p) => `<li>${piece(p)}${p.name}</li>`).join('')}</ul>`;
 const strip = `<ol class="strip">${PEOPLE.map((p, i) => `<li class="${i === 1 ? 'on' : ''}">${piece(p, i === 1)}${i === 1 ? 'You' : p.name}<b>${p.score}</b></li>`).join('')}</ol>`;
-const game = (kind, name, line, tag, suit, neon) => sheet('game', `${corner(name[0], suit)}<div class="art">${art(kind)}</div><div><h2>${name}</h2><p>${line}</p><span class="tag">${tag}</span></div>`,
-  { curled: kind === 'pint', own: { pop: `--panel:${popPanel(kind)}`, pub: `--own:${HIDES?.[{ pig: 'red', pint: 'green', cup: 'navy' }[kind]]}`, plain: `--own:${{ pig: '#ffe3ec', pint: '#d5effb', cup: '#fff0c4' }[kind]}` }[style] ?? (style === 'paper' ? `--own:${url(wallpaper(GAME[{ pig: 'hogwash', pint: 'round', cup: 'spoof' }[kind]]))}` : `--own:${neon}`) });
+const game = (kind, name, line, tag, neon) => sheet('game', `<div class="art">${art(kind)}</div><div><h2>${name}</h2><p>${line}</p><span class="tag">${tag}</span></div>`,
+  { own: { pop: `--panel:${popPanel(kind)}`, pub: `--own:${HIDES?.[{ pig: 'red', pint: 'green', cup: 'navy' }[kind]]}`, plain: `--own:${{ pig: '#ffe3ec', pint: '#d5effb', cup: '#fff0c4' }[kind]}` }[style] ?? (style === 'paper' ? `--own:${url(wallpaper(GAME[{ pig: 'hogwash', pint: 'round', cup: 'spoof' }[kind]]))}` : `--own:${neon}`) });
 const main = (cls, ...inside) => `<main class="screen ${cls}">${inside.join('')}</main>`;
 const SCREENS = {
-  lobby: () => main('', sheet('title', `${corner('A', 'heart')}<h1>The White Swan</h1>`), sheet('invite', `${qr()}<div><p>Scan to join, or type</p><b class="code">K7PQ</b></div>`, { curled: true }),
+  lobby: () => main('', sheet('title', `<h1>The White Swan</h1>`), sheet('invite', `${qr()}<div><p>Scan to join, or type</p><b class="code">K7PQ</b></div>`),
     sheet('crowd', `<div class="row"><h2>5 in the pub</h2><span>3 stools free</span></div>${people}`), '<div class="grow"></div>',
     '<div class="length"><button class="round">‹</button><span><b>The usual</b>About 15 minutes</span><button class="round">›</button></div>', button('Choose a game')),
   games: () => main('', bar('The White Swan', true), sheet('title', '<h1>Pick a game</h1>'),
-    `<div class="games">${game('pig', 'Hogwash', 'Toss two pigs. Push your luck.', '2–8 players', 'heart', '#ff4f9a')}${game('pint', 'One More Round', 'Go home before you’re barred.', '2–8 players', 'club', '#35d6ff')}${game('cup', 'Spoof', 'Guess how many coins are hidden.', '2–8 players', 'diamond', '#3dffb0')}</div>`, '<div class="grow"></div>'),
-  play: () => main('', bar('Round 3 of 7'), strip, sheet('board', `${corner('5', 'spade')}<h1>Guess the total</h1><div class="numbers">${Array.from({ length: 16 }, (_, i) => (i === 10 ? `<span class="said" style="--who:${PEOPLE[0].hex}">10<svg class="who" viewBox="0 0 24 24" fill="currentColor">${shape(PEOPLE[0])}</svg></span>` : `<button class="${i < 2 || i > 14 ? 'cant' : i === 8 ? 'on' : ''}">${i}</button>`)).join('')}</div><p>You hid 2. It’s 2 to 14.</p>`),
-    sheet('coach', '<h2>Mia said 10</h2><p>Each guess is a clue, or a bluff.</p>', { curled: true }), '<div class="grow"></div>', '<div class="clock"><i></i></div>', button('Say 8')),
+    `<div class="games">${game('pig', 'Hogwash', 'Toss two pigs. Push your luck.', '2–8 players', '#ff4f9a')}${game('pint', 'One More Round', 'Go home before you’re barred.', '2–8 players', '#35d6ff')}${game('cup', 'Spoof', 'Guess how many coins are hidden.', '2–8 players', '#3dffb0')}</div>`, '<div class="grow"></div>'),
+  play: () => main('', bar('Round 3 of 7'), strip, sheet('board', `<h1>Guess the total</h1><div class="numbers">${Array.from({ length: 16 }, (_, i) => (i === 10 ? `<span class="said" style="--who:${PEOPLE[0].hex}">10<svg class="who" viewBox="0 0 24 24" fill="currentColor">${shape(PEOPLE[0])}</svg></span>` : `<button class="${i < 2 || i > 14 ? 'cant' : i === 8 ? 'on' : ''}">${i}</button>`)).join('')}</div><p>You hid 2. It’s 2 to 14.</p>`),
+    sheet('coach', '<h2>Mia said 10</h2><p>Each guess is a clue, or a bluff.</p>'), '<div class="grow"></div>', '<div class="clock"><i></i></div>', button('Say 8')),
   win: () => main('win', bar('Hogwash'), pick({
-    cards: () => { const half = `<div class="half">${courtArt('pig')}<h1>Mia wins!</h1></div>`; return `${sheet('portrait', `${corner('K', 'heart')}${half}${half}<div class="bar2"></div>`, { curled: false })}<p class="champ">Champion of The White Swan</p>`; },
     paper: () => `<div class="sheet portrait"><img alt="" src="${painting('pig', 210, 178, 0.98)}"></div>${sheet('plaque', '<h1>Mia wins!</h1><p>Champion of The White Swan</p>')}`,
     pop: () => `<div class="portrait"><div class="boom"></div>${popArt('pig')}<em>Oink!</em></div><h1>Mia wins!</h1><p class="champ">Champion of The White Swan</p>`,
     pub: () => `<div class="portrait">${medal('pig', 232, ['HOGWASH', 'CHAMPION'])}</div>${sheet('plaque', '<h1>Mia wins!</h1><p>Champion of The White Swan</p>')}`,

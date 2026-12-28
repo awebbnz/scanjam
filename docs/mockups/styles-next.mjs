@@ -1,5 +1,5 @@
-// Saves pictures of the three new styles, and of version 2 of Pop art, Pub board game and Plain. The fonts it needs are named at the top of styles-next.html.
-// Run: node docs/mockups/styles-next.mjs [folder] [style]   (the pictures go in docs/mockups unless you name a folder; style is cards, paper, neon, pop, pub or plain)
+// Saves pictures of the new styles still to build, and of version 2 of Pop art, Pub board game and Plain. The fonts it needs are named at the top of styles-next.html.
+// Run: node docs/mockups/styles-next.mjs [folder] [style]   (the pictures go in docs/mockups unless you name a folder; style is paper, neon, pop, pub or plain)
 import { chromium } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
@@ -29,8 +29,7 @@ async function sheet(name, images) {
   await page.close();
 }
 const only = process.argv[3], four = (style) => Promise.all(['lobby', 'games', 'play', 'win'].map((screen) => shoot(`style=${style}&screen=${screen}`)));
-await shoot('style=cards'); // the first page is slow while Vite warms up
-if (!only || only === 'cards') await sheet('styles-next-a-cards', await four('cards'));
+await shoot('style=paper'); // the first page is slow while Vite warms up
 if (!only || only === 'paper') {
   await sheet('styles-next-b-wallpaper', await four('paper'));
   await sheet('styles-next-b-wallpapers', await Promise.all(['willow', 'oak', 'hops', 'honesty'].map((wall) => shoot(`style=paper&screen=wall&wall=${wall}`))));
