@@ -4,7 +4,7 @@ Status: **locked 27 December 2026**. Mock-ups: https://claude.ai/artifact/9MepSX
 
 ## What it is
 
-A website for playing party games on phones in the same room. One person starts a room, the others scan a QR code, the host picks a game. There is no app, account or install. The first game is Pop Pub Pigs, which plays like Pass the Pigs.
+A website for playing party games on phones in the same room. One person starts a room, the others scan a QR code, the host picks a game. There is no app, account or install. The first game is Hogwash, which plays like Pass the Pigs.
 
 ## Locked decisions
 
@@ -29,7 +29,7 @@ Remaining choices are made without check-ins, unless one would cost money, need 
 
 Every room is a pub that the host names (up to 24 letters, with a suggestion filled in). Guests see "Join Jack @ The White Swan" before entering their own name.
 
-The theme stays light: the name hangs as a sign in the lobby, free places are stools, the game is labelled "Pop Pub Pigs @ The White Swan", the winner is "Champion of The White Swan", and closing is "Time, please!". Buttons and help still use plain words, so nobody needs to know pub talk to play.
+The theme stays light: the name hangs as a sign in the lobby, free places are stools, the game is labelled "Hogwash @ The White Swan", the winner is "Champion of The White Swan", and closing is "Time, please!". Buttons and help still use plain words, so nobody needs to know pub talk to play.
 
 ## The launcher
 

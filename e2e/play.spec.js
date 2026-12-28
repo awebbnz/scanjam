@@ -28,7 +28,7 @@ async function join(page, link, name) {
 
 async function startHogwash(host, type = 'Classic') {
   await host.getByRole('button', { name: 'Choose a game' }).click();
-  await host.getByRole('button', { name: 'Choose Pop Pub Pigs' }).click();
+  await host.getByRole('button', { name: 'Choose Hogwash' }).click();
   await host.getByRole('button', { name: type }).click();
   await host.getByRole('button', { name: 'Start the game' }).click();
 }
@@ -256,7 +256,7 @@ test('falls back to the relay, plays, and rejoins through it', async ({ browser 
   await mia.reload();
   await expect(mia.getByRole('button', { name: /^(Roll again|Pass to)/ })).toBeVisible({ timeout: 15_000 });
   await host.reload();
-  await expect(host.getByText('Pop Pub Pigs @')).toBeVisible();
+  await expect(host.getByText('Hogwash @')).toBeVisible();
   await expect(mia.getByText('Lost the host’s phone')).toBeHidden({ timeout: 30_000 });
 });
 
@@ -286,7 +286,7 @@ test('everyone sees the rules of the type the host picks', async ({ browser }) =
   const [host, mia] = await Promise.all([phone(browser), phone(browser)]);
   await join(mia, await openRoom(host), 'Mia');
   await host.getByRole('button', { name: 'Choose a game' }).click();
-  await host.getByRole('button', { name: 'Choose Pop Pub Pigs' }).click();
+  await host.getByRole('button', { name: 'Choose Hogwash' }).click();
   await expect(mia.getByText('Sam is choosing')).toBeVisible();
   for (const [type, goal] of [['Classic', '100 points'], ['Last Orders', '5 turns each'], ['Hog Wild', '200 points'], ['Pork Scratchings', '100 points']]) {
     await host.getByRole('button', { name: type }).click();
@@ -357,7 +357,7 @@ test('the host picks a length, and the score follows the number of players', asy
   await expect(host.getByText('Long game')).toBeVisible();
   for (const [i, name] of ['Tom', 'Ana', 'Raj'].entries()) await join(guests[i + 1], link, name);
   await host.getByRole('button', { name: 'Choose a game' }).click();
-  await host.getByRole('button', { name: 'Choose Pop Pub Pigs' }).click();
+  await host.getByRole('button', { name: 'Choose Hogwash' }).click();
   await expect(guests[0].getByText('Race to 180')).toBeVisible();
   await host.getByRole('button', { name: 'Classic' }).click();
   await expect(guests[0].locator('.goal')).toHaveText('Race to 90 points.');
@@ -405,7 +405,7 @@ test('several games share the launcher, and one runs in its own style', async ({
   await join(mia, link, 'Mia');
   await host.getByRole('button', { name: 'Choose a game' }).click();
   await expect(host.getByRole('button', { name: 'Choose Lone Wolf' })).toBeDisabled(); // needs three
-  for (const name of ['Pop Pub Pigs', 'One More Round']) await expect(host.getByRole('button', { name: `Choose ${name}` })).toBeEnabled();
+  for (const name of ['Hogwash', 'One More Round']) await expect(host.getByRole('button', { name: `Choose ${name}` })).toBeEnabled();
   await join(tom, link, 'Tom').catch(() => {}); // the lobby has gone, so they land on the games
   await expect(tom.getByRole('heading', { name: 'Pick a game' })).toBeVisible();
   await host.getByRole('button', { name: 'Choose Lone Wolf' }).click();

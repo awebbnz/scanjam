@@ -1,4 +1,4 @@
-// Pop Pub Pigs rules (first called Hogwash, hence the folder name). Pure functions only: no DOM, no network, so every rule is unit tested.
+// Hogwash rules. Pure functions only: no DOM, no network, so every rule is unit tested.
 // The host runs these; other phones only see the resulting state.
 
 import { DEFAULT_LENGTH } from '../../lengths.js';
@@ -145,7 +145,7 @@ export function rollPigs(random, help) {
 export function createGame(playerIds, { mode = 'classic', length = DEFAULT_LENGTH, first = 0 } = {}) {
   if (!Object.hasOwn(MODES, mode)) throw new Error(`No such game type: ${mode}`);
   if (playerIds.length < MIN_PLAYERS || playerIds.length > MAX_PLAYERS) {
-    throw new Error(`Pop Pub Pigs needs ${MIN_PLAYERS} to ${MAX_PLAYERS} players`);
+    throw new Error(`Hogwash needs ${MIN_PLAYERS} to ${MAX_PLAYERS} players`);
   }
   const seat = first % playerIds.length;
   const { target, turns, start } = settings(mode, length, playerIds.length);

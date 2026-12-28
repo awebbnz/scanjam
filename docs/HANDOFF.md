@@ -11,7 +11,7 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Pop Pub Pigs** in Pop art and Plain.
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash** in Pop art and Plain.
 - **One More Round** and the Pub board game style are built and tested automatically. They go live when they reach `main`.
 - **Next**: play One More Round on real phones, with real people (see the end of this page).
 
@@ -69,7 +69,7 @@ Built once, and right in every style. Import from `src/kit/index.js`.
 
 The launcher already handles these, so a game never should: names, colours, icons, pub name, length, style, rejoining, removing people, ending the game, keeping the screen awake.
 
-Add a part to the kit when a second game needs it, not before. Still inside Pop Pub Pigs, and likely to move: the secret bet buttons (`.bet`, `.choices`), the pot, and holding a result back until its animation lands (`settle` in its `view.js`).
+Add a part to the kit when a second game needs it, not before. Still inside Hogwash, and likely to move: the secret bet buttons (`.bet`, `.choices`), the pot, and holding a result back until its animation lands (`settle` in its `view.js`).
 
 ## Adding a game
 
@@ -93,7 +93,6 @@ Add a part to the kit when a second game needs it, not before. Still inside Pop 
 - **`waitingOn()`** drives the "has dropped out" message. Leave out anyone a deadline already covers.
 - **Late joiners** aren't in `order`. Their screen must still draw.
 - If the saved room's shape changes, raise `v` in `store('host', ...)` in `main.js` and where it's read.
-- The pig game was first called Hogwash. That name remains in its folder and id.
 
 ## Releasing
 

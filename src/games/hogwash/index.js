@@ -3,7 +3,7 @@ import { art, guide, modes, tag, view } from './view.js';
 
 export const hogwash = {
   id: 'hogwash',
-  name: 'Pop Pub Pigs',
+  name: 'Hogwash',
   blurb: 'Score how two pigs land. Stop before they wipe you out.',
   tags: ['4 ways to play'],
   shakes: true,

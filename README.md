@@ -4,7 +4,7 @@ Party games for the phones already in the room. Open a pub, scan the QR code, pl
 
 Play it: https://awebbnz.github.io/scanjam/
 
-- **Pop Pub Pigs**: toss two pigs, and stop before they wipe you out.
+- **Hogwash**: toss two pigs, and stop before they wipe you out.
 - **One More Round**: collect coins at the pub, and go home before you're barred.
 
 ## Working on it

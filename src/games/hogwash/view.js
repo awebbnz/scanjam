@@ -46,7 +46,7 @@ function settle(state, redraw) {
 
 const pig = (pose, colour, cls = '') => html`<div class="pig ${cls}">${unsafeHTML(pigSVG(pose, colour))}</div>`;
 
-const title = (g) => (g.mode === 'classic' ? 'Pop Pub Pigs' : MODES[g.mode].name);
+const title = (g) => (g.mode === 'classic' ? 'Hogwash' : MODES[g.mode].name);
 
 const pigs = (g, rolling, onTap) => {
   const each = (poses) => poses.map((pose, i) => pig(

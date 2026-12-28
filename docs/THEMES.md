@@ -44,4 +44,4 @@ Approved and built on 28 December 2026, in `src/pub.css`. The mock-ups are `docs
 
 - **Textures** are three small images that tile, in `src/art/textures` (about 80 KB in all). `node scripts/textures.mjs` makes them again if a material changes. Never use live noise filters for these: they're slow on phones.
 - **Colour and state**: the table is always wood, so say whose move it is in words. The pieces of whoever is still to pick are lit.
-- **Pop Pub Pigs** doesn't support it, so it's played in Pop art there. It would need its own pigs.
+- **Hogwash** doesn't support it, so it's played in Pop art there. It would need its own pigs.

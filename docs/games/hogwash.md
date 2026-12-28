@@ -1,10 +1,10 @@
-# Pop Pub Pigs
+# Hogwash
 
 The design of this game. What every game shares is in [DESIGN.md](../DESIGN.md).
 
 ## Rules
 
-The game was first called Hogwash, and its code is still in `src/games/hogwash`.
+The code is in `src/games/hogwash`. The game was called Pop Pub Pigs for a day in December 2026, so the older mock-ups say that.
 
 On your turn, roll two pigs as often as you like. Points add up in a pot. **Bank** to keep them and pass the turn. When someone banks their way to the target, everyone else finishes the round, so all get the same number of turns. The highest score wins, and level leaders play on.
 
@@ -57,13 +57,13 @@ Low targets are why there is a last round. Without it, an 8-player game to 40 of
 
 ## One pig at a time
 
-Pop Pub Pigs pigs are always tossed one after the other, with a tap or a shake for each. It builds tension and changes nothing else:
+The pigs are always tossed one after the other, with a tap or a shake for each. It builds tension and changes nothing else:
 
 - The host decides both pigs together at the first toss, with the same odds as a normal roll. The second toss only reveals the other one.
 - There is no banking between pigs, and skipping someone halfway still applies the full roll.
 - The second pig isn't sent to any phone until it is tossed, and even the host's screen doesn't show it.
 
-It applies to all four Pop Pub Pigs types. Tests play the same games both ways and check that the results are identical.
+It applies to all four Hogwash types. Tests play the same games both ways and check that the results are identical.
 
 ## Pork Scratchings: secret bets
 

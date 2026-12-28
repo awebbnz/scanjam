@@ -16,7 +16,7 @@ export const remembered = (key) => ({
   set: (value) => localStorage.setItem(`scanjam.${key}`, value),
 });
 
-/** The top line of every game screen: "Pop Pub Pigs @ The White Swan", and the ? button.
+/** The top line of every game screen: "Hogwash @ The White Swan", and the ? button.
  * Leave the pub out (null) when the name says something more useful, such as "Night 2 of 5". */
 export const gameBar = (name, pub, openGuide) => html`<div class="bar"><span>${pub ? `${name} @ ${pub}` : name}</span>${openGuide ? helpButton(openGuide) : nothing}</div>`;
 
