@@ -12,8 +12,7 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in four styles: Pop art, Pub board game, Deck of cards and Plain.
-- **Waiting for Aidan to approve**, on the branch `claude/deck-of-cards-style`: version 2 of Plain, built and tested. Its [page](styles/version-2.md#plain) lists what to look at. Publish it by pushing to `main`.
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in four styles: Pop art, Pub board game, Deck of cards and Plain. Nothing is half-built.
 - **Also next**: play Spoof and One More Round on real phones (see [Next](#next)).
 - **Next to build**: version 2 of Pub board game, from [styles/version-2.md](styles/version-2.md#pub-board-game). After it come version 2 of Pop art and two new styles. The order and shared work are in [styles/README.md](styles/README.md).
 
@@ -115,6 +114,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 - One More Round with real people: whether 15 seconds is enough to pick, 5 is enough to read the reveal, and the calls get used.
 - Pub board game on a real, older phone. In a test browser slowed six times it kept to 60 frames a second, but that isn't a phone.
 - Deck of cards on a real, older phone: whether the rules scroll smoothly, and whether the QR code scans from the screen. A computer reads the code from a picture of the lobby at all three sizes.
+- The full-width background on real wide phones. It was fixed on 28 December 2026 after bare strips showed at the sides in Chrome on Android, and tested in a browser at 486x886.
 - Paper depth is set to light. Going deeper waits for a test on real phones (see DESIGN.md).
 
 ## Next

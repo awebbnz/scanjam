@@ -2,12 +2,12 @@
 
 What every new style has to cover. Read this with the style's own page. [THEMES.md](../THEMES.md) holds the rules, and this is the work.
 
-Aidan approved the look of all six on 28 December 2026. Deck of cards is live. Version 2 of Plain is built and waits for approval. The rest aren't started.
+Aidan approved the look of all six on 28 December 2026. Deck of cards and version 2 of Plain are live. The rest aren't started.
 
 | Order | Style | Page | Size of the job |
 |---|---|---|---|
 | 1 | Deck of cards | [cards.md](cards.md) | Live |
-| 2 | Plain, version 2 | [version-2.md](version-2.md#plain) | Built, waiting for approval |
+| 2 | Plain, version 2 | [version-2.md](version-2.md#plain) | Live |
 | 3 | Pub board game, version 2 | [version-2.md](version-2.md#pub-board-game) | Medium: new materials on the same parts |
 | 4 | Pop art, version 2 | [version-2.md](version-2.md#pop-art) | Large: every drawing changes |
 | 5 | Wallpaper | [wallpaper.md](wallpaper.md) | Large: a new style, and painted images |
