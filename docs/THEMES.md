@@ -5,7 +5,7 @@ A style is a look for the whole pub. The host picks one in the lobby and every p
 ## How they layer
 
 1. `src/style.css` is the layout. Every style starts from it. **Plain** adds `src/plain.css`, and its drawings are in `src/art/flat.js`. A style with no drawing of its own gets Plain's pig and cup.
-2. Each other style has one stylesheet, with every rule under `[data-look=id]`. **Pop art** is `src/pop.css`, **Pub board game** is `src/pub.css` and **Deck of cards** is `src/cards.css`.
+2. Each other style has one stylesheet, with every rule under `[data-look=id]`. **Pop art** is `src/pop.css`, **Pub board game** is `src/pub.css`, **Deck of cards** is `src/cards.css` and **Wallpaper** is `src/wall.css`.
 3. Artwork that CSS can't restyle is drawn per style in `src/art/`. `pigSVG()` picks the right pigs.
 4. `src/kit` parts keep the same HTML in every style, so games don't check which style is on.
 
@@ -97,13 +97,33 @@ Approved, built and published on 28 December 2026. Its look is in [styles/cards.
 - **Text over the pattern** goes on a card or on the dark plate, `--plate`.
 - **Curled corners** (`.invite`, `.coach`) are the only parts with a `drop-shadow` filter. The card is a `::before` layer, so the corner can be cut from it.
 
+## Wallpaper
+
+Built on 28 December 2026 and waiting for Aidan's approval, so not live. Its look, and what was chosen while building, is in [styles/wallpaper.md](styles/wallpaper.md).
+
+| Part | Where |
+|---|---|
+| All the rules | `src/wall.css` |
+| Wallpapers, paintings, pigs, card pictures, canvas grain and brush marks | `src/art/wallpapers/*.webp`, 18 images, 623KB in all |
+| The code that paints them | `scripts/paint-wall.js`. `node scripts/wallpapers.mjs` makes them all again, and `node scripts/wallpapers.mjs willow` makes one. None of it is sent to a phone |
+| Putting the paintings together: ovals, round frames, cups, coins, jar, cards | `src/art/gilt.js` |
+| Pop-ups | `hungPicture()` in `src/ui/splash.js` |
+
+- **The wallpaper belongs to the game**, and is chosen by `data-game`. Each game sets `--wallpaper`, `--ground` (its colour while the picture loads) and `--deep` (buttons and codes).
+- **Colour and state**: a painted mount inside the main panel's frame, `--mount`. Green for your turn, slate for someone else's, brick for lost, gold for the winner.
+- **Words never sit on the wallpaper.** They go in a gilt frame or on a cream label.
+- **Players' colours** are a flat fill under one painted shading picture, so no image is needed per colour.
+- **Pictures share sheets**: pigs, card pictures and pieces are each one image, cropped with a nested `<svg>`. Each crop needs `overflow: hidden`, or its neighbours show.
+- **Figures** come from EB Garamond through `unicode-range`, because Goudy's 1 looks like an I.
+- **Loading**: a game's own painting and wallpaper are fetched when it's chosen, so they're ready before the first pop-up.
+- **A new game** needs a wallpaper and a painting: add them in `scripts/paint-wall.js`, then its three colours at the top of `src/wall.css`.
+
 ## Coming next
 
-Decided on 28 December 2026: build all of these. None is in `src/` yet. Each has a page to build from. [styles/README.md](styles/README.md) has the order and the work they share.
+Decided on 28 December 2026: build this too. It isn't in `src/` yet, and has a page to build from. [styles/README.md](styles/README.md) has the order and the work they share.
 
 | Style | Look | Page |
 |---|---|---|
-| **Wallpaper** | Our own painted wallpapers, one for each game, gilt frames and painted ovals | [wallpaper.md](styles/wallpaper.md) |
 | **Neon** (HD) | Neon tubes lighting raw metal, hard shadows, wet glass and a wet floor | [neon.md](styles/neon.md) |
 
 **HD styles** (decided): a few styles may be too heavy for older phones. They carry an "HD" tag where you pick a style, and the rule against heavy effects doesn't apply to them. The rules on reading, size and colour still do. A style changes every phone in the pub, so an HD style needs a lighter version for any older phone that joins.

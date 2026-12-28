@@ -1,6 +1,6 @@
 # Wallpaper
 
-Status: **look approved 28 December 2026, not built. Fifth in the queue (suggested).** Do the shared work in [README.md](README.md) alongside this.
+Status: **look approved and style built on 28 December 2026. Waiting for Aidan's approval of the finished screens, so not live.** Aidan has approved the look of four screens (lobby, game list, a Spoof turn, winner) and the four wallpapers. How the code fits is in [THEMES.md](../THEMES.md#wallpaper).
 
 ![Wallpaper](../mockups/styles-next-b-wallpaper.jpg)
 ![The four wallpapers](../mockups/styles-next-b-wallpapers.jpg)
@@ -13,7 +13,7 @@ A room papered in a hand-painted pattern, hung with gilt frames. Each game has i
 | Stylesheet | `src/wall.css` |
 | Headings | Goudy Bookletter 1911 (`@fontsource/goudy-bookletter-1911`) |
 | Text | EB Garamond 600, and 600 italic for small notes (`@fontsource/eb-garamond`) |
-| Drawings to move from the mock-up | `seeded`, `brush`, `leaf`, `paintPig`, `PAPERS`, `wallpaper`, `painting` |
+| Drawings | `src/art/gilt.js`, with images from `scripts/paint-wall.js` |
 
 **Don't use `paper` as the id.** The mock-up does, but "paper" meant Pop art's cut paper until version 2, and older notes still say so.
 
@@ -65,7 +65,17 @@ The wallpaper belongs to the game, so it can't change with the state. **Proposed
 | Game cards | A strip of that game's wallpaper on the left, with its painting in a round frame |
 | Winner | The game's painting in a large oval frame. The name is on its own framed panel, then the scores |
 
-## Proposed, not seen yet
+## Chosen while building, not approved yet
+
+- **Cup icons are dark, not cream.** Cream can't be seen on the white, grey and other pale cups.
+- **No pop-up for a small score or a single pig**, only for a good score or a loss. The other styles with pop-ups do more.
+- **All figures come from EB Garamond**, not only scores and codes, so headings such as "8 coins!" match.
+- **Short phones**: frames get thinner, and the round "How will it end?" buttons become plain rectangles.
+- **Card pictures** are the flat ones repainted with brush strokes, in quieter colours.
+- **Size**: 623KB for 18 images. That's under the 700KB aim, and each loads only when it's needed.
+- **The state mount, pop-up, pigs, cards and cups** follow the proposals below.
+
+## Proposed before building
 
 - **Pop-up**: a framed painting drops in on a picture wire. Lost points hang crooked. No small tone.
 - **Hogwash**: pigs painted by `paintPig` in six poses and two colours, twelve images at 300px wide, on a cream painted ground. The mock-up has only one standing pose. Each pose needs its own shape, and the spot must be plain to see.

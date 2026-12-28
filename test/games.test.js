@@ -93,6 +93,8 @@ describe('styles', () => {
     expect(themeFor('pub', games.hogwash)).toBe('pub');
     expect(themeFor('cards', games.spoof)).toBe('cards');
     expect(themeFor('cards', games.sample)).toBe('plain');
+    for (const id of ['hogwash', 'one-more-round', 'spoof']) expect(themeFor('wall', games[id])).toBe('wall');
+    expect(themeFor('wall', games.sample)).toBe('plain');
   });
 });
 

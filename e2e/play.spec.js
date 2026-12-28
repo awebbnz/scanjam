@@ -401,7 +401,7 @@ test('the host picks the style for every phone, and pop art splashes each roll',
 test('the join form stays put when the pub is found, however long the names are', async ({ browser }) => {
   const host = await phone(browser);
   const link = await openRoom(host, 'Wwwwwwwwwwww', 'The Wandering Woolly Mam');
-  for (const look of ['pop', 'pub', 'cards', 'plain']) for (const viewport of [{ width: 375, height: 553 }, { width: 390, height: 844 }]) {
+  for (const look of ['pop', 'pub', 'cards', 'wall', 'plain']) for (const viewport of [{ width: 375, height: 553 }, { width: 390, height: 844 }]) {
     const page = await phone(browser, { viewport });
     await page.addInitScript((id) => {
       localStorage.setItem('scanjam.look', JSON.stringify(id));
@@ -422,7 +422,7 @@ test('the join form stays put when the pub is found, however long the names are'
   }
 });
 
-for (const [style, look, popup] of [['Pub board game', 'pub', '.splash :is(.award, .sign)'], ['Deck of cards', 'cards', '.splash.turned']]) test(`Hogwash in ${style} announces each roll without blocking the next`, async ({ browser }) => {
+for (const [style, look, popup] of [['Pub board game', 'pub', '.splash :is(.award, .sign)'], ['Deck of cards', 'cards', '.splash.turned'], ['Wallpaper', 'wall', '.splash.picture']]) test(`Hogwash in ${style} announces each roll without blocking the next`, async ({ browser }) => {
   const [host, mia] = await Promise.all([phone(browser), phone(browser)]);
   const link = await openRoom(host);
   await join(mia, link, 'Mia');
@@ -432,9 +432,16 @@ for (const [style, look, popup] of [['Pub board game', 'pub', '.splash :is(.awar
   await host.getByRole('button', { name: 'Done' }).click();
   await startHogwash(host);
   await expect.poll(() => mia.evaluate(() => document.documentElement.dataset.look)).toBe(look);
-  await host.getByRole('button', { name: 'Toss the first pig' }).click();
-  await host.getByRole('button', { name: 'Toss the second pig' }).click(); // the pop-up doesn't block it
-  await expect(mia.locator(popup)).toBeVisible();
+  const popped = () => mia.locator(popup).waitFor({ timeout: 5000 }).then(() => true, () => false);
+  test.setTimeout(120_000);
+  let seen = false;
+  for (let rolls = 0; !seen && rolls < 15; rolls++) { // Wallpaper has none for a small score, so roll until there's a bigger one
+    await host.getByRole('button', { name: /^(Toss the first pig|Roll again)/ }).click();
+    await host.getByRole('button', { name: 'Toss the second pig' }).click(); // the pop-up doesn't block it
+    seen = await popped();
+    if (look !== 'wall') break;
+  }
+  expect(seen).toBe(true);
   await expect(mia.locator('.splash')).toHaveCount(0);
   for (const p of [host, mia]) { expect(await noSideScroll(p)).toBe(true); expect(p.errors).toEqual([]); }
 });
@@ -488,7 +495,7 @@ test('the background reaches both edges of a wide phone, on pages and pop-up pag
   for (const viewport of [{ width: 486, height: 886 }, { width: 915, height: 412 }]) {
     const page = await phone(browser, { viewport });
     await openRoom(page);
-    for (const look of ['Pop art', 'Pub board game', 'Deck of cards', 'Plain']) {
+    for (const look of ['Pop art', 'Pub board game', 'Deck of cards', 'Wallpaper', 'Plain']) {
       await page.getByRole('button', { name: 'Style' }).click();
       await page.getByRole('radio', { name: look }).click();
       const edges = (q) => page.locator(q).evaluate((el) => { const r = el.getBoundingClientRect(); return [r.left, el.clientWidth]; });
@@ -516,7 +523,7 @@ const startRound = async (host, type = 'Classic') => {
   await host.getByRole('button', { name: 'Start the game' }).click();
 };
 
-for (const [type, style, look] of [['Classic', 'Pop art', 'pop'], ['Sneak Out', 'Pub board game', 'pub'], ['Classic', 'Deck of cards', 'cards'], ['Rowdy', 'Plain', 'plain']]) test(`three phones play a whole game of One More Round, ${type}, in ${style}`, async ({ browser }) => {
+for (const [type, style, look] of [['Classic', 'Pop art', 'pop'], ['Sneak Out', 'Pub board game', 'pub'], ['Classic', 'Deck of cards', 'cards'], ['Sneak Out', 'Wallpaper', 'wall'], ['Rowdy', 'Plain', 'plain']]) test(`three phones play a whole game of One More Round, ${type}, in ${style}`, async ({ browser }) => {
   test.setTimeout(180_000); // cards and results stay up long enough to read, so it takes a while
   const all = await Promise.all([phone(browser), phone(browser, { viewport: { width: 375, height: 553 } }), phone(browser)]);
   const [host, mia, tom] = all;
@@ -590,7 +597,7 @@ const startSpoof = async (host, style) => {
   await host.getByRole('button', { name: 'Start the game' }).click();
 };
 
-for (const style of ['Pop art', 'Pub board game', 'Deck of cards', 'Plain']) test(`three phones play a whole game of Spoof in ${style}`, async ({ browser }) => {
+for (const style of ['Pop art', 'Pub board game', 'Deck of cards', 'Wallpaper', 'Plain']) test(`three phones play a whole game of Spoof in ${style}`, async ({ browser }) => {
   test.setTimeout(120_000);
   const all = await Promise.all([phone(browser), phone(browser, { viewport: { width: 375, height: 553 } }), phone(browser)]);
   const [host, mia, tom] = all;
