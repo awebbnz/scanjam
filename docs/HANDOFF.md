@@ -109,7 +109,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 
 ## Next
 
-1. **Get Spoof approved**: [its page](games/spoof.md) and the mock-ups it links to. The decisions to make are listed at the top of the page. The hands and coins come first: once one of the three designs is chosen, put it in `spoof-mockups.html` and draw the screens again.
+1. **Get Spoof approved**: [its page](games/spoof.md) and the mock-ups it links to. The decisions to make are listed at the top of the page. The upturned cup is chosen. Whether it carries the player's icon is still open.
 2. **Build it** by following [Adding a game](#adding-a-game), in all three styles. Its page says what moves to the kit and what art is new.
 3. **Point `scripts/simulate-spoof.mjs` at the real rules** once they exist. For now it has its own small copy.
 4. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.

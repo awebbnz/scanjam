@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Compares the three designs in spoof-hands.js. ?look=pop, pub or plain. Pictures: node docs/mockups/spoof-hands.mjs -->
+<!-- Compares the designs in spoof-hands.js. ?look=pop, pub or plain. Add &set=covers for the second round. Pictures: node docs/mockups/spoof-hands.mjs -->
 <html lang="en"><head><meta charset="utf-8"><title>Spoof hands</title>
 <style>
 main.screen { max-width: none; width: 900px; min-height: 0; padding: 18px 22px 24px; gap: 14px; }
@@ -22,11 +22,11 @@ import '/src/style.css';
 import '/src/pop.css';
 import '/src/pub.css';
 import { showTheme, startThemes } from '/src/themes.js';
-import { drawHand, HAND_DEFS } from './spoof-hands.js';
-const look = new URLSearchParams(location.search).get('look') ?? 'pop';
+import { COVERS, drawHand, HAND_DEFS } from './spoof-hands.js';
+const ask = new URLSearchParams(location.search), look = ask.get('look') ?? 'pop', covers = ask.get('set') === 'covers';
 startThemes(); showTheme(look);
-const people = [['Mia', '#ff9ebd', 3], ['You', '#ffffff', 2], ['Sam', '#7be0b0', 1], ['Tom', '#7fd4ff', 0], ['Ava', '#ffa65c', 2]];
-const names = { palm: 'A. Hand held out', glove: 'B. Cartoon glove', cup: 'C. Upturned cup' };
+const people = covers ? [['Mia', '#ff9ebd', 3], ['You', '#ffffff', 2], ['Sam', '#7be0b0', 0], ['Tom', '#7fd4ff', null], ['Ava', '#ffa65c', null]] : [['Mia', '#ff9ebd', 3], ['You', '#ffffff', 2], ['Sam', '#7be0b0', 1], ['Tom', '#7fd4ff', 0], ['Ava', '#ffa65c', 2]];
+const names = covers ? COVERS : { palm: 'A. Hand held out', glove: 'B. Cartoon glove', cup: 'C. Upturned cup' };
 document.getElementById('app').innerHTML = `${HAND_DEFS}<main class="screen lilac">${Object.entries(names).map(([design, name]) => `<section class="option"><h2>${name}</h2>
   <div class="felt">${[null, 0, 1, 2, 3].map((n) => `<div>${drawHand(design, look, '#ffa65c', n)}<br>${n === null ? 'Hidden' : n}</div>`).join('')}</div>
   <div class="felt real">${people.map(([who, hex, n]) => `<div>${drawHand(design, look, hex, n)}<br>${who}</div>`).join('')}</div></section>`).join('')}</main>`;
