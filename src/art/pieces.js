@@ -7,6 +7,7 @@ import { look } from '../ui/paper.js';
 import { COURT_DEFS } from './court.js';
 import { courtCoin, courtCup, courtJar, courtPile } from './court-pieces.js';
 import { CUP_DEFS } from './cups.js';
+import { flatCoin, flatJar, flatPile, flatTrophy } from './flat.js';
 import { paperCoin, paperCup, paperJar, paperPile } from './paper-pieces.js';
 import { VARNISH } from './wood-pigs.js';
 
@@ -33,6 +34,7 @@ const drawn = (cls, box, art) => html`${unsafeHTML(`<svg class="${cls}" viewBox=
 /** Styles with their own drawings. Every other style uses the varnished ones below. */
 const OWN = {
   pop: { coin: (text) => drawn('coin', '-4 -4 72 74', paperCoin(text)), pile: paperPile, jar: paperJar, cup: paperCup },
+  plain: { coin: (text) => drawn('coin', '0 0 62 62', flatCoin(text)), pile: flatPile, jar: flatJar, cup: flatTrophy },
   cards: { coin: (text) => drawn('coin', '0 0 62 62', courtCoin(text)), pile: courtPile, jar: courtJar, cup: courtCup },
 };
 const own = () => OWN[look()];

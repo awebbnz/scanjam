@@ -9,6 +9,7 @@ import './style.css';
 import './pop.css';
 import './pub.css';
 import './cards.css';
+import './plain.css';
 import { html, nothing, render } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { games } from './games/index.js';

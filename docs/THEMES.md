@@ -4,7 +4,7 @@ A style is a look for the whole pub. The host picks one in the lobby and every p
 
 ## How they layer
 
-1. `src/style.css` is the layout, and the whole of **Plain**. Every style starts from it.
+1. `src/style.css` is the layout. Every style starts from it. **Plain** adds `src/plain.css`, and its drawings are in `src/art/flat.js`. A style with no drawing of its own gets Plain's pig and cup.
 2. Each other style has one stylesheet, with every rule under `[data-look=id]`. **Pop art** is `src/pop.css`, **Pub board game** is `src/pub.css` and **Deck of cards** is `src/cards.css`.
 3. Artwork that CSS can't restyle is drawn per style in `src/art/`. `pigSVG()` picks the right pigs.
 4. `src/kit` parts keep the same HTML in every style, so games don't check which style is on.
@@ -74,7 +74,7 @@ Decided on 28 December 2026: build all of these. None is in `src/` yet. Each has
 | Style | Look | Page |
 |---|---|---|
 | **Wallpaper** | Our own painted wallpapers, one for each game, gilt frames and painted ovals | [wallpaper.md](styles/wallpaper.md) |
-| **Version 2** of Pop art, Pub board game and Plain | A comic in motion, a fine old games table, and a tidier Plain | [version-2.md](styles/version-2.md) |
+| **Version 2** of Pop art and Pub board game | A comic in motion, and a fine old games table | [version-2.md](styles/version-2.md) |
 | **Neon** (HD) | Neon tubes lighting raw metal, hard shadows, wet glass and a wet floor | [neon.md](styles/neon.md) |
 
 **HD styles** (decided): a few styles may be too heavy for older phones. They carry an "HD" tag where you pick a style, and the rule against heavy effects doesn't apply to them. The rules on reading, size and colour still do. A style changes every phone in the pub, so an HD style needs a lighter version for any older phone that joins.

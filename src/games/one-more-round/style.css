@@ -1,4 +1,4 @@
-/* One More Round's layout, in Plain. src/pub.css adds the wood, leather and brass, and src/pop.css the cut paper. */
+/* One More Round's layout, before any style. src/pub.css adds the wood, leather and brass, and src/pop.css the cut paper. */
 .board .mid { font-size: 27px; text-wrap: balance; }
 .deal { display: flex; justify-content: center; align-items: center; gap: 20px; --w: min(150px, 18.5vh); }
 .deal .back { --w: min(112px, 14vh); rotate: -3deg; } .deal .dealt { rotate: 2deg; }

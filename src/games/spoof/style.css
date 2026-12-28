@@ -1,4 +1,4 @@
-/* Spoof's layout, in Plain. src/pop.css and src/pub.css add their own looks. */
+/* Spoof's layout. Each style's own stylesheet adds its look. */
 .hider { display: block; overflow: visible; } .hide > .hider { width: min(190px, 25vh); align-self: center; } .pigs.solo .hider { width: min(170px, 20vh); }
 .spoof .board { gap: 10px; } .spoof .board h1 { font-size: 27px; }
 .numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
@@ -29,7 +29,7 @@
 .reads [aria-pressed=true] { background: #2a1230; color: #fff; }
 
 .twocups { display: flex; justify-content: center; } .twocups .hider { width: 56px; }
-.how .hider { width: 58px; } [data-look] .how .numbers > * { width: 52px; flex: none; background-color: #ffd13b; }
+.how .hider { width: 58px; } [data-look] .how .numbers > * { width: 52px; flex: none; background-color: #ffd13b; } [data-look=plain] .how .numbers > * { background-color: #2a1230; }
 
 @media (max-height: 700px) {
   .spoof .board h1 { font-size: 24px; } .numbers > * { height: 45px; } .hides button { min-height: 84px; } .sofar { font-size: 38px; }

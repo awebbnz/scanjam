@@ -4,6 +4,7 @@ import { html } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { look } from '../ui/paper.js';
 import { GOLD, INK, outline, PAPER, pip, RED } from './court.js';
+import { flatHider, flatMoney } from './flat.js';
 import { iconShape } from './icons.js';
 
 const BODY = '<path d="M31 22Q32 16 38 16H62Q68 16 69 22L77 76H23Z"/><rect x="18" y="74" width="64" height="12" rx="6"/>';
@@ -16,12 +17,13 @@ const LETTERS = { '&': '&amp;', '<': '&lt;' }; // a name can start with anything
 const STYLES = { // coin is its edge and its face. rim keeps it clear of whatever is behind
   pop: { ink: '#111', width: 4, paper: true, coin: ['#ff8a1f', '#ffe500'], rim: '#fff' },
   pub: { ink: '#24120a', width: 2.5, varnish: true, coin: ['url(#cup-coin)', 'none'], ring: '#8d5c14', rim: '#24120a' },
-  plain: { ink: '#2a1230', width: 3.5, coin: ['#f29a00', '#ffd13b'], rim: '#fff' },
+  plain: { flat: true },
   cards: { ink: INK, width: 2.4, court: true },
 };
 
 const courtCoin = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r + 1.5}" fill="${GOLD}" ${outline(2.2)}/><circle cx="${x}" cy="${y}" r="${r - 2}" fill="none" stroke="${INK}" stroke-width="1.3" stroke-dasharray="2 2"/>${pip('diamond', x - r * 0.55, y - r * 0.55, r * 1.1, RED)}`;
 function coin(s, x, y, r) {
+  if (s.flat) return flatMoney(x, y, r);
   if (s.court) return courtCoin(x, y, r);
   const { ink, coin: [edge, face], ring = 'none', rim, varnish } = s;
   return `${varnish ? `<ellipse cx="${x + 2}" cy="${y + 4}" rx="${r + 2}" ry="${r + 1}" fill="#0c0300" opacity=".45"/>` : ''}
@@ -33,6 +35,7 @@ function coin(s, x, y, r) {
 function drawCup(s, { hex, icon, name }) {
   const edge = (colour, width, more = '') => `<g fill="${colour}" stroke="${colour}" stroke-width="${width}" stroke-linejoin="round" ${more}>${BODY}</g>`;
   const shape = iconShape(icon) ?? `<text x="12" y="20.5" text-anchor="middle" font-size="24" style="font-family:var(--display)">${LETTERS[name[0]] ?? name[0]}</text>`;
+  if (s.flat) return flatHider(hex, shape);
   if (s.court) {
     return `${edge(s.ink, s.width * 2)}<g fill="${hex}">${BODY}</g><path d="M31 22Q32 16 38 16H44L34 76H23Z" fill="url(#court-fine)" opacity=".7"/><rect x="18" y="74" width="64" height="12" rx="6" fill="${GOLD}" stroke="${INK}" stroke-width="${s.width}"/>
       <circle cx="50" cy="46" r="18.500" fill="${PAPER}" stroke="${INK}" stroke-width="${s.width}"/><svg x="37" y="33" width="26" height="26" viewBox="0 0 24 24" fill="${s.ink}" color="${s.ink}">${shape}</svg>`;

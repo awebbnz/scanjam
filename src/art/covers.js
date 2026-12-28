@@ -5,9 +5,11 @@ import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { look } from '../ui/paper.js';
 import { cupAndCoins, pint } from './court-cards.js';
 import { courtPig } from './court-pigs.js';
+import { flatCupAndCoins, flatPig, flatPint } from './flat.js';
 
 const COVERS = {
   cards: { hogwash: () => courtPig('feet', 'pink', 'width="100%"'), 'one-more-round': pint, spoof: cupAndCoins },
+  plain: { hogwash: () => flatPig('feet', 'pink', 'width="100%"'), 'one-more-round': flatPint, spoof: flatCupAndCoins },
 };
 export const cover = (game) => {
   const own = COVERS[look()]?.[game.id];

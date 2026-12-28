@@ -1,6 +1,6 @@
 # Version 2 of the three live styles
 
-Status: **look approved 28 December 2026, not built.** Suggested order, after deck of cards: Plain, Pub board game, Pop art. Each is its own job. Do the shared work in [README.md](README.md) alongside.
+Status: **look approved 28 December 2026.** Plain is built and waits for approval of its Proposed parts. Suggested order for the rest: Pub board game, Pop art. Each is its own job. Do the shared work in [README.md](README.md) alongside.
 
 The pictures show shared parts only, at 390x844. Anything marked **Proposed** hasn't been seen, so show Aidan before release. The values are in `docs/mockups/styles-v2.css`, the drawings in `styles-v2-art.js`, and [README.md](README.md) says how to run them. Each replaces its live style and keeps the same id, so nobody's saved choice is lost.
 
@@ -86,7 +86,7 @@ The same simple style, tidied.
 - **New**: one large circle in a lighter tone behind each screen. White cards with a thin edge in a darker tone of the background. The dark green board becomes white, so there's one kind of panel. Simple two-tone drawings on pale tiles. Your number is solid black. Spacing is even throughout.
 - **Colours** (background, circle, card edge): menus `#ffd13b`, `#ffdb62`, `#e3ae12`. Your turn `#35c284`, `#58d09a`, `#1d9c64`. Winner `#ff9ebd`, `#ffb3cb`, `#e2779b`. All approved. **Proposed**: someone else's turn `#cdb8ff`, `#dccdff`, `#a08ad6`. Lost `#ff7a5c`, `#ff957c`, `#d9543a`.
 - Ink `#2a1230`, pale tile `#f3eef5`. Game tiles: Hogwash `#ffe3ec`, One More Round `#d5effb`, Spoof `#fff0c4`.
-- **Drawings to move**: `flatArt`, `flatPiece`.
 - **Games** (Proposed): pigs, cups, coins and the ten cards redrawn in the same two tones with no outline. The peach pig is `#ffc19a` with `#f28a4e`.
 - It adds no images and no fonts, so it stays the lightest style. That makes it the safest choice for old phones.
-- **Build size**: small. Mostly `src/style.css`. Every style starts from that file, so compare every screen of the others before and after. Where Plain's new rules would leak into them, put the rule under `[data-look=plain]`.
+- **Where it is**: `src/plain.css`, all under `[data-look=plain]` so it can't change another style, and `src/art/flat.js` for the drawings.
+- **Added while building** (Proposed): cards are pale green for good news and pale red for warnings, and the words say which too. The back is solid ink. The style list and rules are on white, with no circle. "Go home" is a white button, not red, so there are two kinds of button. Whatever you've picked is solid black everywhere, not only in Spoof.

@@ -46,7 +46,7 @@ The host picks a style in the lobby, and every phone in the pub follows. A guest
 | Style | State | Look |
 |---|---|---|
 | **Pop art** | Live, the default | Posters built from cut paper: flat bright colour, halftone dots, ink outlines and comic lettering (Bangers, open licence), with white cut edges and light shadows |
-| **Plain** | Live | The original bold, flat look, with no pop-ups |
+| **Plain** | Live | Flat colour, white cards and one large circle behind each screen, with no pop-ups |
 | **Pub board game** | Live | A traditional board game on a pub table: wood, leather, brass, enamel signs and printed cards |
 | **Deck of cards** | Live | Every panel is a playing card on a table of engraved card backs. The winner is a king, both ways up |
 | **Wallpaper**, **Neon** (HD) | Approved, not built | See [styles/](styles/README.md) |

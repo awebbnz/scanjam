@@ -1,0 +1,109 @@
+/* The Plain look: flat colour, white cards, one large circle behind each screen, and nothing else.
+   Everything here sits on top of style.css and applies only while <html data-look="plain">.
+   The drawings are in src/art/flat.js. There are no pop-ups, textures or images, so it's the lightest style.
+   One rule runs through it: whatever you've picked is solid black. */
+[data-look=plain] {
+  --tile: #f3eef5; --line: #e6dfe9; --good: #d9f5e7; --good-ink: #0d6140; --bad: #ffe1da; --bad-ink: #a5301a;
+  --yellow: #ffd13b; --green: #35c284; --lilac: #cdb8ff; --tomato: #ff7a5c; --pink: #ff9ebd;
+  /* The colours of each state: the background, the circle, and the thin edge under a card */
+  .yellow { --base: var(--yellow); --tone: #ffdb62; --edge: #e3ae12; } .green { --base: var(--green); --tone: #58d09a; --edge: #1d9c64; }
+  .lilac { --base: var(--lilac); --tone: #dccdff; --edge: #a08ad6; } .tomato { --base: var(--tomato); --tone: #ff957c; --edge: #d9543a; }
+  .pink { --base: var(--pink); --tone: #ffb3cb; --edge: #e2779b; } .white { --base: #fff; --tone: #fff; --edge: #dcd3e0; }
+  .screen { gap: 16px; }
+  /* The buttons stay put while the page scrolls under them, so they carry their own piece of the circle */
+  .screen, .actions::before { background: radial-gradient(circle max(475px, 60vw) at 50% calc(100% + max(475px, 60vw) - 260px), var(--tone) calc(100% - 1px), var(--base)) var(--base); }
+  form, .actions { background: none; } .actions { gap: 14px; padding-top: 10px; }
+  .actions::before { content: ''; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--side)); }
+
+  /* Words and small controls */
+  .title { text-align: center; } .title:not(.join), .screen > h1:not(.join) { text-align: center; font-size: 40px; } .screen > h1.logo { font-size: min(80px, 20.5vw); } h1 + p:not(.lead) { text-align: center; } .screen > p, .actions p, .hint, .lead { text-wrap: balance; }
+  .sign { border: 0; padding: 0; margin: 2px 0; } .sign::before, .sign::after { display: none; } .sign h1, .sign.red h1 { background: none; color: inherit; box-shadow: none; padding: 0; font-size: 40px; } .sign.red h1 { font-size: 54px; }
+  .round, .style, .carousel button { background: #fff; } .white .round { background: var(--tile); }
+  .carousel { grid-template-columns: 48px 1fr 48px; border-radius: 20px; padding: 6px; } .carousel button { width: 48px; height: 48px; border-radius: 50%; } .carousel button::before { width: 9px; height: 9px; border-width: 3.5px 3.5px 0 0; translate: -1.5px 0; } .carousel .prev::before { translate: 1.5px 0; } .carousel button:disabled { opacity: .45; }
+
+  /* Buttons */
+  .btn { border-radius: 20px; min-height: 66px; font-size: 27px; box-shadow: 0 3px 0 #150719; } .btn.light { box-shadow: 0 3px 0 var(--edge); }
+  .btn.red { background: #fff; color: var(--ink); box-shadow: 0 3px 0 var(--edge); } .btn.tall { min-height: 78px; font-size: 30px; } .btn:disabled { opacity: 1; background: #6f6274; box-shadow: none; } .pair .btn { font-size: 25px; }
+
+  /* One kind of panel: a white card with a thin edge */
+  .card, .game, .board, .crowd, .guide, .call { background: #fff; color: var(--ink); border-radius: 24px; box-shadow: 0 2px 0 var(--edge); }
+  .card { padding: 14px 20px 16px; } .white .card { background: var(--tile); box-shadow: none; }
+  .guide { padding: 22px 20px 24px; } .guide .goal { text-align: center; } .white .guide { padding: 0; box-shadow: none; } .guide .card { background: var(--tile); box-shadow: none; padding: 14px 16px; }
+  .guide > h1 { text-align: center; font-size: 36px; }
+  .soon { border-color: #2a123055; }
+  .notice { border-radius: 24px; }
+
+  /* Home and forms */
+  .hero .ground, .cover .ground, .solo .ground, .peek .ground { display: none; }
+  .hero, .solo { background: radial-gradient(circle closest-side, #ffffff73 calc(100% - 1px), transparent) 50% 50% / auto 100% no-repeat; } .hero { padding: 14px 0; } :is(.hero, .cover, .solo) svg:has(.ground) { translate: 0 -7%; }
+  input:not([type=radio]) { border-radius: 20px; box-shadow: 0 2px 0 var(--edge); }
+  .swatches i, .dot { box-shadow: inset -.17em -.17em 0 #2a12301a, inset 0 0 0 1.5px #2a123029; } .icons i { box-shadow: none; }
+  .swatches i { font-size: 20px; } .swatches input:checked + i { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink); }
+
+  /* Lobby */
+  .invite { flex-direction: row; align-self: stretch; gap: 20px; padding: 18px 20px; } .invite > div:last-child { flex: 1; align-items: flex-start; text-align: left; gap: 6px; } .invite span { font-size: 17px; line-height: 1.25; } .invite b { font-size: 38px; letter-spacing: .05em; padding: 0; }
+  .invite .qr { width: min(140px, 22vh); min-width: 124px; flex: none; }
+  .crowd { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 16px; } .people li .dot { width: 52px; height: 52px; font-size: 24px; }
+
+  /* Games, types and styles */
+  .several .game { grid-template-columns: 112px 1fr; padding: 14px 16px 14px 14px; gap: 2px 16px; border-radius: 24px; } .several .game h2 { font-size: 26px; } .several .game p { font-size: 17px; }
+  .several .cover { width: 112px; height: 112px; border-radius: 18px; background: #ffe3ec; display: grid; place-items: center; } .cover svg { width: 104px; }
+  .game[data-suit=club] .cover { background: #d5effb; } .game[data-suit=diamond] .cover { background: #fff0c4; }
+  .tags li, .several .tags li { background: none; padding: 0; color: #5d4a63; } .several .tags { gap: 0 14px; font-size: 16px; }
+  .tag { background: var(--tile); } .modes .card { padding: 16px 20px; } .modes h2 { font-size: 25px; } .themes { gap: 12px; } .themes .card { padding: 12px 16px 12px 12px; } .peek { border-radius: 14px; }
+
+  /* Rules */
+  .steps li::before { font-size: 17px; } .guide .twist { background: #fff0c4; } .how li { grid-template-columns: 64px 1fr; } .how .numbers > * { color: #fff; }
+  .combos li { background: var(--tile); border-radius: 18px; } .combos .split, .combos .pile { background: var(--bad); }
+
+  /* Everyone's pieces and scores */
+  .whosin .active .dot { box-shadow: inset -.17em -.17em 0 #2a12301a, 0 0 0 3.5px #fff, 0 0 0 6.5px var(--ink); } .whosin b { font-size: 21px; } .whosin .dot { margin-bottom: 7px; }
+  .scores li { border-radius: 18px; } .scores .active { background: var(--ink); }
+  .ranks { padding: 6px 20px; } .ranks li + li { border-top: 2px solid var(--tile); } .ranks li { min-height: 52px; font-size: 20px; } .ranks .dot { width: 34px; height: 34px; font-size: 17px; } .ranks b { font-size: 26px; }
+
+  /* The game itself */
+  .board { padding: 18px 16px; gap: 14px; } .board p { font-size: 17px; text-wrap: balance; } .board .spaces p { font-size: 16px; }
+  .clock { height: 8px; background: #ffffff80; animation-name: none; overflow: hidden; } .clock::before { content: ''; display: block; height: 100%; border-radius: 99px; background: var(--ink); transform-origin: left; } .bet .clock { background: var(--line); }
+  .results li { background: #fff; } .results .won { background: var(--ink); color: #fff; }
+
+  /* Hogwash */
+  .pot { padding: 10px 20px; } .choices button { background: var(--tile); color: var(--ink); border-radius: 16px; } .choices .none { background: none; box-shadow: inset 0 0 0 2px var(--line); }
+  .bet { padding: 16px; } .bet .options input:checked + span { background: var(--ink); color: #fff; }
+
+  /* Spoof */
+  .numbers { gap: 8px; } .numbers > * { width: calc((100% - 40px) / 6); background: var(--tile); border-radius: 13px; font-size: 22px; } .numbers > .said { background: var(--who); font-size: 19px; }
+  .numbers > .cant { background: none; box-shadow: inset 0 0 0 2px var(--line); color: #786a80; } .numbers [aria-pressed=true] { background: var(--ink); color: #fff; outline: 0; }
+  .hides button { border-radius: 20px; box-shadow: 0 2px 0 var(--edge); min-height: 100px; } .reads button { background: var(--tile); border-radius: 14px; } .reads [aria-pressed=true] { background: var(--ink); color: #fff; }
+  .cups .plus { background: var(--ink); color: #fff; }
+
+  /* One More Round: pale green for good news, pale red for warnings, and the words say which */
+  .pubcard { --band: var(--good-ink); background: var(--good); color: var(--ink); box-shadow: none; border-radius: calc(var(--w) * .11); } .pubcard::after { display: none; } .pubcard.warning { --band: var(--bad-ink); background: var(--bad); }
+  .pubcard > b { background: none; color: var(--band); padding-top: .45em; } .pubcard.back { background: var(--ink); border: 0; } .back i { background: #fff; color: var(--ink); }
+  .spaces li, .spaces .on { border: 0; border-radius: 14px; background: var(--tile); } .spaces svg { filter: grayscale(1); opacity: .32; } .spaces .on { background: var(--bad); }
+  .stash > div { background: #fff; border-radius: 20px; padding: 8px 12px; box-shadow: 0 2px 0 var(--edge); } .tickets li { background: var(--tile); border-radius: 18px; }
+  .call { padding: 14px 16px 16px; } .mats { gap: 12px; } .mat, .mat.barred, .mat.home { flex: 1; width: auto; height: auto; min-height: 76px; border-radius: 18px; padding: 12px 8px; box-shadow: none; } .mat.barred { --mat: var(--bad-ink); background: var(--bad); } .mat.home { --mat: var(--good-ink); background: var(--good); } .mat b { font-size: 19px; }
+  .mat[aria-pressed=true] { --mat: #fff; background: var(--ink); color: #fff; outline: 0; }
+}
+.peek.plain { background: radial-gradient(circle at 50% 130%, #ffdb62 60%, transparent 61%), #ffd13b; }
+
+@media (prefers-reduced-motion: no-preference) { [data-look=plain] .clock::before { animation: drain linear forwards; animation-duration: inherit; } }
+
+/* Short phones: padding goes first, then the size of headings */
+@media (max-height: 700px) {
+  [data-look=plain] {
+    .screen { gap: 10px; } .title:not(.join), .screen > h1:not(.join) { font-size: 32px; } .screen > h1.logo { font-size: min(68px, 18vw); } .sign h1 { font-size: 32px; } .sign.red h1 { font-size: 40px; }
+    .btn { min-height: 58px; font-size: 24px; } .btn.tall { min-height: 64px; font-size: 26px; } .pair .btn { font-size: 23px; } .actions { gap: 10px; padding-top: 8px; }
+    .card { padding: 10px 16px 12px; } .invite { padding: 12px 16px; } .invite .qr { width: 124px; } .crowd { padding: 12px 16px; gap: 8px; } .people li .dot { width: 42px; height: 42px; font-size: 20px; }
+    .several .game { grid-template-columns: 92px 1fr; padding: 10px 14px 10px 10px; gap: 1px 14px; } .several .cover { width: 92px; height: 92px; } .cover svg { width: 86px; } .several .game h2 { font-size: 23px; } .several .game p { font-size: 16px; }
+    .themes .card { padding: 8px 14px 8px 8px; } .modes .card { padding: 11px 16px; } .modes h2 { font-size: 22px; } .guide { padding: 18px 16px; } .guide > h1 { font-size: 30px; }
+    .board { padding: 12px 12px; gap: 9px; } .hides button { min-height: 86px; } .stash > div { padding: 5px 10px; } .call { padding: 10px 12px 12px; } .mat, .mat.barred, .mat.home { min-height: 62px; padding: 8px; } .mat b { font-size: 17px; } .bet { padding: 11px 14px; }
+    .ranks li { min-height: 44px; } .pot { padding: 6px 18px; }
+  }
+}
+@media (max-height: 600px) {
+  [data-look=plain] {
+    .whosin .dot { margin-bottom: 6px; width: 34px; height: 34px; } .screen { gap: 8px; }
+    .title:not(.join), .screen > h1:not(.join) { font-size: 27px; } .screen > h1.logo { font-size: 56px; } .sign h1 { font-size: 27px; } .sign.red h1 { font-size: 32px; } .btn { min-height: 52px; } .board { padding: 9px 10px; gap: 6px; } .board p { font-size: 16px; }
+    .people li .dot { width: 36px; height: 36px; font-size: 18px; } .card { padding: 9px 14px 10px; } .stash > div { padding: 3px 10px; } .call { padding: 7px 10px 9px; } .mat, .mat.barred, .mat.home { min-height: 52px; padding: 5px; } .hides button { min-height: 80px; }
+  }
+}

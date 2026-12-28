@@ -12,9 +12,10 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in four styles: Pop art, Pub board game, Deck of cards and Plain. Nothing is half-built.
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in four styles: Pop art, Pub board game, Deck of cards and Plain.
+- **Waiting for Aidan to approve**, on the branch `claude/deck-of-cards-style`: version 2 of Plain, built and tested. Its [page](styles/version-2.md#plain) lists what to look at. Publish it by pushing to `main`.
 - **Also next**: play Spoof and One More Round on real phones (see [Next](#next)).
-- **Next to build**: version 2 of Plain, from [styles/version-2.md](styles/version-2.md#plain). Five approved styles are left: two new, and a version 2 of each live one. The order and shared work are in [styles/README.md](styles/README.md).
+- **Next to build**: version 2 of Pub board game, from [styles/version-2.md](styles/version-2.md#pub-board-game). After it come version 2 of Pop art and two new styles. The order and shared work are in [styles/README.md](styles/README.md).
 
 ## How it fits together
 
@@ -86,7 +87,7 @@ Add a part to the kit when a second game needs it, not before. Still inside Hogw
 4. Run `npm test`. `test/games.test.js` checks it automatically: every part exists, every group size and length works, junk from other phones is ignored, it can always be moved on, and it uses only shared parts.
 5. Add tests for its rules in `test/`, and one full game in `e2e/play.spec.js`.
 6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs, `scripts/simulate-one-more-round.mjs` for choices made in secret, and `scripts/simulate-spoof.mjs` for guesses made in turn.
-7. Check its screens at 375x553, 390x664 and 390x844 in every style it supports.
+7. Check its screens at 375x553, 390x664, 390x844 and 486x886 in every style it supports.
 
 **The sample game**, Lone Wolf, is a template and a test. It never reaches the live site. To see it, run `npm run dev` and add `?sample` to the address. It supports only Plain, to exercise a game that lacks the pub's style.
 
@@ -118,7 +119,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 
 ## Next
 
-1. **Try Deck of cards on a real phone**: scan the lobby's QR code, and scroll the rules on an older one. Then build version 2 of Plain, from [styles/version-2.md](styles/version-2.md#plain).
+1. **Try Deck of cards on a real phone**: scan the lobby's QR code, and scroll the rules on an older one. Then build version 2 of Pub board game, from [styles/version-2.md](styles/version-2.md#pub-board-game).
 2. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
 3. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
 
