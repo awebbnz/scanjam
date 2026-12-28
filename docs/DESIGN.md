@@ -41,17 +41,18 @@ The pub handles everything that isn't the game itself, so no game asks for any o
 
 ## Styles
 
-The host picks a style in the lobby, and every phone in the pub follows. A guest's phone changes when they go in, not while they fill in the join form. The choice is remembered on the host's phone. A game lists the styles it has artwork for. If the pub's style isn't one of them, that game uses its own first style, and the pub's style returns afterwards. Its card in the game list names the style, and the next screen says why every phone changed. Both games come in all three, so this only matters for a new game that starts with fewer.
+The host picks a style in the lobby, and every phone in the pub follows. A guest's phone changes when they go in, not while they fill in the join form. The choice is remembered on the host's phone. A game lists the styles it has artwork for. If the pub's style isn't one of them, that game uses its own first style, and the pub's style returns afterwards. Its card in the game list names the style, and the next screen says why every phone changed. All three games come in every style, so this only matters for a new game that starts with fewer.
 
 | Style | State | Look |
 |---|---|---|
 | **Pop art** | Live, the default | Posters built from cut paper: flat bright colour, halftone dots, ink outlines and comic lettering (Bangers, open licence), with white cut edges and light shadows |
 | **Plain** | Live | The original bold, flat look, with no pop-ups |
 | **Pub board game** | Built | A traditional board game on a pub table: wood, leather, brass, enamel signs and printed cards |
-| **Deck of cards**, **Wallpaper**, **Neon** (HD) | Approved, not built | See [styles/](styles/README.md). Deck of cards is first |
+| **Deck of cards** | Built, not live until Aidan approves the new parts | Every panel is a playing card on a table of engraved card backs. The winner is a king, both ways up |
+| **Wallpaper**, **Neon** (HD) | Approved, not built | See [styles/](styles/README.md) |
 | **Version 2** of all three live styles | Approved, not built | See [version-2.md](styles/version-2.md) |
 
-In Pop art, a poster pops up for 1.5 seconds on a big moment. In Pub board game, it's a painted sign on chains. Neither blocks taps, and people who turn off motion on their phone see them without movement. How styles are built is in [THEMES.md](THEMES.md). All artwork is original.
+In Pop art, a poster pops up for 1.5 seconds on a big moment. In Pub board game, it's a painted sign on chains. In Deck of cards, it's a card turning over. None of them blocks taps, and people who turn off motion on their phone see them without movement. How styles are built is in [THEMES.md](THEMES.md). All artwork is original.
 
 ### Depth: light for now
 

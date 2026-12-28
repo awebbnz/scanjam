@@ -2,7 +2,8 @@
 // folder, and nowhere else, so shared parts are built once and look right in every style.
 import { html, nothing } from 'lit-html';
 import { badge, iconArt } from '../ui/badges.js';
-import { heading, helpButton, pubSign } from '../ui/parts.js';
+import { look } from '../ui/paper.js';
+import { heading, helpButton, kingCard, pubSign } from '../ui/parts.js';
 
 export { badge, heading, iconArt };
 export { hideSplash, splash } from '../ui/splash.js'; // the pop-up poster for a big moment
@@ -67,10 +68,11 @@ export const clock = (ms) => html`<div class="clock" style="animation-duration:$
 /** The end of every game: art, who won, the final scores, a note if there is one, and what next. */
 export const winnerScreen = ({ name, champion = 'Champion', pub, art, winner, order, scores, players, me, isHost, command, note }) => {
   const ranked = [...order].sort((a, b) => (b === winner) - (a === winner) || scores[b] - scores[a]);
+  const title = winner === me ? 'You win!' : `${nameOf(players, winner)} wins!`;
   return html`<main class="screen pink">
     ${gameBar(name, pub)}
-    <div class="pigs solo">${art}</div>
-    <div class="plaque">${heading(winner === me ? 'You win!' : `${nameOf(players, winner)} wins!`, 'huge fit', 'status')}
+    ${look() === 'cards' ? kingCard(art, title) : html`<div class="pigs solo">${art}</div>`}
+    <div class="plaque">${look() === 'cards' ? nothing : heading(title, 'huge fit', 'status')}
     <p class="centre">${champion} of ${pub}</p></div>
     <ol class="card ranks">${ranked.map((id, i) => html`<li>
       <b>${i + 1}</b>${badge(players.find((p) => p.id === id) ?? { name: '?', hex: '#fff' })}

@@ -12,9 +12,10 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in three styles: Pop art, Pub board game and Plain. Nothing is half-built.
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in three styles: Pop art, Pub board game and Plain. Nothing on `main` is half-built.
+- **Waiting for Aidan**: the **Deck of cards** style is built in all three games on the branch `claude/deck-of-cards-style`. It isn't live. Aidan needs to approve the parts marked "Proposed" in [styles/cards.md](styles/cards.md), then it can be merged to `main`.
 - **Also next**: play Spoof and One More Round on real phones (see [Next](#next)).
-- **Next to build**: the **deck of cards** style, from [styles/cards.md](styles/cards.md). Six styles are approved: three new, and a version 2 of each live one. The order and shared work are in [styles/README.md](styles/README.md).
+- **Next to build**: version 2 of Plain, from [styles/version-2.md](styles/version-2.md#plain). Five approved styles are left: two new, and a version 2 of each live one. The order and shared work are in [styles/README.md](styles/README.md).
 
 ## How it fits together
 
@@ -62,10 +63,10 @@ Built once, and right in every style. Import from `src/kit/index.js`.
 | `howItWorks(steps)` | The steps of a game in its rules: a picture, a title and a line each |
 | `coach(title, text)` | The card that explains what's happening |
 | `clock(ms)` | A bar that runs down |
-| `splash({ lines, note, tone })`, `hideSplash()` | The pop-up poster. Tones: mini, small, good, great, bad, awful. A poster in Pop art, a hanging sign in Pub board game (none for mini), nothing in Plain |
+| `splash({ lines, note, tone })`, `hideSplash()` | The pop-up poster. Tones: mini, small, good, great, bad, awful. A poster in Pop art, a hanging sign in Pub board game (none for mini), a card turning over in Deck of cards, nothing in Plain |
 | `winnerScreen({ ... })` | The end of every game. `note` adds a line under the scores |
 | `iconArt(icon)` | Just a player's icon, or nothing if theirs is their initial |
-| `badge(player)`, `nameOf(players, id)` | A player's piece (a disc, or a pawn in Pub board game) and name |
+| `badge(player)`, `nameOf(players, id)` | A player's piece (a disc, a pawn in Pub board game, or a small card in Deck of cards) and name |
 | `calm.matches` | True when the phone asks for less motion |
 | `remembered(key)` | One small thing to remember on this phone |
 
@@ -113,11 +114,12 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 - Spoof with real people: the time limits, how fast the cups lift, and whether it feels like more than luck.
 - One More Round with real people: whether 15 seconds is enough to pick, 5 is enough to read the reveal, and the calls get used.
 - Pub board game on a real, older phone. In a test browser slowed six times it kept to 60 frames a second, but that isn't a phone.
+- Deck of cards on a real, older phone: whether the rules scroll smoothly, and whether the QR code scans from the screen. A computer reads the code from a picture of the lobby at all three sizes.
 - Paper depth is set to light. Going deeper waits for a test on real phones (see DESIGN.md).
 
 ## Next
 
-1. **Build the deck of cards style.** Start with [styles/README.md](styles/README.md), then [styles/cards.md](styles/cards.md). Parts marked "Proposed" need Aidan to see them before release.
+1. **Finish the deck of cards style**: make any changes Aidan asks for, merge the branch, delete its code from the mock-ups unless neon still uses it, and update the pages that say it isn't live.
 2. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
 3. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
 

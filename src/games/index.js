@@ -7,6 +7,7 @@
 //   shakes              true if shaking the phone does something, to offer the choice under ?
 //   themes              the styles it has artwork for, best first. See src/themes.js
 //   colour              the background of its card, such as 'var(--green)'
+//   suit                heart, diamond, club or spade, for the corners of its cards in the deck of cards style
 //   modes               [{ id, name, blurb }], at least one: the game types. With only one, the launcher skips that step
 //   settings(mode, length, players)     -> whatever length means here, such as { target }
 //   tag(settings)                       -> a few words on that, such as 'Race to 100'

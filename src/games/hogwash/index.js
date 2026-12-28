@@ -7,8 +7,9 @@ export const hogwash = {
   blurb: 'Score how two pigs land. Stop before they wipe you out.',
   tags: ['4 ways to play'],
   shakes: true,
-  themes: ['pop', 'pub', 'plain'],
+  themes: ['pop', 'pub', 'plain', 'cards'],
   colour: 'var(--green)',
+  suit: 'heart',
   min: MIN_PLAYERS,
   max: MAX_PLAYERS,
   modes, // [{ id, name, blurb }]: the host picks one, then everyone sees its guide

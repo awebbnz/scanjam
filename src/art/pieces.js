@@ -4,6 +4,8 @@
 import { html, svg } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { look } from '../ui/paper.js';
+import { COURT_DEFS } from './court.js';
+import { courtCoin, courtCup, courtJar, courtPile } from './court-pieces.js';
 import { CUP_DEFS } from './cups.js';
 import { paperCoin, paperCup, paperJar, paperPile } from './paper-pieces.js';
 import { VARNISH } from './wood-pigs.js';
@@ -16,7 +18,7 @@ const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="t
   <linearGradient id="coin-edge">${stops([[0, '#8d6019'], [0.3, '#ffe9a0'], [0.6, '#d3a03d'], [1, '#6b440c']])}</linearGradient>
   <linearGradient id="jar-glass">${stops([[0, '#eafff6', 0.55], [0.2, '#fff', 0.12], [0.8, '#fff', 0.08], [1, '#dffcf0', 0.5]])}</linearGradient>
   <linearGradient id="cup-gold">${stops([[0, '#7d5313'], [0.22, '#fff3bd'], [0.45, '#dfb14f'], [0.78, '#a87824'], [1, '#5e3c09']])}</linearGradient>
-  ${VARNISH}${CUP_DEFS}</defs></svg>`;
+  ${VARNISH}${CUP_DEFS}${COURT_DEFS}</defs></svg>`;
 export const hangPieces = () => document.body.insertAdjacentHTML('afterbegin', DEFS);
 
 const BODY = 'M22 36c2 14-2 21-13 28-3 2-4 5-4 8 0 5 11 8 25 8s25-3 25-8c0-3-1-6-4-8-11-7-15-14-13-28z';
@@ -31,6 +33,7 @@ const drawn = (cls, box, art) => html`${unsafeHTML(`<svg class="${cls}" viewBox=
 /** Styles with their own drawings. Every other style uses the varnished ones below. */
 const OWN = {
   pop: { coin: (text) => drawn('coin', '-4 -4 72 74', paperCoin(text)), pile: paperPile, jar: paperJar, cup: paperCup },
+  cards: { coin: (text) => drawn('coin', '0 0 62 62', courtCoin(text)), pile: courtPile, jar: courtJar, cup: courtCup },
 };
 const own = () => OWN[look()];
 

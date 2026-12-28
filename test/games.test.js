@@ -24,6 +24,7 @@ describe.each(Object.values(games))('$name', (game) => {
     expect(game.min).toBeGreaterThanOrEqual(2);
     expect(game.max).toBeLessThanOrEqual(MAX_PLAYERS);
     expect(game.themes.length && game.themes.every(isTheme)).toBe(true);
+    if (game.themes.includes('cards')) expect(game.suit).toMatch(/^(heart|diamond|club|spade)$/);
     expect(game.modes.every((m) => m.id && m.name && m.blurb)).toBe(true);
   });
 
@@ -90,6 +91,8 @@ describe('styles', () => {
     expect(themeFor('pop', games['one-more-round'])).toBe('pop');
     expect(themeFor('plain', games['one-more-round'])).toBe('plain');
     expect(themeFor('pub', games.hogwash)).toBe('pub');
+    expect(themeFor('cards', games.spoof)).toBe('cards');
+    expect(themeFor('cards', games.sample)).toBe('plain');
   });
 });
 

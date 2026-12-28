@@ -1,6 +1,7 @@
 // The poster that fills the screen when a roll lands: layers of cut paper that pop up one after
-// another. In the pub board game look it's a painted sign on chains. Plain has neither. It never takes taps, so the game underneath stays usable, and it is
+// another. In the pub board game look it's a painted sign on chains, and in the deck of cards look a card turns over. Plain has none. It never takes taps, so the game underneath stays usable, and it is
 // hidden from screen readers because the headline already says the same thing.
+import { bigCrown, jester } from '../art/court-cards.js';
 import { look, rays, star } from './paper.js';
 
 const FULL_MS = 1500; // matches .splash in pop.css
@@ -39,7 +40,7 @@ const cutLine = (tag, text) => el(tag, 'cut', ...text.split(' ').flatMap((word, 
 
 /** lines: the big words. note: the points underneath. tone: one of TONES. */
 export function splash({ lines, note = '', tone }) {
-  const show = { pop: poster, pub: sign }[look()];
+  const show = { pop: poster, pub: sign, cards: turnedCard }[look()];
   if (!show) return;
   hideSplash();
   const mini = tone === 'mini';
@@ -53,6 +54,20 @@ export function splash({ lines, note = '', tone }) {
 function sign({ lines, note, tone }) {
   const board = el('div', `sign ${tone === 'bad' || tone === 'awful' ? 'red' : ''}`, el('h1', '', ...lines.flatMap((text, i) => [...(i ? [el('br', '')] : []), text]), ...(note ? [el('em', '', note)] : [])));
   const holder = el('div', `splash hung ${tone}`, board);
+  holder.setAttribute('aria-hidden', 'true');
+  return holder;
+}
+
+/** Deck of cards: a card turns over. Good news is a court card, the best is an ace, and bad news is the joker. */
+function turnedCard({ lines, note, tone, mini }) {
+  const bad = tone === 'bad' || tone === 'awful';
+  const card = (letter, ...inside) => el('div', 'turn', el('div', 'over', el('i', '', letter), el('i', '', letter), ...inside), el('div', 'under'));
+  const words = () => el('b', '', ...lines.flatMap((text, i) => [...(i ? [el('br', '')] : []), text]));
+  const points = () => (note ? [el('em', '', note)] : []);
+  const picture = () => { if (tone === 'great') return el('span', 'ace'); const holder = el('span', ''); holder.innerHTML = bad ? jester : bigCrown; return holder.firstChild; };
+  const holder = el('div', `splash turned ${tone}`, ...(mini ? [card('2', words())]
+    : tone === 'small' ? [card('5', words()), card('5', ...points())]
+      : [card(bad ? 'J' : tone === 'great' ? 'A' : 'K', picture(), words(), ...points())]));
   holder.setAttribute('aria-hidden', 'true');
   return holder;
 }

@@ -2,11 +2,11 @@
 
 What every new style has to cover. Read this with the style's own page. [THEMES.md](../THEMES.md) holds the rules, and this is the work.
 
-Aidan approved all six on 28 December 2026. None is built.
+Aidan approved the look of all six on 28 December 2026. Deck of cards is built on a branch and waits for approval of its new parts. The rest aren't started.
 
 | Order | Style | Page | Size of the job |
 |---|---|---|---|
-| 1 | Deck of cards | [cards.md](cards.md) | Large: a new style |
+| 1 | Deck of cards | [cards.md](cards.md) | Built, not live |
 | 2 | Plain, version 2 | [version-2.md](version-2.md#plain) | Small |
 | 3 | Pub board game, version 2 | [version-2.md](version-2.md#pub-board-game) | Medium: new materials on the same parts |
 | 4 | Pop art, version 2 | [version-2.md](version-2.md#pop-art) | Large: every drawing changes |
@@ -50,7 +50,7 @@ The mock-up is the source for exact values: colours, shadows and sizes are in th
 - **One More Round**: `.pubcard` (front, warning, back), `.spaces`, `.stash`, `.tickets`, `.mats`, `.mat`, `.deal`, `.fan`.
 - **Spoof**: `.numbers` (free, `.said`, `.cant`, chosen), `.hides`, `.reads`, `.cups`, `.readit`, `.sofar`.
 
-`src/pub.css` covers all of these. Use it as the checklist, rule by rule.
+`src/pub.css` and `src/cards.css` cover all of these. Use them as the checklist, rule by rule.
 
 ## Every drawing
 
@@ -59,12 +59,13 @@ The mock-up is the source for exact values: colours, shadows and sizes are in th
 | Player's piece, including lying down when out | `PIECES` in `src/ui/badges.js` | A coloured disc |
 | Pigs: `feet`, `back`, `nose`, `cheek`, `sideSpot`, `sidePlain`, in pink and peach | `STYLED` in `src/art/pigs.js` | Plain pigs |
 | Cup, and 0 to 3 coins under it | `STYLES` in `src/art/cups.js` | Plain |
-| Coin, coin pile, tip jar, winner's cup | `src/art/pieces.js` | The pub's drawings |
-| Ten card pictures, card back | `src/art/pub-cards.js` | The pub's drawings |
+| Coin, coin pile, tip jar, winner's cup | `OWN` in `src/art/pieces.js` | The pub's drawings |
+| Ten card pictures, card back | `OWN` in `src/art/pub-cards.js` | The pub's drawings |
+| Each game's cover in the list | `src/art/covers.js` | The game's `art()` |
 | Pop-up for a big moment, six tones | `splash()` in `src/ui/splash.js` | None |
 | Picture in the style picker | `.peek.<id>`, next to `.peek.pub` | None |
 
-`pieces.js` and `pub-cards.js` choose with `isPaper()`, which only means "is it Pop art". With a fourth style that needs its own drawings, replace that with a lookup by `look()`, as `cups.js` does. Do this first, on its own, and check that no existing screen changes.
+Each of these looks up the style showing with `look()`, so a new style adds one entry.
 
 ## Small phones
 
@@ -75,7 +76,7 @@ The mock-ups fit 390x844. At smaller sizes they run too tall (for example, the c
 These are for a new style. A version 2 keeps its id and its place in each game, so skip step 3 except for fonts, and compare every screen with the live one.
 
 1. Branch. Run the mock-up and look at the style's four screens.
-2. Swap `isPaper()` for a lookup by style, with before and after pictures of the three live styles.
+2. Save pictures of the live styles with `node scripts/screens.mjs <folder> pop,pub,cards,plain`, to compare with after any change to shared parts.
 3. Add the fonts to `package.json`. Add the entry to `THEMES`, the stylesheet, the import and `.peek`. Leave its id out of each game's `themes` for now.
 4. Launcher screens, then shared play parts, at all three sizes.
 5. Spoof, then One More Round, then Hogwash (it needs the most new art). Add the id to a game's `themes` once that game is finished.

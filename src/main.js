@@ -3,13 +3,17 @@ import '@fontsource-variable/nunito/wght.css';
 import '@fontsource/bangers/latin-400.css';
 import '@fontsource/bevan/latin-400.css';
 import '@fontsource/bitter/latin-700.css';
+import '@fontsource/abril-fatface/latin-400.css';
+import '@fontsource-variable/source-serif-4/wght.css';
 import './style.css';
 import './pop.css';
 import './pub.css';
+import './cards.css';
 import { html, nothing, render } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { games } from './games/index.js';
 import { pigSVG } from './art/pigs.js';
+import { cover } from './art/covers.js';
 import { missing } from './baseline.js';
 import { LENGTHS } from './lengths.js';
 import { HostRoom } from './net/host-room.js';
@@ -318,17 +322,17 @@ const pickScreen = (players, isHost) => {
   const list = Object.values(games);
   const several = list.length > 1;
   const choose = (game) => () => command('showModes', game.id);
-  const about = (game) => html`${game.art()}<h2>${game.name}</h2><p>${game.blurb}</p>
+  const about = (game) => html`${cover(game)}<h2>${game.name}</h2><p>${game.blurb}</p>
     <ul class="tags"><li>${game.min}–${game.max} players</li>${game.tags.map((t) => html`<li>${t}</li>`)}
     ${game.themes.includes(app.room.look) ? nothing : html`<li>${themeName(game.themes[0])} style</li>`}</ul>`;
   // One game gets a poster. Several become a list of cards, each one a button.
   const card = (game) => {
     const short = online < game.min;
     if (several && isHost) {
-      return html`<button class="game" style="--card:${game.colour}" aria-label="Choose ${game.name}" ?disabled=${short} @click=${choose(game)}>
+      return html`<button class="game" data-suit=${game.suit ?? 'spade'} data-letter=${game.name[0]} style="--card:${game.colour}" aria-label="Choose ${game.name}" ?disabled=${short} @click=${choose(game)}>
         ${about(game)}${short ? html`<span class="tag">Needs ${game.min} players</span>` : nothing}</button>`;
     }
-    return html`<section class="game" style="--card:${game.colour}">${about(game)}
+    return html`<section class="game" data-suit=${game.suit ?? 'spade'} data-letter=${game.name[0]} style="--card:${game.colour}">${about(game)}
       ${isHost ? html`<button class="btn" ?disabled=${short} @click=${choose(game)}>${short ? 'Waiting for players' : 'Choose'}</button>` : nothing}</section>`;
   };
   return html`<main class="screen yellow">
@@ -451,7 +455,7 @@ function draw() {
   // The host chooses the look for the whole pub. Outside one, use this phone's last choice. That
   // includes the join form: restyling it when the pub is found would move it under someone's finger.
   const inGame = app.room && ['modes', 'rules', 'game'].includes(app.room.screen) && games[app.room.choice?.game];
-  showTheme(themeFor(app.room?.look ?? load('look'), inGame));
+  showTheme(themeFor(app.room?.look ?? load('look'), inGame), inGame || undefined);
   render(html`${screen()}${connectionNotice()}`, document.getElementById('app'));
   const bg = document.querySelector('main.screen');
   if (bg) {

@@ -9,6 +9,10 @@ export const heading = (text, cls = '', role = nothing) => (isPaper()
   ? html`<h1 class="cut ${cls}" role=${role} aria-label=${text} style="--long:${Math.max(...text.split(' ').map((w) => w.length))}">${text.split(' ').map((word, i) => html`${i ? ' ' : ''}<span>${[...word].map((letter) => html`<i>${letter}</i>`)}</span>`)}</h1>`
   : html`<h1 class=${cls} role=${role}>${text}</h1>`);
 
+/** Deck of cards: the winner as a king, drawn both ways up. The copy is out of reach of screen readers. */
+export const kingCard = (art, title) => html`<div class="king" style="--chars:${Math.max(8, title.length)}">
+  <div class="way">${art}${heading(title, '', 'status')}</div><div class="way" aria-hidden="true">${art}<h1 data-text=${title}></h1></div></div>`;
+
 export const backButton = (label, onClick) => html`<button class="round" aria-label=${label} @click=${onClick}>
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>`;

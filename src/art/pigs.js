@@ -1,4 +1,5 @@
 import { look } from '../ui/paper.js';
+import { courtPig } from './court-pigs.js';
 import { paperPig } from './paper-pigs.js';
 import { woodPig } from './wood-pigs.js';
 
@@ -35,7 +36,7 @@ export const PIG_COLOURS = {
   peach: { base: '#ffc19a', dark: '#f28a4e' },
 };
 
-const STYLED = { pop: paperPig, pub: woodPig }; // every other style uses the plain pig below
+const STYLED = { pop: paperPig, pub: woodPig, cards: courtPig }; // every other style uses the plain pig below
 
 export function pigSVG(pose, colour = 'pink', attrs = 'width="100%"', style = look()) {
   if (STYLED[style]) return STYLED[style](pose, colour, attrs);
