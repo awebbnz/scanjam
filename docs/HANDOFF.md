@@ -11,9 +11,9 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Hogwash** and **One More Round**, both in all three styles: Pop art, Pub board game and Plain. Nothing is half-built.
-- **Spoof** is the next game. It's designed, with mock-ups, and **waiting for the owner's approval**. No game code is written. See [its page](games/spoof.md).
-- **Next**: get Spoof approved, then build it (see [Next](#next)). Playing One More Round on real phones can happen alongside.
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash** and **One More Round**, both in all three styles: Pop art, Pub board game and Plain.
+- **Spoof** is built in all three styles, on the branch `claude/confident-archimedes-hezuc7`. It goes live once that's merged to `main`. See [its page](games/spoof.md). Nothing is half-built.
+- **Next**: play Spoof and One More Round on real phones (see [Next](#next)).
 
 ## How it fits together
 
@@ -57,13 +57,18 @@ Built once, and right in every style. Import from `src/kit/index.js`.
 | `hangingSign(text, tone)` | A pub sign for a big moment, such as "Barred!" |
 | `scoreboard({ order, scores, players, me, active })` | Everyone's score, with whose move it is |
 | `heading(text, class)` | Big lettering |
+| `naming(players, me)` | Names in a sentence, with "You" for the reader: `name(id)`, `list(ids)` and `does(ids, 'goes', 'go')` |
+| `howItWorks(steps)` | The steps of a game in its rules: a picture, a title and a line each |
 | `coach(title, text)` | The card that explains what's happening |
 | `clock(ms)` | A bar that runs down |
 | `splash({ lines, note, tone })`, `hideSplash()` | The pop-up poster. Tones: mini, small, good, great, bad, awful. A poster in Pop art, a hanging sign in Pub board game (none for mini), nothing in Plain |
 | `winnerScreen({ ... })` | The end of every game. `note` adds a line under the scores |
+| `iconArt(icon)` | Just a player's icon, or nothing if theirs is their initial |
 | `badge(player)`, `nameOf(players, id)` | A player's piece (a disc, or a pawn in Pub board game) and name |
 | `calm.matches` | True when the phone asks for less motion |
 | `remembered(key)` | One small thing to remember on this phone |
+
+The `.board` class is the panel a game is played on, in every style.
 
 `view()` is also handed `tossPicker` (the tap or shake choice) and `shaking`. Mark the button a shake should press with `data-shake`, and set `shakes: true` in the game's `index.js` to offer the choice under ?.
 
@@ -79,7 +84,7 @@ Add a part to the kit when a second game needs it, not before. Still inside Hogw
 3. List it in `src/games/index.js`. The full contract is written there.
 4. Run `npm test`. `test/games.test.js` checks it automatically: every part exists, every group size and length works, junk from other phones is ignored, it can always be moved on, and it uses only shared parts.
 5. Add tests for its rules in `test/`, and one full game in `e2e/play.spec.js`.
-6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs, and `scripts/simulate-one-more-round.mjs` for choices made in secret.
+6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs, `scripts/simulate-one-more-round.mjs` for choices made in secret, and `scripts/simulate-spoof.mjs` for guesses made in turn.
 7. Check its screens at 375x553, 390x664 and 390x844 in every style it supports.
 
 **The sample game**, Lone Wolf, is a template and a test. It never reaches the live site. To see it, run `npm run dev` and add `?sample` to the address. It supports only Plain, to exercise a game that lacks the pub's style.
@@ -91,6 +96,7 @@ Add a part to the kit when a second game needs it, not before. Still inside Hogw
 - **Luck** comes from the `random` each rule is handed, never `Math.random()`. A test checks.
 - **Unchanged means the same object**: when an action does nothing, return the same state. A new object is sent to every phone.
 - **`waitingOn()`** drives the "has dropped out" message. Leave out anyone a deadline already covers.
+- **Shared styles load first.** A game's `style.css` loads after `pop.css` and `pub.css`, so moving a rule from it to `style.css` can change which one wins. Compare screens before and after.
 - **Late joiners** aren't in `order`. Their screen must still draw.
 - If the saved room's shape changes, raise `v` in `store('host', ...)` in `main.js` and where it's read.
 
@@ -103,37 +109,39 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 - How it plays on real phones: smoothness, shaking twice in a row, swiping the length, the 15-second bet window.
 - The phone check, on a browser that really is too old. It has only been tested by removing a feature from a current one.
 - Connections between different networks over a long evening. The free relays promise no uptime.
+- Spoof with real people: the time limits, how fast the cups lift, and whether it feels like more than luck.
 - One More Round with real people: whether 15 seconds is enough to pick, 5 is enough to read the reveal, and the calls get used.
 - Pub board game on a real, older phone. In a test browser slowed six times it kept to 60 frames a second, but that isn't a phone.
 - Paper depth is set to light. Going deeper waits for a test on real phones (see DESIGN.md).
 
 ## Next
 
-1. **Get Spoof approved**: [its page](games/spoof.md) and the mock-ups it links to. The decisions to make are listed at the top of the page. The upturned cup is chosen. Whether it carries the player's icon is still open.
-2. **Build it** by following [Adding a game](#adding-a-game), in all three styles. Its page says what moves to the kit and what art is new.
-3. **Point `scripts/simulate-spoof.mjs` at the real rules** once they exist. For now it has its own small copy.
-4. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
+1. **Merge Spoof to `main`** when the owner is ready. That publishes it.
+2. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
+3. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
 
 ### Reusing what's there
 
 | Already made | Where | Could suit |
 |---|---|---|
-| Coins, coin pile, tip jar, winner's cup, in every style | `src/art/pieces.js` | Spoof, or any game with a pot |
+| Coins, coin pile, tip jar, winner's cup, in every style | `src/art/pieces.js` | Any game with a pot |
+| Upturned cups in a player's colour and icon, with 0 to 3 coins under them | `src/art/cups.js` | Liar's Dice |
+| Taking turns to guess, each number only once | `src/games/spoof/` (`.numbers`) | Closest Wins |
 | Pigs in six poses and two colours, in every style | `src/art/pigs.js` | Pig Racing |
 | Printed cards with ten pictures, and a card back | `src/art/pub-cards.js` | Any card game |
-| Secret picks against a clock, with the reveal once everyone's in | `src/games/one-more-round/rules.js` (`picks`, `visible`, `deadline`) | Spoof, Closest Wins, Most Likely To |
+| Secret picks against a clock, with the reveal once everyone's in | `src/games/one-more-round/rules.js` (`picks`, `visible`, `deadline`) | Closest Wins, Most Likely To |
 | Bets with a time limit | `src/games/hogwash/rules.js` (Pork Scratchings) | Pig Racing, Liar's Dice |
 
 Dice haven't been drawn yet. Liar's Dice would need them in each style.
 
 ## Games to consider
 
-Suggested on 27 December 2026, ranked by how well they fit: one decision per turn, secrets kept on each phone, and a big shared reveal. How fun they are is untested until people play. One More Round is built and Spoof is designed. The rest are only ideas.
+Suggested on 27 December 2026, ranked by how well they fit: one decision per turn, secrets kept on each phone, and a big shared reveal. How fun they are is untested until people play. One More Round and Spoof are built. The rest are only ideas.
 
 | Game | How it works | What keeps everyone involved | Notes |
 |---|---|---|---|
 | **1. One More Round** (push your luck) | Everyone secretly picks: stay for one more, or go home with their coins | Everyone decides at once, so nobody waits | Built |
-| **2. Spoof** (traditional pub game) | Everyone hides 0 to 3 coins, then takes turns guessing the total. The exact or closest guess wins | Every guess gives away a clue. Rounds take about a minute | Chosen on 28 December 2026. [Designed](games/spoof.md), waiting for approval |
+| **2. Spoof** (traditional pub game) | Everyone hides 0 to 3 coins, then takes turns guessing the total. The exact or closest guess wins | Every guess gives away a clue. Rounds take about a minute | Built |
 | **3. Pig Racing** | Back a pig, then watch the race one move at a time. Switch or double your bet at halfway | Everyone watches the same race | Reuses the pigs and the betting. |
 | **4. Liar's Dice** (traditional) | Roll hidden dice, then take turns raising a bid such as "five 4s", or call the last player a liar | Anyone could be caught next. Players who are out can bet on who's lying | Keep it short, because people get knocked out |
 | **5. Closest Wins** | Everyone guesses a number, such as "how many pubs are in the UK?", then bets on whose guess is closest | You can win without knowing the answer | Needs a good supply of checked questions. Wits & Wagers is a published game like this, so use our own name, wording and art |

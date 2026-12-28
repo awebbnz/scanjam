@@ -1,6 +1,5 @@
 /* One More Round's layout, in Plain. src/pub.css adds the wood, leather and brass, and src/pop.css the cut paper. */
-.board { background: #17463a; color: #fff; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
-.board .mid { font-size: 27px; text-wrap: balance; } .board p { font-size: 16px; line-height: 1.3; }
+.board .mid { font-size: 27px; text-wrap: balance; }
 .deal { display: flex; justify-content: center; align-items: center; gap: 20px; --w: min(150px, 18.5vh); }
 .deal .back { --w: min(112px, 14vh); rotate: -3deg; } .deal .dealt { rotate: 2deg; }
 .pairs { gap: 6px; padding-bottom: 12px; --w: min(134px, 18vh); } .pairs > :first-child { rotate: -6deg; } .pairs > :last-child { rotate: 5deg; translate: 0 8px; }
@@ -31,19 +30,16 @@
 .mat[aria-pressed=true] { outline: 5px solid var(--ink); outline-offset: 2px; }
 
 .fan { display: flex; justify-content: center; padding: 8px 0; } .fan > :first-child { rotate: -8deg; } .fan > :last-child { rotate: 7deg; margin-left: -20px; }
-.how { display: flex; flex-direction: column; gap: 12px; }
-.how li { display: grid; grid-template-columns: 58px 1fr; gap: 14px; align-items: center; } .how li > :first-child { justify-self: center; } .how .jar { width: 50px; }
-.guide .how h2 { font-size: 20px; padding: 0 0 2px; } .how p { line-height: 1.3; }
 
 @media (max-height: 700px) {
-  .board { padding: 10px; gap: 8px; } .deal { --w: 120px; } .deal .back { --w: 88px; } .board .mid { font-size: 23px; }
+  .deal { --w: 120px; } .deal .back { --w: 88px; } .board .mid { font-size: 23px; }
   .spaces { gap: 5px; } .spaces li { width: 40px; height: 40px; } .spaces .on { border-width: 3px; }
   .stash svg { height: 42px; } .stash dd { font-size: 27px; }
   .mat { width: 108px; height: 108px; padding: 12px; } .mat b { font-size: 15px; } .mats { padding-top: 8px; } .call h2 { font-size: 20px; }
   .tickets { gap: 8px; } .tickets:not(.many) li { flex-direction: row; min-width: 0; padding: 5px 8px; } .tickets:not(.many) .dot { width: 34px; height: 34px; } .tickets:not(.many) .coin { width: 40px; } .tickets li span { display: none; } .pairs { --w: 108px; }
 }
 @media (max-height: 600px) { /* the smallest phones: everything on one line that can be */
-  main:has(.whosin) { gap: 7px; } .board { padding: 8px 10px; gap: 6px; } .spaces h2 { display: none; } .spaces li { width: 36px; height: 36px; }
+  main:has(.whosin) { gap: 7px; } .spaces h2 { display: none; } .spaces li { width: 36px; height: 36px; }
   .deal { --w: 104px; } .deal .back { --w: 74px; } .pairs { --w: 88px; padding-bottom: 8px; } .deal .pubcard { aspect-ratio: 25 / 30; }
   .stash > div { display: flex; } .stash svg { width: 30px; height: 28px; } .stash dt, .stash dd { align-self: center; } .stash dd { font-size: 23px; }
   .mats { gap: 10px; } .mat { flex: 1; height: 54px; padding: 4px; border-radius: 14px; box-shadow: inset 0 0 0 3px var(--mat); }

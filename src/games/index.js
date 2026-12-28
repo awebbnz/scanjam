@@ -7,7 +7,7 @@
 //   shakes              true if shaking the phone does something, to offer the choice under ?
 //   themes              the styles it has artwork for, best first. See src/themes.js
 //   colour              the background of its card, such as 'var(--green)'
-//   modes               [{ id, name, blurb }], at least one: the game types
+//   modes               [{ id, name, blurb }], at least one: the game types. With only one, the launcher skips that step
 //   settings(mode, length, players)     -> whatever length means here, such as { target }
 //   tag(settings)                       -> a few words on that, such as 'Race to 100'
 // Rules. Pure functions: they return a new state, or the same one if nothing happened.
@@ -26,8 +26,9 @@
 import { hogwash } from './hogwash/index.js';
 import { oneMoreRound } from './one-more-round/index.js';
 import { sample } from './sample/index.js';
+import { spoof } from './spoof/index.js';
 
 // The sample is a template and a test of the launcher. Add ?sample to the address in `npm run dev`.
 const withSample = import.meta.env?.DEV && globalThis.location?.search === '?sample';
 
-export const games = Object.fromEntries([hogwash, oneMoreRound, ...(withSample ? [sample] : [])].map((game) => [game.id, game]));
+export const games = Object.fromEntries([hogwash, oneMoreRound, spoof, ...(withSample ? [sample] : [])].map((game) => [game.id, game]));

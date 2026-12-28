@@ -97,6 +97,16 @@
   .pubcard.back { background: repeating-linear-gradient(45deg, #ecc97880 0 1.5px, transparent 1.5px 9px), repeating-linear-gradient(-45deg, #ecc97880 0 1.5px, transparent 1.5px 9px), #6d1c1b; box-shadow: 0 1px 0 #cdb88c, 0 3px 0 #b8a176, 0 5px 0 #e6d5b0, 0 7px 0 #b8a176, 0 9px 0 #9c8559, 0 14px 14px #0008; }
   .back i { box-shadow: 0 0 0 3px #6d1c1b, 0 0 0 5px var(--gold); }
 
+  /* Spoof: brass number plates, and coins to hide on cards */
+  .spoof .board h1 { font-size: 23px; } .sofar { color: var(--gold); text-shadow: 0 2px 3px #0009; }
+  .numbers > * { background: var(--brass); box-shadow: var(--brass-edge); color: #34210a; border-radius: 8px; font-size: 20px; text-shadow: 0 1px 0 #fff4c8bf; }
+  .numbers .said { background: linear-gradient(#ffffff59, transparent 45%, #0000002e), var(--who); font-size: 17px; text-shadow: none; }
+  .numbers .cant { background: #0003; box-shadow: inset 0 1px 3px #0009; color: #f6d88f8c; text-shadow: none; }
+  .numbers [aria-pressed=true] { background: var(--brass); outline: 4px solid #fff6d8; outline-offset: 1px; } .how .numbers > * { background: var(--brass); }
+  .hides button, .reads button { background: var(--sheet); box-shadow: var(--sheet-edge); color: #2b1a12; border-radius: 10px; font-size: 24px; }
+  .reads button { font-size: 21px; } .reads [aria-pressed=true] { background: #1b466e; color: #fffaf0; box-shadow: inset 0 0 0 2px #fffaf0, 0 2px 0 #0d2a45; }
+  .cups .plus { background: var(--brass); box-shadow: var(--brass-edge); color: #34210a; font-size: 15px; } .cups b { font-size: 15px; } .readit h2 { font-size: 18px; }
+
   /* Hogwash: scores on brass, pigs on a leather mat, bets on beer mats */
   .scores li { background: var(--brass); color: #34210a; border-radius: 6px; box-shadow: var(--brass-edge); } .scores b { font-size: 21px; }
   .scores .active { background: var(--sheet); color: var(--red); box-shadow: 0 0 0 3px var(--gold), 0 0 14px 4px #ffe9a080; }
@@ -132,9 +142,10 @@
     .sign { margin-top: 18px; padding: 5px; } .sign h1 { font-size: 22px; padding: 7px 16px; } .sign.red h1 { font-size: 36px; } .bar span { font-size: 16px; padding-block: 7px 8px; }
     .whosin + .sign { margin-top: 2px; } .whosin + .sign::before, .whosin + .sign::after { display: none; } .cup { width: 14vh; } .pigs.solo { padding: 0; } .guide h1 { font-size: 26px; } .carousel button { height: 52px; }
     .ranks .pawn { height: 34px; } .ranks li { min-height: 40px; } .actions { gap: 12px; padding-top: 10px; }
+    .spoof .board h1 { font-size: 21px; } .crowded .whosin .pawn { height: 38px; }
   }
 }
-@media (max-height: 600px) { [data-look=pub] { .whosin .pawn { height: 34px; } .board { padding: 14px; } .mat { border-radius: 14px; box-shadow: inset 0 0 0 4px #fdf3dc, inset 0 0 0 6px var(--mat), 0 2px 0 #9c8559; } .sign.red h1 { font-size: 30px; } .sign { margin-top: 8px; } .people li .pawn { height: 38px; } .btn { min-height: 50px; } } }
+@media (max-height: 600px) { [data-look=pub] { .whosin .pawn { height: 34px; } .board { padding: 14px; } .mat { border-radius: 14px; box-shadow: inset 0 0 0 4px #fdf3dc, inset 0 0 0 6px var(--mat), 0 2px 0 #9c8559; } .sign.red h1 { font-size: 30px; } .sign { margin-top: 8px; } .people li .pawn { height: 38px; } .btn { min-height: 50px; } .crowded .whosin .pawn { height: 30px; } .spoof .board { padding: 13px; } } }
 @media (prefers-reduced-motion: no-preference) {
   [data-look=pub] .hung .sign, [data-look=pub] .sign.red { animation: drop-in .45s cubic-bezier(.3, 1.4, .5, 1); }
 }

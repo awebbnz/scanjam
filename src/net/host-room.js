@@ -82,8 +82,10 @@ export class HostRoom {
   /** The two steps before a game: which type, then its rules on everyone's phone. */
   showModes(gameId) {
     if (!Object.hasOwn(games, gameId)) return;
+    const { modes } = games[gameId];
     Object.assign(this.data, { screen: 'modes', choice: { game: gameId, mode: null }, game: null });
-    this.changed();
+    if (modes.length === 1) this.showRules(modes[0].id); // nothing to choose
+    else this.changed();
   }
 
   showRules(mode) {

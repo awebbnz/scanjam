@@ -1,18 +1,21 @@
 # Spoof
 
-Status: **designed, waiting for approval**, 28 December 2026. Nothing is built.
+Status: **built** in all three styles, 28 December 2026. Not yet played by real people or on real phones.
 
-**Chosen by the owner: coins hide under an upturned cup** in the player's colour. It was picked from seven designs as the easiest to read: hands, a glove and a cup ([Pop art](../mockups/spoof-hands-pop.jpg), [Pub board game](../mockups/spoof-hands-pub.jpg), [Plain](../mockups/spoof-hands-plain.jpg)), then the cup against four other covers ([Pop art](../mockups/spoof-covers-pop.jpg), [Pub board game](../mockups/spoof-covers-pub.jpg), [Plain](../mockups/spoof-covers-plain.jpg)).
+**The look, chosen by the owner**: coins hide under an upturned cup in the player's colour, with their icon printed straight on it.
 
-**Waiting for a choice: the player's icon on the cup.** None, printed on, or on a label: [Pop art](../mockups/spoof-icons-pop.jpg), [Pub board game](../mockups/spoof-icons-pub.jpg), [Plain](../mockups/spoof-icons-plain.jpg). Printed is suggested, and the other mock-ups show it.
+- The cup was picked from seven designs as the easiest to read: hands, a glove and a cup ([Pop art](../mockups/spoof-hands-pop.jpg), [Pub board game](../mockups/spoof-hands-pub.jpg), [Plain](../mockups/spoof-hands-plain.jpg)), then the cup against four other covers ([Pop art](../mockups/spoof-covers-pop.jpg), [Pub board game](../mockups/spoof-covers-pub.jpg), [Plain](../mockups/spoof-covers-plain.jpg)).
+- The icon was compared as none, printed and on a label: [Pop art](../mockups/spoof-icons-pop.jpg), [Pub board game](../mockups/spoof-icons-pub.jpg), [Plain](../mockups/spoof-icons-plain.jpg).
 
 ## In one sentence
 
 Everyone hides 0 to 3 coins, then takes turns to guess how many are hidden in all.
 
-## To approve
+## Decisions
 
-| # | Decision | Proposed | Instead of |
+All approved by the owner on 28 December 2026.
+
+| # | Decision | Chosen | Instead of |
 |---|---|---|---|
 | 1 | How you win | Points over a set number of rounds | The traditional knockout, where a right guess gets you out and the last one left loses. People who are out would have nothing to do |
 | 2 | Who guesses first | The leader first, last place last | Taking turns to start |
@@ -63,17 +66,17 @@ Bigger groups play fewer rounds because each has more guesses. The aim is about 
 
 ## Balance
 
-From `node scripts/simulate-spoof.mjs 10000`, at The usual length. The simulated players are guesses at how people behave, so this checks that nothing is badly wrong. It isn't a forecast.
+From `node scripts/simulate-spoof.mjs 10000`, which plays the game's real rules at The usual length. The simulated players are guesses at how people behave, so this checks that nothing is badly wrong. It isn't a forecast.
 
 | | 2 players | 3 players | 5 players | 8 players |
 |---|---|---|---|---|
 | Rounds where someone is spot on | 59% | 66% | 77% | 85% |
 | Someone's round pays nothing | 46% | 46% | 51% | 57% |
-| Reads that are right (25% by luck) | – | 45% | 45% | 40% |
+| Reads that are right (25% by luck) | – | 45% | 44% | 39% |
 | Typical winning score | 22 | 21 | 18 | 14 |
-| Winner was in the lead before the last round | 69% | 59% | 48% | 35% |
-| Winner was in last place before the last round | 37% | 20% | 10% | 11% |
-| Points a round, guessing first / last | 1.7 / 2.3 | 1.3 / 2.0 | 0.9 / 1.3 | 0.6 / 0.8 |
+| Winner was in the lead before the last round | 70% | 58% | 48% | 35% |
+| Winner was in last place before the last round | 35% | 21% | 9% | 12% |
+| Points a round, guessing first / last | 1.7 / 2.3 | 1.3 / 2.0 | 0.9 / 1.3 | 0.7 / 0.8 |
 | Games level at the end | 3% | 5% | 7% | 7% |
 
 Level scores count for both the lead and last place, so those rows can overlap.
@@ -105,11 +108,12 @@ Hide, your guess, someone else's guess with the read below it, the cups lifting,
 - **One board of numbers** does several jobs: it's where you guess, and where everyone sees which numbers have gone and who took them, in that player's colour and icon.
 - **Guessing takes two taps**: a number, then "Say 8". A slip can't be taken back, so it shouldn't be one tap.
 - **Everyone along the top is in guessing order.**
-- The mock-ups use the game's real styles and shared parts. All 90 combinations checked fit without scrolling: the five screens, with 5 and 8 players, in three styles, at 375x553, 390x664 and 390x844. Every button is at least 44px.
+- Pictures, drawn by the real game: [Pop art](../mockups/spoof-1-pop.jpg), [Pub board game](../mockups/spoof-2-pub.jpg), [Plain](../mockups/spoof-3-plain.jpg), [eight players on the smallest phone](../mockups/spoof-4-eight-players.jpg), [card and rules](../mockups/spoof-5-rules.jpg).
+- `node docs/mockups/spoof-mockups.mjs` draws them again and checks 567 combinations: nine moments, 2 to 8 players, three styles, at 375x553, 390x664 and 390x844. All fit without scrolling, apart from the shared winner screen, which scrolls when the list is long. Every button is at least 44px.
+- To open one, run `npm run dev` and go to `/docs/mockups/spoof-mockups.html?screen=guess&look=pub&players=8`.
+- With 8 players on the smallest phone, icons on lifted cups are tiny.
 
-To draw them again: `node docs/mockups/spoof-mockups.mjs`. To open one, run `npm run dev` and go to `/docs/mockups/spoof-mockups.html?screen=guess&look=pub&players=8`.
-
-## How it would be built
+## How it's built
 
 - **Phases**: `hiding`, `guessing`, `result`, `over`. The cups lifting one by one is only drawing: the result is already decided.
 - **Time limits**: 10 seconds to hide, 15 to guess. The next round starts when everyone taps the button, or after 20 seconds.
@@ -117,9 +121,15 @@ To draw them again: `node docs/mockups/spoof-mockups.mjs`. To open one, run `npm
 - **Someone removed mid-round**: their coins still count, so nobody's guess is spoilt. If they guessed first, that round's reads are void.
 - **Secrets**: until the cups lift, `visible()` hides everyone else's coins and reads, and says only that they've chosen. The total isn't sent either.
 - **Late joiners** watch until the next game.
-- **To the kit**: nothing has to move. The read is a row of four buttons, unlike Hogwash's bets.
-- **New art**: the cup, down or lifted with 0 to 3 coins, in `src/art`, in every style. The drawings in `docs/mockups/spoof-hands.js` are a starting point. They have their own bolder coin, because the ones in `pieces.js` get lost at this size. The icon shapes are in `src/ui/badges.js`, which will need to share them.
+- **Lifting the cups** is held in `view.js` (`lift`). Scores along the top stay as they were until the last cup is up. A phone opened or reloaded after that goes straight to the result, and so does one that asks for less motion.
+- **Art**: `src/art/cups.js`. It has its own bolder coin, because the ones in `pieces.js` get lost at this size.
 - **The winners' cups slide aside** on the result screen, so the points never cover an icon.
 - **Pop-ups**: one `splash()` when someone is spot on.
+
+## Watch for, with real people
+
+- Whether 10 seconds to hide and 15 to guess feel right. Both are at the top of `rules.js`.
+- Whether 0.7 seconds a cup is too slow with 8 players.
+- Someone who has dropped out. Nobody has to press anything, but each round waits out their time: up to 10 seconds to hide, 5 to guess and 20 on the result. The host can only remove them from the lobby, as in One More Round.
 
 Spoof is a traditional game. The wording, scoring, read and art here are ours. Points are never called coins, so they can't be mixed up with the coins under the cups.

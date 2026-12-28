@@ -126,6 +126,14 @@ describe('playing', () => {
     room.startGame();
     expect(room.data.game.state).toMatchObject({ mode: 'wild', rollId: 0, order: ['p2', 'p1'] });
   });
+  it('goes straight to the rules of a game with only one type', () => {
+    const { room, join, last } = setup();
+    join('g1');
+    room.showModes('spoof');
+    expect(last('g1').room).toMatchObject({ screen: 'rules', choice: { game: 'spoof', mode: 'classic' } });
+    room.startGame();
+    expect(last('g1').room.game).toMatchObject({ id: 'spoof', state: { phase: 'hiding', round: 1 } });
+  });
   it('never sends the second pig before it is tossed', () => {
     const { room, join, last } = setup();
     join('g1');

@@ -2,7 +2,7 @@ import { html, nothing } from 'lit-html';
 import { keyed } from 'lit-html/directives/keyed.js';
 import { coin, coinPile, cup, tipJar } from '../../art/pieces.js';
 import { cardArt, cardBack, cardName, pubCard } from '../../art/pub-cards.js';
-import { badge, coach, countdownChoice, gameBar, hangingSign, heading, nameOf, whosIn, winnerScreen } from '../../kit/index.js';
+import { badge, coach, countdownChoice, gameBar, hangingSign, heading, howItWorks, naming, whosIn, winnerScreen } from '../../kit/index.js';
 import { callPays, HOLIDAY, MODES, pays, PICK_MS, upNext, WARNINGS } from './rules.js';
 import './style.css';
 
@@ -14,15 +14,7 @@ export const art = () => html`<div class="fan">${cardBack()}${pubCard('raffle', 
 const nightName = (g) => (g.contenders ? 'Extra night' : g.night === g.nights ? `Last night: pays ×${HOLIDAY}` : `Night ${g.night} of ${g.nights}`);
 
 export function view({ state: g, me, pub, players, isHost, act, command, openGuide }) {
-  const name = (id) => (id === me ? 'You' : nameOf(players, id));
-  /** "You, Mia and Tom": you first, then everyone else. A crowd is counted, not named. */
-  const list = (ids) => {
-    if (ids.length > 3) return ids.includes(me) ? `You and ${ids.length - 1} others` : `${ids.length} people`;
-    const names = [...ids].sort((a, b) => (b === me) - (a === me)).map(name);
-    return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
-  };
-  /** The right verb for that list: "Mia goes", "You go", "Mia and Tom go". */
-  const does = (ids, one, many) => `${list(ids)} ${ids.length === 1 && ids[0] !== me ? one : many}`;
+  const { name, does } = naming(players, me);
   const coins = (n) => `${n} ${n === 1 ? 'coin' : 'coins'}`;
 
   if (g.phase === 'over') {
@@ -163,16 +155,15 @@ export const tag = ({ nights }) => `${nights} nights`;
 export const guide = (mode, { nights }) => {
   const { twist } = ABOUT[mode];
   const { first, step, alone } = MODES[mode];
-  const row = (picture, title, text) => html`<li>${picture}<div><h2>${title}</h2><p>${text}</p></div></li>`;
   return html`<div class="guide">${heading(mode === 'classic' ? NAME : MODES[mode].name)}
     <p class="lead goal">${nights} nights at the pub. Take home the most coins to win.</p>
     ${twist ? html`<div class="card twist"><h2>${twist[0]}</h2><p>${twist[1]}</p></div>` : nothing}
-    <ul class="how">
-      ${row(pubCard('quiz', first, 'tiny'), 'Good news', `Everyone still in pockets coins: ${first} each, then ${first + step}, then ${first + 2 * step} and so on.`)}
-      ${row(pubCard('dog', null, 'tiny'), 'Warnings', 'If the same one comes up twice, everyone still in is barred. They lose that night’s coins.')}
-      ${row(badge({ name: 'You', hex: '#ff9ebd', icon: 2 }), 'Stay or go', 'After each card, everyone picks in secret. Go home and your pocket is safe. If you don’t pick in 15 seconds, you go home.')}
-      ${row(tipJar(18), 'Tip jar', alone ? 'It keeps growing until someone goes home alone.' : 'Good cards add tips too. Whoever goes home next takes the jar. Go together and you split it.')}
-    </ul>
+    ${howItWorks([
+        [pubCard('quiz', first, 'tiny'), 'Good news', `Everyone still in pockets coins: ${first} each, then ${first + step}, then ${first + 2 * step} and so on.`],
+        [pubCard('dog', null, 'tiny'), 'Warnings', 'If the same one comes up twice, everyone still in is barred. They lose that night’s coins.'],
+        [badge({ name: 'You', hex: '#ff9ebd', icon: 2 }), 'Stay or go', 'After each card, everyone picks in secret. Go home and your pocket is safe. If you don’t pick in 15 seconds, you go home.'],
+        [tipJar(18), 'Tip jar', alone ? 'It keeps growing until someone goes home alone.' : 'Good cards add tips too. Whoever goes home next takes the jar. Go together and you split it.'],
+    ])}
     <h2>Cab fare</h2><p>From the second night, players in the bottom half keep half their pocket if they’re barred.</p>
     <h2>Call the ending</h2><p>Once you’re home, guess whether the rest get barred or get home. A right guess wins coins, and a wrong one costs nothing.</p>
     <h2>The last night</h2><p>Everything pays ${HOLIDAY} times as much. If the lead is shared at the end, the leaders play one more night.</p></div>`;

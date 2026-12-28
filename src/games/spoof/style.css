@@ -1,0 +1,44 @@
+/* Spoof's layout, in Plain. src/pop.css and src/pub.css add their own looks. */
+.hider { display: block; overflow: visible; } .hide > .hider { width: min(190px, 25vh); align-self: center; } .pigs.solo .hider { width: min(170px, 20vh); }
+.spoof .board { gap: 10px; } .spoof .board h1 { font-size: 27px; }
+.numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.numbers > * { width: calc((100% - 30px) / 6); height: 48px; border-radius: 12px; background: #fff; color: #2a1230; font: 23px/1 var(--display); padding: 0; display: flex; align-items: center; justify-content: center; gap: 3px; }
+.numbers .said { background: var(--who); font-size: 19px; } .numbers .said svg { width: 17px; height: 17px; } .numbers .said small { font: 15px/1 var(--display); }
+.numbers .cant { background: #ffffff2e; color: #ffffffa6; text-decoration: line-through; }
+.numbers [aria-pressed=true] { background: var(--yellow); outline: 4px solid #fff; outline-offset: 1px; }
+.numbers.look > * { height: 38px; } /* nothing to press, so it can be shorter */
+
+.hides { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.hides button { background: #fff; color: #2a1230; border-radius: 16px; min-height: 96px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; font: 28px/1 var(--display); }
+.hides svg { width: 58px; height: 50px; overflow: visible; }
+
+/* The cups on the table: one row for up to five, then three or four across */
+.cups { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 6px; }
+.cups li { width: calc((100% - 18px) / 4); display: flex; flex-direction: column; align-items: center; font-size: 15px; line-height: 1.2; position: relative; }
+.cups:not(:has(> :nth-child(7))) li { width: calc((100% - 12px) / 3); }
+.cups:not(:has(> :nth-child(6))) { flex-wrap: nowrap; gap: 4px; } .cups:not(:has(> :nth-child(6))) li { flex: 1 1 0; width: auto; min-width: 0; }
+.cups .hider { width: 66px; } .cups:not(:has(> :nth-child(6))) .hider { width: 58px; } .cups:not(:has(> :nth-child(4))) .hider { width: 84px; }
+.cups b { font: 17px/1.15 var(--display); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cups .won .lid { translate: -20px 0; } /* makes room for the points */
+.cups .plus { position: absolute; top: 2px; right: -2px; background: var(--yellow); color: #2a1230; border-radius: 99px; padding: 3px 8px; font: 18px/1 var(--display); }
+.sofar { font: 46px/1 var(--display); }
+
+.readit { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; text-align: center; } .readit h2 { font-size: 21px; } .readit p { font-size: 16px; line-height: 1.25; }
+.reads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.reads button { min-height: 48px; border-radius: 12px; background: #f1ebf2; color: #2a1230; font: 25px/1 var(--display); }
+.reads [aria-pressed=true] { background: #2a1230; color: #fff; }
+
+.twocups { display: flex; justify-content: center; } .twocups .hider { width: 56px; }
+.how .hider { width: 58px; } [data-look] .how .numbers > * { width: 52px; flex: none; background-color: #ffd13b; }
+
+@media (max-height: 700px) {
+  .spoof .board h1 { font-size: 24px; } .numbers > * { height: 45px; } .hides button { min-height: 84px; } .sofar { font-size: 38px; }
+  .cups .hider, .cups:not(:has(> :nth-child(6))) .hider { width: 58px; } .cups:not(:has(> :nth-child(4))) .hider { width: 76px; } .crowded .numbers.look > * { height: 32px; }
+}
+@media (max-height: 600px) {
+  .spoof .board { gap: 6px; } .spoof .board h1 { font-size: 21px; } .numbers { gap: 5px; } .numbers > * { height: 44px; } .numbers.look > * { height: 32px; }
+  .cups { gap: 4px; } .cups .hider, .cups:not(:has(> :nth-child(6))) .hider { width: 50px; } .cups:not(:has(> :nth-child(4))) .hider { width: 64px; }
+  .readit { padding: 8px 12px; gap: 6px; } .sofar { font-size: 32px; } .spoof .whosin small { display: none; }
+  .crowded .board > .hint, .crowded .readit p { display: none; } .crowded .numbers.look { gap: 4px 6px; } .crowded .numbers.look > * { height: 26px; font-size: 17px; } .crowded .coach { padding: 6px 12px; } .crowded .coach h2 { font-size: 18px; padding: 0; } .crowded .coach p { font-size: 15px; line-height: 1.2; }
+  .crowded .cups .hider { width: 42px; } .crowded .cups b { font-size: 15px; } .crowded .cups li { line-height: 1.1; } .crowded .numbers:not(.look) { gap: 4px; } .crowded .board { gap: 4px; } .crowded .numbers:not(.look) > * { height: 44px; } .crowded .actions { padding-top: 4px; }
+}

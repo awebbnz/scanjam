@@ -341,6 +341,9 @@ const pickScreen = (players, isHost) => {
   </main>`;
 };
 
+const styleNote = (game) => (game.themes.includes(app.room.look) ? nothing
+  : html`<p class="card note">${game.name} doesn’t come in ${themeName(app.room.look)}, so every phone changes to ${themeName(game.themes[0])} for this game. Your pub’s style comes back afterwards.</p>`);
+
 const modesScreen = (players, isHost) => {
   const game = games[app.room.choice.game];
   const hostName = players.find((p) => p.id === app.room.hostId)?.name;
@@ -349,7 +352,7 @@ const modesScreen = (players, isHost) => {
   return html`<main class="screen yellow">
     ${topBar(app.room.pub, isHost ? backButton('Back to games', () => command('showGames')) : backButton('Leave the pub', leaveRoom))}
     ${heading(isHost ? 'Which game type?' : game.name)}
-    ${game.themes.includes(app.room.look) ? nothing : html`<p class="card note">${game.name} doesn’t come in ${themeName(app.room.look)}, so every phone changes to ${themeName(game.themes[0])} for this game. Your pub’s style comes back afterwards.</p>`}
+    ${styleNote(game)}
     <ul class="modes">${game.modes.map((m) => html`<li>${isHost
       ? html`<button class="card" @click=${() => command('showRules', m.id)}>${card(m)}</button>`
       : html`<div class="card">${card(m)}</div>`}</li>`)}</ul>
@@ -364,7 +367,8 @@ const rulesScreen = (players, isHost) => {
   const online = players.filter((p) => p.online).length;
   const hostName = players.find((p) => p.id === app.room.hostId)?.name;
   return html`<main class="screen white">
-    ${topBar(app.room.pub, isHost ? backButton('Back to game types', () => command('showModes', id)) : backButton('Leave the pub', leaveRoom))}
+    ${topBar(app.room.pub, isHost ? (game.modes.length > 1 ? backButton('Back to game types', () => command('showModes', id)) : backButton('Back to games', () => command('showGames'))) : backButton('Leave the pub', leaveRoom))}
+    ${game.modes.length > 1 ? nothing : styleNote(game)}
     ${game.guide(mode, game.settings(mode, app.room.length, online))}
     <div class="grow"></div>
     <div class="actions">${isHost

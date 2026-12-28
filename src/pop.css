@@ -117,6 +117,14 @@
   .mat b { letter-spacing: 0; padding-inline: 5px; } .mat { border: 3px solid var(--ink); box-shadow: inset 0 0 0 6px #fff, inset 0 0 0 10px var(--mat), var(--rim); } .mat.barred { --mat: #d5141f; } .mat.home { --mat: #0d6ea8; } .mat[aria-pressed=true] { background: var(--yellow); outline-offset: 4px; }
   .sign.red h1 { font-size: 54px; --paper: var(--yellow); color: var(--red); text-shadow: var(--letter-rim); }
 
+  /* Spoof: paper number tiles on the yellow table */
+  .numbers > *, .hides button, .reads button { border: 2.5px solid var(--ink); border-radius: 3px; letter-spacing: .03em; color: var(--ink); }
+  .numbers > :not(.cant), .hides button { box-shadow: var(--rim); } .numbers { gap: 9px 8px; } .numbers > * { width: calc((100% - 40px) / 6); }
+  .numbers .cant { background: none; border: 2px dashed #1118; color: #1119; }
+  .numbers [aria-pressed=true] { background: var(--red); color: #fff; outline: 3px solid #fff; outline-offset: 2px; }
+  .cups .plus { background: var(--red); color: #fff; border: 2px solid var(--ink); border-radius: 3px; rotate: 6deg; }
+  .reads button { background: #fff; } .reads [aria-pressed=true] { background: #1478b4; color: #fff; }
+
   /* Pigs */
   .pig.hero { width: min(190px, 46vw, 23vh); margin: calc(min(190px, 46vw, 23vh) * .24) 0 calc(min(190px, 46vw, 23vh) * .1); position: relative; z-index: 0; }
   .pig.hero::before, .pigs.solo::before { content: ''; position: absolute; z-index: -1; inset: -42% -34%; background: var(--medal) center / contain no-repeat; }
@@ -141,7 +149,8 @@
 @media (max-height: 600px) { /* the pub's name without its chains */
   [data-look=pop] { .pigs:has(~ .bet) .pig { width: 14vh; } .sign { padding: 0; border: 0; margin: 4px 0 0; } .sign::before, .sign::after { display: none; } .sign h1 { padding: 4px 16px; } .sign.red h1 { font-size: 40px; }
     .board { padding: 10px 14px; } .pairs span { display: none; } .pairs { --w: 80px; }
-    .mat { box-shadow: var(--rim); border-color: var(--mat); } .mat b { font-size: 17px; } }
+    .mat { box-shadow: var(--rim); border-color: var(--mat); } .mat b { font-size: 17px; }
+    .crowded .numbers { gap: 4px 8px; } .crowded .numbers.look { gap: 5px 8px; } .crowded .cups { gap: 2px; } .hide > .hider { width: 22vh; } }
 }
 
 /* The poster when a roll lands */

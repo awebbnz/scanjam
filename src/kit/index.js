@@ -1,10 +1,10 @@
 // Everything a game's screens can use. Games import from here, from src/art and from their own
 // folder, and nowhere else, so shared parts are built once and look right in every style.
 import { html, nothing } from 'lit-html';
-import { badge } from '../ui/badges.js';
+import { badge, iconArt } from '../ui/badges.js';
 import { heading, helpButton, pubSign } from '../ui/parts.js';
 
-export { badge, heading };
+export { badge, heading, iconArt };
 export { hideSplash, splash } from '../ui/splash.js'; // the pop-up poster for a big moment
 
 /** True (.matches) when this person has asked their phone for less motion. */
@@ -21,6 +21,22 @@ export const remembered = (key) => ({
 export const gameBar = (name, pub, openGuide) => html`<div class="bar"><span>${pub ? `${name} @ ${pub}` : name}</span>${openGuide ? helpButton(openGuide) : nothing}</div>`;
 
 export const nameOf = (players, id) => players.find((p) => p.id === id)?.name ?? 'Someone';
+
+/** Names in a sentence, with "You" for whoever is reading.
+ * list: "You, Mia and Tom", you first. A crowd is counted, not named.
+ * does: the right verb for that list, as in "Mia goes", "You go" and "Mia and Tom go". */
+export function naming(players, me) {
+  const name = (id) => (id === me ? 'You' : nameOf(players, id));
+  const list = (ids) => {
+    if (ids.length > 3) return ids.includes(me) ? `You and ${ids.length - 1} others` : `${ids.length} people`;
+    const names = [...ids].sort((a, b) => (b === me) - (a === me)).map(name);
+    return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+  };
+  return { name, list, does: (ids, one, many) => `${list(ids)} ${ids.length === 1 && ids[0] !== me ? one : many}` };
+}
+
+/** The steps of a game in its rules. Each is [picture, title, text]. */
+export const howItWorks = (steps) => html`<ul class="how">${steps.map(([picture, title, text]) => html`<li>${picture}<div><h2>${title}</h2><p>${text}</p></div></li>`)}</ul>`;
 
 /** Everyone's score. `active` is a list of the ids whose move it is. */
 export const scoreboard = ({ order, scores, players, me, active = [] }) => html`<ol class="scores" aria-label="Scores">${order.map((id) => html`
