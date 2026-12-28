@@ -20,6 +20,20 @@ export const shadows = (dx, dy, draw, strength = 0.42) => {
 /** The same shape twice: its shadow, then itself. shape(fill) returns SVG. */
 const lifted = (shape, fill, dx = 5, dy = 8) => `${shadows(dx, dy, (attrs) => `<g ${attrs}>${shape(SHADE)}</g>`)}${shape(fill)}`;
 
+/**
+ * A picture cut from separate pieces of paper, stacked back to front inside a white cut edge.
+ * Each piece is [shape, printed detail that casts no shadow]. `edge` and `ink` are the widths of the
+ * white edge and the outline inside it. fall() turns the shadow, for a picture that will be turned.
+ */
+export function cutPaper(pieces, { edge, ink, lift, layer, fall = (x, y) => [x, y] }) {
+  const flat = (svg, c) => svg.replace(/(fill|stroke)="(?!none)[^"]*"/g, `$1="${c}"`);
+  const whole = pieces.map(([shape]) => shape).join('');
+  const swollen = (c, width, more = '') => `<g stroke="${c}" stroke-width="${width}" stroke-linejoin="round" ${more}>${
+    flat(whole, c).replace(/stroke-width="([\d.]+)"/g, (_, own) => `stroke-width="${+own + width * 0.9}"`)}</g>`;
+  const stack = pieces.map(([shape, print = ''], i) => (i ? shadows(...fall(...layer), (a) => `<g ${a}>${flat(shape, SHADE)}</g>`, 0.5) : '') + shape + print).join('');
+  return `${shadows(...fall(...lift), (a) => swollen(SHADE, edge, a), 0.4)}${swollen('#fff', edge)}${swollen(INK, ink)}${stack}`;
+}
+
 // A star with uneven points.
 export const starPoints = (points, inner, rx, ry, cx = 0, cy = 0) => Array.from({ length: points * 2 }, (_, i) => {
   const reach = i % 2 ? inner : [0.86, 1, 0.93][(i / 2) % 3];
@@ -59,6 +73,9 @@ export function hangPaper() {
     ['floor-green', '#1c93d6', 0], ['floor-lilac', '#ff5fae', 0], ['floor-tomato', '#c4121f', 0],
   ]) put(`hill-${name}`, hill(colour, WAVES[wave]));
   put('medal', image('-200 -200 400 400', `${star(16, 0.82, 190, 190, '#ff8a1f')}${lifted((c) => `<circle r="134" fill="${c}"/>`, '#fff')}${lifted((c) => `<circle r="118" fill="${c}"/>`, '#3cbcf5', 3, 5)}`));
+  for (const [name, back, front] of [['good', '#3cbcf5', '#a5e3ff'], ['bad', '#f0242e', '#ff8a1f']]) {
+    put(`burst-${name}`, image('-100 -136 200 272', `<rect x="-100" y="-136" width="200" height="272" fill="${back}"/>${star(13, 0.66, 104, 112, front)}`, 'preserveAspectRatio="none"'));
+  }
   put('rosette', image('-200 -200 400 400', `${star(16, 0.8, 190, 170, '#ffe500')}${star(16, 0.84, 154, 138, '#ff8a1f')}`));
   const crown = 'M4 56L0 12 23 32 45 2 67 32 90 12 86 56Z';
   put('crown', image('-10 -10 112 80', `${lifted((c) => `<path d="${crown}" fill="${c}" stroke="${c}" stroke-width="14" stroke-linejoin="round"/>`, '#fff')}<path d="${crown}" fill="#ffe500" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><circle cx="45" cy="42" r="6" fill="#f0242e"/><circle cx="22" cy="45" r="4.5" fill="#3cbcf5"/><circle cx="68" cy="45" r="4.5" fill="#3cbcf5"/>`));

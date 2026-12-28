@@ -11,8 +11,8 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Hogwash** in all three styles, and **One More Round** in Pub board game and Plain.
-- **Next**: play One More Round on real phones, with real people (see the end of this page).
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash** and **One More Round**, both in all three styles: Pop art, Pub board game and Plain. Nothing is half-built.
+- **Next**: choose and design a new game (see [Next](#next)). Playing One More Round on real phones can happen alongside.
 
 ## How it fits together
 
@@ -108,9 +108,22 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 
 ## Next
 
-1. Play One More Round on real phones, ideally with 5 or more people. Note anything slow, unclear or unfair on [its page](games/one-more-round.md).
-2. Adjust the time limits at the top of its `rules.js`, and the balance if one way of playing keeps winning.
-3. Choose the next game. Spoof is suggested, and can reuse the coins in `src/art/pieces.js`.
+1. **Choose the next game** from the list below. The choice is the owner's. Spoof is suggested: it's probably the quickest to build, and can reuse the coins in `src/art/pieces.js`.
+2. **Design it before building.** Write `docs/games/<name>.md`, simulate any odds or betting, and draw mock-ups. Get both approved. [One More Round's page](games/one-more-round.md) and its mock-ups in `docs/mockups/` show the level of detail.
+3. **Build it** by following [Adding a game](#adding-a-game). Aim for all three styles, so nobody's phone changes style. See [Reusing what's there](#reusing-whats-there).
+4. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
+
+### Reusing what's there
+
+| Already made | Where | Could suit |
+|---|---|---|
+| Coins, coin pile, tip jar, winner's cup, in every style | `src/art/pieces.js` | Spoof, or any game with a pot |
+| Pigs in six poses and two colours, in every style | `src/art/pigs.js` | Pig Racing |
+| Printed cards with ten pictures, and a card back | `src/art/pub-cards.js` | Any card game |
+| Secret picks against a clock, with the reveal once everyone's in | `src/games/one-more-round/rules.js` (`picks`, `visible`, `deadline`) | Spoof, Closest Wins, Most Likely To |
+| Bets with a time limit | `src/games/hogwash/rules.js` (Pork Scratchings) | Pig Racing, Liar's Dice |
+
+Dice haven't been drawn yet. Liar's Dice would need them in each style.
 
 ## Games to consider
 

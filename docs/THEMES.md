@@ -14,7 +14,7 @@ A style is a look for the whole pub. The host picks one in the lobby and every p
 1. Add it to `THEMES` with an id, a name and a short note.
 2. Write its stylesheet and import it in `src/main.js`, after `style.css`. Restyle these shared parts: `.screen` and its colours (yellow, green, lilac, tomato, pink, white), `.btn`, `.card`, `.game`, `.bar`, `.scores`, `.coach`, `.clock`, `.ranks`, `.people`, `.dot`, `.swatches`, `.sign`, `.style`, `.splash`, `dialog`, `.whosin`, `.pubcard`. `.crowd` (the lobby's players) and `.plaque` (the winner's name) are there to draw a panel around, if the style wants one.
 3. Give it a `.peek.id` background for the style picker. The picker's sample pig is drawn in `themeDialog` in `src/main.js`.
-4. If it needs its own pigs, add them in `src/art/`. `look()` in `src/ui/paper.js` is the style now showing. `STYLED` in `src/art/pigs.js` lists the styles with their own pigs, and `splash()` lists those with a pop-up. `isPaper()` means "is it Pop art". A style's own player pieces go in `PIECES` in `src/ui/badges.js`.
+4. If it needs its own pigs, add them in `src/art/`. `look()` in `src/ui/paper.js` is the style now showing. Pop art pictures are lists of flat shapes given to `cutPaper()` in `src/ui/paper.js`, which adds the outline, white edge and shadows. `STYLED` in `src/art/pigs.js` lists the styles with their own pigs, and `splash()` lists those with a pop-up. `isPaper()` means "is it Pop art". A style's own player pieces go in `PIECES` in `src/ui/badges.js`.
 5. Add its id to `themes` in each game that supports it, best first.
 6. Fonts must be open licence and served from the site itself.
 

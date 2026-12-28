@@ -7,7 +7,7 @@ export const oneMoreRound = {
   blurb: 'Collect coins at the pub. Go home before you’re barred.',
   tags: ['3 ways to play'],
   colour: 'var(--lilac)',
-  themes: ['pub', 'plain'],
+  themes: ['pub', 'pop', 'plain'],
   min: 2,
   max: 8,
   modes, settings, tag,

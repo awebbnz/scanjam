@@ -87,7 +87,7 @@ describe('styles', () => {
     expect(themeFor('pop')).toBe('pop');
     expect(themeFor('gone')).toBe('pop');
     expect(themeFor('pub', games['one-more-round'])).toBe('pub');
-    expect(themeFor('pop', games['one-more-round'])).toBe('pub');
+    expect(themeFor('pop', games['one-more-round'])).toBe('pop');
     expect(themeFor('plain', games['one-more-round'])).toBe('plain');
     expect(themeFor('pub', games.hogwash)).toBe('pub');
   });

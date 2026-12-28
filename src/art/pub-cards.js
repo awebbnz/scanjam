@@ -1,7 +1,9 @@
 // Printed cards for a pub table: good news in green, the landlord's warnings in red. Drawn in a 100 by 80
-// box, and sized by --w. The layout is in src/style.css (.pubcard), and works in every style.
+// box, and sized by --w. Pop art has its own pictures, in paper-cards.js. The layout is in src/style.css (.pubcard), and works in every style.
 import { html, nothing } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
+import { isPaper } from '../ui/paper.js';
+import { paperCard } from './paper-cards.js';
 
 const PICTURES = {
   sing: ['Singing', '<g stroke="#2b1a12" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M18 70 45 40" stroke-width="9"/><path d="M18 70 45 40" stroke="#7d8791" stroke-width="4.5"/><circle cx="54" cy="31" r="15" fill="#b9c0c4"/><path d="M43 27l20 17M47 20l19 16M42 36l14 10M58 17 45 41M66 24 53 45" stroke-width="1.5"/><path d="M78 50V28l12-4v20" fill="none"/><ellipse cx="74" cy="51" rx="5" ry="4" fill="#a3221f"/><ellipse cx="86" cy="45" rx="5" ry="4" fill="#a3221f"/></g>'],
@@ -17,7 +19,7 @@ const PICTURES = {
 };
 export const cardName = (name) => PICTURES[name][0];
 /** Just the picture. */
-export const cardArt = (name) => html`${unsafeHTML(`<svg viewBox="0 0 100 80" aria-hidden="true">${PICTURES[name][1]}</svg>`)}`;
+export const cardArt = (name) => html`${unsafeHTML(isPaper() ? paperCard(name) : `<svg viewBox="0 0 100 80" aria-hidden="true">${PICTURES[name][1]}</svg>`)}`;
 
 /** A card. `plus` is what a good one pays, and null makes it a warning. */
 export const pubCard = (name, plus = null, cls = '') => html`<div class="pubcard ${plus === null ? 'warning' : ''} ${cls}">

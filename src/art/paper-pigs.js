@@ -1,6 +1,6 @@
 // The pop art pigs: each one is cut from separate pieces of paper, stacked back to front inside a
 // white cut edge. Same box and same poses as the plain pigs in pigs.js.
-import { shadows } from '../ui/paper.js';
+import { cutPaper } from '../ui/paper.js';
 
 const INK = '#111';
 const COLOURS = {
@@ -51,11 +51,5 @@ export function paperPig(pose, colour, attrs) {
   const pieces = up ? standing(COLOURS[colour]) : lying(COLOURS[colour], spot);
   const back = (-angle * Math.PI) / 180;
   const fall = (x, y) => [x * Math.cos(back) - y * Math.sin(back), (x * Math.sin(back) + y * Math.cos(back)) * (flip ? -1 : 1)];
-  const flat = (svg, c) => svg.replace(/(fill|stroke)="(?!none)[^"]*"/g, `$1="${c}"`);
-  const whole = pieces.map(([shape]) => shape).join('');
-  // The whole outline, swollen: first in white for the cut edge, then in ink.
-  const swollen = (c, width, tailWidth, more = '') => `<g stroke="${c}" stroke-width="${width}" stroke-linejoin="round" ${more}>${flat(whole, c).replace('stroke-width="8"', `stroke-width="${tailWidth}"`)}</g>`;
-  const stack = pieces.map(([shape, print = ''], i) => (i ? shadows(...fall(3, 5), (a) => `<g ${a}>${flat(shape, '#1e0019')}</g>`, 0.5) : '') + shape + print).join('');
-  return `<svg viewBox="-14 -30 228 200" ${attrs} style="display:block;overflow:visible" aria-hidden="true"><g transform="${turn}">
-    ${shadows(...fall(6, 11), (a) => swollen('#1e0019', 26, 30, a), 0.4)}${swollen('#fff', 26, 30)}${swollen(INK, 11, 18)}${stack}${face}</g></svg>`;
+  return `<svg viewBox="-14 -30 228 200" ${attrs} style="display:block;overflow:visible" aria-hidden="true"><g transform="${turn}">${cutPaper(pieces, { edge: 26, ink: 11, lift: [6, 11], layer: [3, 5], fall })}${face}</g></svg>`;
 }

@@ -500,7 +500,7 @@ const startRound = async (host, type = 'Classic') => {
   await host.getByRole('button', { name: 'Start the game' }).click();
 };
 
-for (const type of ['Classic', 'Sneak Out', 'Rowdy']) test(`three phones play a whole game of One More Round, ${type}`, async ({ browser }) => {
+for (const [type, style, look] of [['Classic', 'Pop art', 'pop'], ['Sneak Out', 'Pub board game', 'pub'], ['Rowdy', 'Plain', 'plain']]) test(`three phones play a whole game of One More Round, ${type}, in ${style}`, async ({ browser }) => {
   test.setTimeout(180_000); // cards and results stay up long enough to read, so it takes a while
   const all = await Promise.all([phone(browser), phone(browser, { viewport: { width: 375, height: 553 } }), phone(browser)]);
   const [host, mia, tom] = all;
@@ -508,8 +508,11 @@ for (const type of ['Classic', 'Sneak Out', 'Rowdy']) test(`three phones play a 
   await join(mia, link, 'Mia');
   await join(tom, link, 'Tom');
   await host.getByRole('button', { name: 'Shorter' }).click(); // three nights
+  await host.getByRole('button', { name: 'Style' }).click();
+  await host.getByRole('radio', { name: style }).click();
+  await host.getByRole('button', { name: 'Done' }).click();
   await startRound(host, type);
-  await expect.poll(() => mia.evaluate(() => document.documentElement.dataset.look)).toBe('pub'); // it has no pop art
+  await expect.poll(() => mia.evaluate(() => document.documentElement.dataset.look)).toBe(look);
   await expect(mia.getByText('Night 1 of 3')).toBeVisible();
 
   const tap = (button) => button.click({ timeout: 1000 }).catch(() => {}); // it can go as we reach for it
