@@ -19,6 +19,8 @@
   "dependencies": {
     "@fontsource-variable/nunito": "^6.0.1",
     "@fontsource/bangers": "^6.0.1",
+    "@fontsource/bevan": "^6.0.1",
+    "@fontsource/bitter": "^6.0.1",
     "@fontsource/lilita-one": "^6.0.0",
     "lit-html": "^3.3.3",
     "peerjs": "^1.5.5",

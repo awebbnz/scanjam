@@ -1,0 +1,124 @@
+/* The pub board game look: a wooden table, leather, brass, enamel signs and printed cards.
+   Everything here sits on top of style.css and applies only while <html data-look="pub">.
+   The textures are small images made by scripts/textures.mjs. Pieces are drawn in src/art/pieces.js. */
+[data-look=pub] {
+  --ink: #2b1a12; --cream: #fdf1d8; --gold: #f6d88f; --leather: #17463a; --red: #a3221f; --navy: #1b466e;
+  --yellow: #ecc873; --green: #e6d5b0; --lilac: #f6ead0; --tomato: #e9b3a4; --pink: #ecc873;
+  --display: 'Bevan', Georgia, serif;
+  --wood: url(./art/textures/wood.webp) 50% 0 / 260px 520px; --hide: url(./art/textures/leather.webp) 0 0 / 160px 160px; --stock: url(./art/textures/stock.webp) 0 0 / 160px 160px;
+  --brass: linear-gradient(172deg, #fbe9ae 0%, #d9ae55 24%, #b98a34 52%, #e3bd68 74%, #946a20 100%);
+  --brass-edge: 0 0 0 1px #6d4c14, inset 0 1px 0 #fff6cf, inset 0 -2px 3px #50320073, 0 4px 7px #0000008c;
+  --sheet: var(--stock), radial-gradient(120% 100% at 30% 0%, #fffaea, #f6ead0 60%, #e8d6b0);
+  --sheet-edge: inset 0 1px 0 #fff, 0 1px 0 #cdb88c, 0 2px 0 #b8a176, 0 3px 0 #9c8559, 0 8px 12px #0000007a;
+  --screw: radial-gradient(circle at 35% 30%, #fff0b8, #a37a26 70%);
+}
+[data-look=pub] {
+  /* The table. Its colour can't change with the state, so the words and the lit pieces say it. */
+  .screen { --bg: #3b1c0c; color: var(--cream); background: radial-gradient(130% 80vh at 50% 18vh, #ffdca01f, transparent 45%, #12050299), var(--wood), var(--bg); }
+  .screen > :is(p, .count, .headline), form > label, legend { text-shadow: 0 1px 2px #000000b3; }
+  body, .btn small { font-family: 'Bitter', Georgia, serif; }
+  form, .actions { background: none; }
+  .actions::before { content: ''; position: absolute; z-index: -1; inset: -8px -20px 0; background: linear-gradient(transparent, #1d0b04e6 26px); }
+  :focus-visible { outline-color: var(--gold); }
+  main.screen { isolation: isolate; overflow: clip; }
+
+  /* Lettering */
+  h1 { font-size: 34px; line-height: 1.12; } h2 { font-size: 21px; line-height: 1.12; } .title { font-size: 31px; }
+  h1, .screen > h2, .count h2, .call h2, .board h2, .sub, .headline .big { color: var(--gold); text-shadow: 0 -1px 0 #0009, 0 2px 3px #0009; }
+  .logo { font-size: min(62px, 15.5vw); } .huge.fit { font-size: min(40px, 6vh); } .mid { font-size: 30px; } .sub { font-size: 21px; }
+
+  /* Brass: plates, and the small controls */
+  .bar span { background: var(--brass); color: #34210a; font: 17px/1.2 var(--display); text-shadow: 0 1px 0 #fff4c8bf; border-radius: 6px; box-shadow: var(--brass-edge); padding: 9px 24px 10px; position: relative; }
+  .bar span::before, .bar span::after { content: ''; position: absolute; top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(130deg, transparent 43%, #4a3208 43% 57%, transparent 57%), var(--screw); box-shadow: 0 1px 2px #0009; }
+  .bar span::before { left: 7px; } .bar span::after { right: 7px; }
+  .bar > span:first-child { margin-left: 58px; } /* so it stays in the middle, beside a ? */
+  .bar > span:only-child { margin: 0 auto; font-size: 15px; padding-inline: 20px; }
+  .round, .style { background: var(--brass); color: #34210a; box-shadow: var(--brass-edge); } .round { font-size: 23px; }
+  .style { font-size: 17px; border-radius: 6px; }
+  .carousel, .plaque { background: var(--brass); color: #34210a; border-radius: 8px; box-shadow: var(--brass-edge); --ink: #34210a; }
+  .plaque { display: block; align-self: center; max-width: 100%; padding: 10px 30px; text-align: center; } .plaque h1 { color: inherit; text-shadow: 0 1px 0 #fff4c8bf; }
+  .slide b { font-size: 20px; }
+
+  /* Enamel signs, domed with a white line */
+  .btn { --face: #2f8a68, #176048; --side: #0c3b2c; --in: #176048; position: relative; border-radius: 12px; color: #fffaf0; font-size: 24px; text-shadow: 0 2px 2px #0007;
+    background: radial-gradient(130% 70% at 50% 0%, #ffffff57, #fff0 60%), linear-gradient(var(--face));
+    box-shadow: 0 0 0 1px var(--side), inset 0 0 0 4px var(--in), inset 0 0 0 6px #fff6e2, inset 0 -5px 9px 4px #00000047, 0 5px 0 var(--side), 0 10px 12px #0000008c; }
+  .btn::before, .btn::after { content: ''; position: absolute; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(130deg, transparent 43%, #4a3208 43% 57%, transparent 57%), var(--screw); }
+  .btn::before { left: 10px; } .btn::after { right: 10px; }
+  .btn.light { --face: #2f6697, #1b466e; --side: #0d2a45; --in: #1b466e; color: #fffaf0; }
+  .btn.red { --face: #c4372f, #97201c; --side: #5a0f0d; --in: #97201c; color: #fffaf0; }
+  .btn:disabled { --face: #8a8478, #6a655b; --side: #3f3b34; --in: #6a655b; opacity: 1; color: #f2ecdf; }
+  .btn:active:not(:disabled) { transform: translateY(4px); }
+  .btn.tall { font-size: 26px; } .pair .btn { font-size: 21px; } .actions { gap: 14px; padding-top: 14px; }
+
+  /* Printed card */
+  .card, .game, .guide, .invite, .tickets li, .mat, .notice { background: var(--sheet); color: var(--ink); box-shadow: var(--sheet-edge); border-radius: 10px; }
+  .card :is(h1, h2), .game h2, .guide :is(h1, h2, h3), .tickets b { color: var(--ink); text-shadow: none; }
+  .guide h1 { color: var(--red); text-align: center; font-size: 29px; } .guide .goal { text-align: center; font-size: 18px; }
+  .guide { padding: 16px 18px 20px; } .guide .card { background: none; box-shadow: none; border: 2px solid var(--red); } .guide .twist h2 { color: var(--red); }
+  .guide h2 { font-size: 18px; } .guide .how h2 { font-size: 18px; } .how li { border-top: 1.5px solid #cdb88c; padding-top: 12px; }
+  .how .jar { background: var(--leather); border-radius: 8px; padding: 4px; }
+  .steps li::before { background: var(--red); }
+  .invite { rotate: -.6deg; border-radius: 10px; flex-direction: row; align-self: stretch; gap: 16px; padding: 14px 16px; } .invite > div:last-child { flex: 1; text-align: center; gap: 8px; } .invite .qr { width: min(150px, 22vh); min-width: 124px; } .invite b { font-size: 34px; } .invite .qr { background: #fff; border: 1px solid #d8c69d; }
+  .game { padding: 18px; } .game h2 { font-size: 30px; } .modes h2 { font-size: 21px; } .several .game h2 { font-size: 19px; } .several .game { border-radius: 10px; }
+  .several .tags { font-size: 15px; gap: 6px; } .several .tags li { padding: 2px 8px; } .tags li { background: #fffaf0; border: 1.5px solid #cdb88c; border-radius: 6px; } .tag { background: var(--leather); color: #fff6e2; border-radius: 6px; }
+  .soon { border-color: var(--gold); color: var(--cream); }
+  .themes .card { background: var(--sheet); } .ranks li + li { border-top: 1.5px solid #cdb88c; } .ranks { padding: 6px 18px; } .ranks b { font-size: 23px; } .ranks b:first-child { font-size: 19px; } .ranks li { min-height: 46px; } .note { padding: 9px 14px; } .pigs.solo { padding: 0; }
+  .notice { --ink: #2b1a12; }
+  .results li { background: #fffaf0; color: var(--ink); border-radius: 6px; }
+
+  /* The hanging sign */
+  .sign { border-top: 0; padding: 0; margin: 30px 0 4px; border-radius: 12px; background: linear-gradient(165deg, #a06a3c, #5e3115 60%, #3d1d0b); padding: 7px; box-shadow: 0 0 0 1px #240f05, inset 0 1px 0 #ffdcaa80, 0 10px 16px #0009; }
+  .sign::before, .sign::after { top: -38px; width: 7px; height: 40px; border: 0; background: radial-gradient(ellipse at center, transparent 28%, #c79a45 32% 60%, #5b3d0d 66%, transparent 70%) 0 0 / 7px 11.5px; }
+  .sign::before { left: 16%; } .sign::after { right: 16%; }
+  .sign h1 { background: radial-gradient(130% 90% at 50% 0, #fff3, transparent 60%), var(--navy); color: #ffdf94; border-radius: 7px; padding: 12px 20px; font-size: 27px;
+    box-shadow: inset 0 0 0 2px var(--gold), inset 0 2px 9px 2px #00000073; text-shadow: 0 1px 0 #8a5d17, 0 2px 0 #6d4710, 0 4px 5px #0009; }
+  .sign.red { rotate: -3deg; } .sign.red h1 { background: radial-gradient(130% 90% at 50% 0, #fff3, transparent 60%), #8f1d1a; font-size: 48px; }
+
+  /* The board: green leather, tooled in gold, in a wooden frame */
+  .board, .crowd { display: flex; background: linear-gradient(var(--gold), var(--gold)) 0 0 / 0 0 no-repeat, var(--hide), radial-gradient(120% 90% at 50% 12%, #23604f, var(--leather) 55%, #0e3028); color: var(--cream); border-radius: 14px; margin: 5px;
+    outline: 2px solid #f6d88fb3; outline-offset: -9px; box-shadow: 0 0 0 5px #3a1c0e, 0 0 0 6px #8a5a34, 0 3px 0 6px #1f0d06, 0 14px 20px 4px #0000008c, inset 0 2px 8px #0000008c; }
+  .board { padding: 20px 18px; } .whosin + .sign { margin-top: 26px; } .crowd { flex-direction: column; gap: 10px; padding: 18px 18px 16px; }
+  .crowd .people { gap: 8px 4px; }
+  .spaces li { border-color: var(--gold); } .spaces .on { border-color: var(--red); background: radial-gradient(circle at 36% 26%, #fff, #fdf0d6 45%, #dfc79a); box-shadow: 0 3px 5px #0008; }
+
+  /* Pieces */
+  .jar { --glass: #e9fff8; }
+  .dot.pawn { background: none; box-shadow: none; width: auto; border-radius: 0; color: #2b1a12; font-family: var(--display); height: 62px; }
+  .pawn .piece { width: auto; height: 100%; }
+  .people li .pawn { width: auto; height: 60px; margin: 0 auto; } .ranks .pawn { height: 38px; }
+  .whosin li { text-shadow: 0 1px 2px #000; } .whosin .pawn { width: auto; height: 54px; margin-bottom: 1px; transition: rotate .3s; } .whosin b { color: var(--gold); font-size: 18px; }
+  .whosin .active .pawn { box-shadow: none; background: radial-gradient(closest-side, #ffe9a0b3, transparent); } .whosin .down .pawn { rotate: -90deg; scale: .84; opacity: .6; }
+  .many .pawn { height: 30px; width: 23px; } .how .pawn { height: 64px; }
+  .stash dt { text-shadow: 0 1px 2px #000; } .stash dd { color: var(--gold); text-shadow: 0 1px 2px #000; }
+  .mat { box-shadow: inset 0 0 0 7px #fdf3dc, inset 0 0 0 10px var(--mat), 0 2px 0 #9c8559, 0 7px 10px #0008; border-radius: 50%; } .mat[aria-pressed=true] { outline-color: var(--gold); }
+  .call { text-shadow: 0 1px 2px #000; } .mat { text-shadow: none; }
+  .pubcard { background: var(--sheet); box-shadow: var(--sheet-edge); }
+  .pubcard.back { background: repeating-linear-gradient(45deg, #ecc97880 0 1.5px, transparent 1.5px 9px), repeating-linear-gradient(-45deg, #ecc97880 0 1.5px, transparent 1.5px 9px), #6d1c1b; box-shadow: 0 1px 0 #cdb88c, 0 3px 0 #b8a176, 0 5px 0 #e6d5b0, 0 7px 0 #b8a176, 0 9px 0 #9c8559, 0 14px 14px #0008; }
+  .back i { box-shadow: 0 0 0 3px #6d1c1b, 0 0 0 5px var(--gold); }
+
+  /* Forms and small things */
+  input:not([type=radio]) { background: var(--sheet); color: var(--ink); border-radius: 10px; box-shadow: inset 0 2px 5px #0006, 0 1px 0 #ffdca059; font-size: 27px; } input.long:not([type=radio]) { font-size: 20px; } input.code:not([type=radio]) { font-size: 38px; }
+  .swatches i { box-shadow: inset 0 2px 2px #fff9, inset 0 -3px 4px #0005, 0 2px 4px #0009; color: #2b1a12; }
+  .swatches input:checked + i { box-shadow: 0 0 0 2px #3b1c0c, 0 0 0 5px var(--gold); }
+  .clock { height: 10px; background: linear-gradient(#fff0b4, #d6a545 45%, #8c611a); box-shadow: 0 1px 3px #000; }
+  .pig.hero { width: min(200px, 48vw, 25vh); margin: 5vh 0; position: relative; z-index: 0; } /* on a beer mat */
+  .pig.hero::before { content: ''; position: absolute; z-index: -1; inset: -24% -16%; border-radius: 50%; aspect-ratio: 1; margin: auto; background: var(--sheet); box-shadow: inset 0 0 0 9px #fdf3dc, inset 0 0 0 13px var(--red), var(--sheet-edge); }
+  .options input:checked + span { background: #f6d88f40; } .guide .options input:checked + span { background: #e8d6b0; }
+}
+.peek.pub { background: url(./art/textures/wood.webp) 50% 0 / 260px 520px; }
+
+@media (max-height: 700px) {
+  [data-look=pub] {
+    h1 { font-size: 27px; } .title { font-size: 26px; } .btn { font-size: 21px; min-height: 56px; } .btn.tall { min-height: 68px; font-size: 22px; } .pair .btn { font-size: 19px; }
+    .whosin .pawn { height: 44px; } .people li .pawn { height: 42px; } .invite { padding: 10px 14px; } .invite .qr { width: 124px; } .tickets:not(.many) .pawn { width: auto; height: 42px; } .board { padding: 14px; } .crowd { padding: 14px; gap: 6px; } .invite b { font-size: 29px; }
+    .sign { margin-top: 18px; padding: 5px; } .sign h1 { font-size: 22px; padding: 7px 16px; } .sign.red h1 { font-size: 36px; } .bar span { font-size: 16px; padding-block: 7px 8px; }
+    .whosin + .sign { margin-top: 2px; } .whosin + .sign::before, .whosin + .sign::after { display: none; } .cup { width: 14vh; } .pigs.solo { padding: 0; } .guide h1 { font-size: 26px; } .carousel button { height: 52px; }
+    .ranks .pawn { height: 34px; } .ranks li { min-height: 40px; } .actions { gap: 12px; padding-top: 10px; }
+  }
+}
+@media (max-height: 600px) { [data-look=pub] { .whosin .pawn { height: 34px; } .board { padding: 14px; } .mat { border-radius: 14px; box-shadow: inset 0 0 0 4px #fdf3dc, inset 0 0 0 6px var(--mat), 0 2px 0 #9c8559; } .sign.red h1 { font-size: 30px; } .sign { margin-top: 8px; } .people li .pawn { height: 38px; } .btn { min-height: 50px; } } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-look=pub] .sign.red { animation: drop-in .45s cubic-bezier(.3, 1.4, .5, 1); }
+}
+@keyframes drop-in { from { transform: translateY(-60vh); } }

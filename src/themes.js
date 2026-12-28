@@ -1,9 +1,11 @@
 // The visual styles. The host picks one for the pub, and every phone follows.
 // To add one, see docs/THEMES.md. Styling hangs off <html data-look="id">.
+import { hangPieces } from './art/pieces.js';
 import { hangPaper } from './ui/paper.js';
 
 export const THEMES = [
   { id: 'pop', name: 'Pop art', note: 'Bright cut-paper posters' },
+  { id: 'pub', name: 'Pub board game', note: 'Wood, brass and printed cards' },
   { id: 'plain', name: 'Plain', note: 'Flat colour, no pop-ups' },
 ];
 export const DEFAULT_THEME = 'pop';
@@ -16,5 +18,5 @@ export const themeFor = (chosen, game) => {
   return !game || game.themes.includes(wanted) ? wanted : game.themes[0];
 };
 
-export const startThemes = () => hangPaper();
+export const startThemes = () => { hangPaper(); hangPieces(); };
 export const showTheme = (id) => { document.documentElement.dataset.look = id; };

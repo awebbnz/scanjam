@@ -30,7 +30,7 @@ export function qr(text) {
 }
 
 /** The pub's name, hung up like a sign. */
-export const pubSign = (pub) => html`<div class="sign"><h1>${pub}</h1></div>`;
+export const pubSign = (pub, tone = '', role = nothing) => html`<div class="sign ${tone}"><h1 role=${role}>${pub}</h1></div>`;
 
 export const people = (players, me, onTap) => html`<ul class="people">${players.map((p) => {
   const face = html`${badge(p)}<span>${p.name}${p.id === me ? ' (you)' : ''}</span>

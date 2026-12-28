@@ -163,6 +163,26 @@ describe('playing', () => {
       expect(last('g2').room.game.state.phase).toBe('half');
     } finally { vi.useRealTimers(); }
   });
+  it('never sends the deck, or anyone’s choice, in One More Round', () => {
+    vi.useFakeTimers();
+    const { room, join, sent, last } = setup();
+    join('g1', 'Mia');
+    join('g2', 'Tom');
+    room.showModes('one-more-round');
+    room.showRules('classic');
+    room.startGame();
+    for (let i = 0; i < 10 && room.data.game.state.phase === 'opening'; i++) vi.advanceTimersByTime(3000);
+    const { beat } = room.data.game.state;
+    expect(room.data.game.state).toMatchObject({ phase: 'picking', inn: ['p1', 'p2', 'p3'] });
+    room.receive('g1', { t: 'act', action: 'go', at: beat });
+    expect(last('g1').room.game.state.picks).toEqual({ p1: null, p2: 'go', p3: null });
+    expect(last('g2').room.game.state.picks).toEqual({ p1: null, p2: 'in', p3: null });
+    vi.advanceTimersByTime(15_000); // the others never picked, so they went home too
+    expect(room.data.game.state).toMatchObject({ phase: 'home', inn: [] });
+    expect(JSON.stringify(sent)).not.toContain('"deck"');
+    room.closeRoom();
+    vi.useRealTimers();
+  });
   it('leaving mid-game hands the win to the last player', () => {
     const { room, join } = setup();
     join('g1');

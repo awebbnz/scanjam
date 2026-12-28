@@ -6,7 +6,8 @@ export const DEPTH = 0.5;
 
 const INK = '#111';
 const SHADE = '#1e0019';
-export const isPaper = () => document.documentElement.dataset.look === 'pop';
+export const look = () => document.documentElement.dataset.look; // the style now showing
+export const isPaper = () => look() === 'pop';
 
 /** Shadows as faint offset copies, not blur filters: cheap to draw, and sharp on every phone. */
 export const shadows = (dx, dy, draw, strength = 0.42) => {

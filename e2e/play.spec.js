@@ -28,7 +28,7 @@ async function join(page, link, name) {
 
 async function startHogwash(host, type = 'Classic') {
   await host.getByRole('button', { name: 'Choose a game' }).click();
-  await host.getByRole('button', { name: 'Choose', exact: true }).click();
+  await host.getByRole('button', { name: 'Choose Pop Pub Pigs' }).click();
   await host.getByRole('button', { name: type }).click();
   await host.getByRole('button', { name: 'Start the game' }).click();
 }
@@ -286,7 +286,7 @@ test('everyone sees the rules of the type the host picks', async ({ browser }) =
   const [host, mia] = await Promise.all([phone(browser), phone(browser)]);
   await join(mia, await openRoom(host), 'Mia');
   await host.getByRole('button', { name: 'Choose a game' }).click();
-  await host.getByRole('button', { name: 'Choose', exact: true }).click();
+  await host.getByRole('button', { name: 'Choose Pop Pub Pigs' }).click();
   await expect(mia.getByText('Sam is choosing')).toBeVisible();
   for (const [type, goal] of [['Classic', '100 points'], ['Last Orders', '5 turns each'], ['Hog Wild', '200 points'], ['Pork Scratchings', '100 points']]) {
     await host.getByRole('button', { name: type }).click();
@@ -339,11 +339,11 @@ test('the host picks a length, and the score follows the number of players', asy
   const [host, ...guests] = await Promise.all(Array.from({ length: 5 }, () => phone(browser)));
   const link = await openRoom(host);
   await join(guests[0], link, 'Mia');
-  await expect(host.getByText('Medium game, race to 100')).toBeVisible();
+  await expect(host.getByText('Medium game')).toBeVisible();
   await host.getByRole('button', { name: 'Shorter' }).click();
   await expect(host.getByText('Swift half')).toBeVisible();
   await expect(host.getByRole('button', { name: 'Shorter' })).toBeDisabled();
-  await expect(guests[0].getByText('Short game, race to 50')).toBeVisible();
+  await expect(guests[0].getByText('Short game')).toBeVisible();
   // Swipe left twice: on to the longest.
   for (const name of ['The usual', 'Lock-in']) {
     await host.evaluate(() => {
@@ -354,11 +354,10 @@ test('the host picks a length, and the score follows the number of players', asy
     });
     await expect(host.locator('.carousel').getByText(name)).toBeVisible();
   }
-  await expect(host.getByText('Long game, race to 150')).toBeVisible();
+  await expect(host.getByText('Long game')).toBeVisible();
   for (const [i, name] of ['Tom', 'Ana', 'Raj'].entries()) await join(guests[i + 1], link, name);
-  await expect(host.getByText('Long game, race to 90')).toBeVisible();
   await host.getByRole('button', { name: 'Choose a game' }).click();
-  await host.getByRole('button', { name: 'Choose', exact: true }).click();
+  await host.getByRole('button', { name: 'Choose Pop Pub Pigs' }).click();
   await expect(guests[0].getByText('Race to 180')).toBeVisible();
   await host.getByRole('button', { name: 'Classic' }).click();
   await expect(guests[0].locator('.goal')).toHaveText('Race to 90 points.');
@@ -406,7 +405,7 @@ test('several games share the launcher, and one runs in its own style', async ({
   await join(mia, link, 'Mia');
   await host.getByRole('button', { name: 'Choose a game' }).click();
   await expect(host.getByRole('button', { name: 'Choose Lone Wolf' })).toBeDisabled(); // needs three
-  await expect(host.getByRole('button', { name: 'Choose Pop Pub Pigs' })).toBeEnabled();
+  for (const name of ['Pop Pub Pigs', 'One More Round']) await expect(host.getByRole('button', { name: `Choose ${name}` })).toBeEnabled();
   await join(tom, link, 'Tom').catch(() => {}); // the lobby has gone, so they land on the games
   await expect(tom.getByRole('heading', { name: 'Pick a game' })).toBeVisible();
   await host.getByRole('button', { name: 'Choose Lone Wolf' }).click();
@@ -451,4 +450,70 @@ test('the host’s form fits a small phone', async ({ browser }) => {
   await host.getByRole('button', { name: 'Open a pub' }).click();
   await expect(host.getByRole('radio', { name: 'Dartboard' })).toBeVisible();
   await expect.poll(() => host.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+});
+
+const startRound = async (host, type = 'Classic') => {
+  await host.getByRole('button', { name: 'Choose a game' }).click();
+  await host.getByRole('button', { name: 'Choose One More Round' }).click();
+  await host.getByRole('button', { name: type }).click();
+  await host.getByRole('button', { name: 'Start the game' }).click();
+};
+
+for (const type of ['Classic', 'Sneak Out', 'Rowdy']) test(`three phones play a whole game of One More Round, ${type}`, async ({ browser }) => {
+  test.setTimeout(180_000); // cards and results stay up long enough to read, so it takes a while
+  const all = await Promise.all([phone(browser), phone(browser, { viewport: { width: 375, height: 553 } }), phone(browser)]);
+  const [host, mia, tom] = all;
+  const link = await openRoom(host);
+  await join(mia, link, 'Mia');
+  await join(tom, link, 'Tom');
+  await host.getByRole('button', { name: 'Shorter' }).click(); // three nights
+  await startRound(host, type);
+  await expect.poll(() => mia.evaluate(() => document.documentElement.dataset.look)).toBe('pub'); // it has no pop art
+  await expect(mia.getByText('Night 1 of 3')).toBeVisible();
+
+  const tap = (button) => button.click({ timeout: 1000 }).catch(() => {}); // it can go as we reach for it
+  const over = host.getByRole('button', { name: 'Play again' });
+  const deadline = Date.now() + 150_000;
+  let picks = 0;
+  while (!(await over.isVisible()) && Date.now() < deadline) {
+    for (const [i, p] of all.entries()) {
+      const next = p.getByRole('button', { name: /^(On to|See who won|Level!)/ });
+      const pick = p.getByRole('button', { name: (picks + i) % 4 ? /^One more/ : /^Go home/ });
+      const call = p.locator('.mat[aria-pressed=false]');
+      if (await next.isVisible()) await tap(next);
+      else if (await pick.isVisible()) { await tap(pick); picks++; }
+      else if (await call.count() === 2) await tap(call.nth(i % 2));
+      expect(await noSideScroll(p)).toBe(true);
+    }
+  }
+  for (const p of all) await expect(p.getByText(/wins?!/)).toBeVisible();
+  expect(new Set(await Promise.all(all.map((p) => p.locator('.ranks').innerText()))).size).toBe(1);
+  await over.click();
+  await expect(mia.getByText('Night 1 of 3')).toBeVisible();
+  for (const p of all) expect(p.errors).toEqual([]);
+});
+
+test('One More Round keeps picks secret, follows the Plain style, and survives a reload', async ({ browser }) => {
+  const [host, mia] = await Promise.all([phone(browser), phone(browser)]);
+  await join(mia, await openRoom(host), 'Mia');
+  await host.getByRole('button', { name: 'Style' }).click();
+  await host.getByRole('radio', { name: 'Pub board game' }).click();
+  await expect.poll(() => mia.evaluate(() => document.documentElement.dataset.look)).toBe('pub');
+  await host.getByRole('radio', { name: 'Plain' }).click();
+  await host.getByRole('button', { name: 'Done' }).click();
+  await startRound(host);
+  await mia.getByRole('button', { name: /^Go home/ }).click({ timeout: 20_000 }); // once there are coins to take
+  await expect(mia.getByText('You’re going home')).toBeVisible();
+  await expect(host.locator('.whosin li', { hasText: 'Mia' })).toContainText('Ready');
+  await expect(host.getByText(/going home|goes home/)).toBeHidden();
+  await mia.reload();
+  await expect(mia.getByText('You’re going home')).toBeVisible();
+  await host.getByRole('button', { name: /^One more/ }).click();
+  await expect(host.getByRole('heading', { name: 'Mia goes home' })).toBeVisible();
+  await mia.getByRole('button', { name: /^They get barred/ }).click();
+  await expect(mia.getByRole('button', { name: /^They get barred/ })).toHaveAttribute('aria-pressed', 'true');
+  expect(await mia.evaluate(() => document.documentElement.dataset.look)).toBe('plain');
+  await mia.getByRole('button', { name: 'How scoring works' }).click();
+  await expect(mia.locator('dialog').getByText('Cab fare')).toBeVisible();
+  await expect(mia.locator('dialog').getByText('Shake')).toHaveCount(0); // nothing to shake for here
 });

@@ -6,6 +6,7 @@ export const hogwash = {
   name: 'Pop Pub Pigs',
   blurb: 'Score how two pigs land. Stop before they wipe you out.',
   tags: ['4 ways to play'],
+  shakes: true,
   themes: ['pop', 'plain'],
   colour: 'var(--green)',
   min: MIN_PLAYERS,

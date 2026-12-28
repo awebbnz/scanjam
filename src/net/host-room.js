@@ -101,7 +101,7 @@ export class HostRoom {
     const game = games[gameId];
     const ids = this.data.players.filter((p) => p.online).map((p) => p.id).slice(0, game.max);
     if (ids.length < game.min) return;
-    this.data.game = { id: gameId, state: game.create(ids, { mode, length: this.data.length, first: this.data.played }) };
+    this.data.game = { id: gameId, state: game.create(ids, { mode, length: this.data.length, first: this.data.played, random: this.random }) };
     this.data.played += 1;
     this.data.screen = 'game';
     this.changed();
@@ -115,7 +115,7 @@ export class HostRoom {
 
   skipTurn() {
     const { game } = this.data;
-    if (game) this.setGame(games[game.id].skip(game.state));
+    if (game) this.setGame(games[game.id].skip(game.state, this.random));
   }
 
   removePlayer(id) {
@@ -128,7 +128,7 @@ export class HostRoom {
       this.close(connId);
     }
     const { game } = this.data;
-    if (game) game.state = games[game.id].remove(game.state, id);
+    if (game) game.state = games[game.id].remove(game.state, id, this.random);
     this.changed();
   }
 
@@ -192,7 +192,7 @@ export class HostRoom {
     if (due?.key === this.timerKey) return;
     clearTimeout(this.timer);
     this.timerKey = due?.key;
-    if (due) this.timer = setTimeout(() => this.data.game && this.setGame(due.then(this.data.game.state)), due.ms);
+    if (due) this.timer = setTimeout(() => this.data.game && this.setGame(due.then(this.data.game.state, this.random)), due.ms);
   }
 
   changed() {

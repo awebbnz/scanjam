@@ -4,13 +4,14 @@ Party games for the phones already in the room. Open a pub, scan the QR code, pl
 
 Play it: https://awebbnz.github.io/scanjam/
 
-First game: **Pop Pub Pigs**, a push-your-luck game with two tossed pigs.
+- **Pop Pub Pigs**: toss two pigs, and stop before they wipe you out.
+- **One More Round**: collect coins at the pub, and go home before you're barred.
 
 ## Working on it
 
 ```
 npm install
-npm run dev      # local site. Add ?sample to the address to see two games in the launcher
+npm run dev      # local site. Add ?sample to the address to see the template game too
 npm test         # rules, room logic, and the checks every game must pass
 npm run e2e      # real browsers playing each other
 ```

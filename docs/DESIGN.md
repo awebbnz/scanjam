@@ -47,7 +47,7 @@ The host picks a style in the lobby, and every phone in the pub follows. The cho
 |---|---|---|
 | **Pop art** | Live, the default | Posters built from cut paper: flat bright colour, halftone dots, ink outlines and comic lettering (Bangers, open licence), with white cut edges and light shadows |
 | **Plain** | Live | The original bold, flat look, with no pop-ups |
-| **Pub board game** | Mocked up, awaiting approval | A traditional board game on a pub table: wood, leather, brass, enamel signs and printed cards |
+| **Pub board game** | Built | A traditional board game on a pub table: wood, leather, brass, enamel signs and printed cards |
 
 In Pop art, a poster pops up for 1.5 seconds on a big moment. Posters never block taps, and people who turn off motion on their phone see them without movement. How styles are built is in [THEMES.md](THEMES.md). All artwork is original.
 

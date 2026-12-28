@@ -1,25 +1,80 @@
-// Balance check for One More Round, before it is built. The players are guesses at how people behave:
-// each has a nerve level that wobbles from choice to choice. Run: node scripts/simulate-one-more-round.mjs
-// Or try other numbers: node scripts/simulate-one-more-round.mjs '[{"nights":7,"jar":6}]'
-const R=Math.random, sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const person=nerve=>v=>{const p=v.seen*(v.C.copies-1)/Math.max(1,v.left);const now=v.pocket+v.jar/(1+(v.inn-1)*.35);
- const lose=v.cab?v.pocket*v.C.cab:0;const beh=Math.max(0,Math.min(.35,v.gap/80));
- return now>((1-p)*(now+v.next+v.C.jar*.6)+p*lose)*(nerve+beh+(R()-.5)*.35)};
-function play(C,n){const nerves=Array.from({length:n},()=>.55+R()*.6),P=nerves.map(person),s=Array(n).fill(0),st={cards:0,ch:0,outs:0,zero:0,caught:0,alone:0};let before;
- for(let k=0;k<C.nights;k++){const mult=k===C.nights-1?C.last:1,o=[...s].sort((a,b)=>a-b);if(k===C.nights-1)before=[...s];
-  const cut=o[Math.max(0,Math.ceil(n*C.cabPart)-1)],has=s.map(x=>C.cab>0&&k>0&&x<=cut&&x<o.at(-1));
-  const deck=sh([...Array(C.kinds*C.copies).keys()].map(i=>'w'+(i%C.kinds)).concat(Array(C.prizes).fill('p')));
-  let inn=[...Array(n).keys()],pocket=0,jar=0,seen=new Set,pr=0,got=Array(n).fill(0),home=[],out=false;
-  while(inn.length&&deck.length){const c=deck.pop();st.cards++;
-   if(c==='p'){pocket+=(C.base+Math.floor(C.step*pr))*mult;jar+=C.jar*mult;pr++}
-   else if(seen.has(c)){out=true;st.caught+=inn.length;for(const i of inn)if(has[i])got[i]+=Math.floor(pocket*C.cab);break}else{seen.add(c);jar+=(C.wjar??0)*mult}
-   if(!pocket)continue;st.ch++;
-   const go=inn.filter(i=>P[i]({C,seen:seen.size,pocket,jar,cab:has[i],inn:inn.length,left:deck.length,gap:(Math.max(...s)-s[i])/mult,next:(C.base+C.step*pr)*mult*C.prizes/(C.prizes+C.kinds*C.copies)}));
-   if(go.length){st.alone+=go.length===1;go.forEach(i=>got[i]+=pocket+(C.sneak?(go.length===1?jar:0):Math.floor(jar/go.length)));if(!C.sneak||go.length===1)jar=C.sneak?0:jar%go.length;home.push(...go);inn=inn.filter(i=>!go.includes(i))}}
-  if(C.call)home.forEach(i=>{if(inn.length||out)got[i]+=R()<.6?C.call*mult:0});
-  st.outs+=out;got.forEach((g,i)=>{s[i]+=g;st.zero+=!g})}
- const top=Math.max(...s),so=[...s].sort((a,b)=>b-a),w=s.indexOf(top),bo=[...before].sort((a,b)=>a-b);
- return{st,top,low:so.at(-1),sec:so[1],last:before[w]===bo[0],lead:before[w]===bo.at(-1),bot:before[w]<=bo[Math.ceil(n/2)-1],bold:nerves[w]>.95,timid:nerves[w]<.75}}
-const base={kinds:5,copies:3,prizes:15,base:2,step:1,jar:4,nights:5,last:3,cab:.5,cabPart:.5,call:3};const T=6000;
-for(const o of JSON.parse(process.argv[2]??'[{"nights":3},{},{"nights":7},{"sneak":true,"jar":8}]')){const C={...base,...o};console.log('\n##',JSON.stringify(o));for(const n of [2,3,5,8]){const a={};const t={top:0,low:0,sec:0,last:0,lead:0,bot:0,bold:0,timid:0};for(let i=0;i<T;i++){const g=play(C,n);for(const k in g.st)a[k]=(a[k]||0)+g.st[k];for(const k in t)t[k]+=+g[k]}
- const N=T*C.nights,f=(x,d=0)=>x.toFixed(d);console.log(`${n}p cards ${f(a.cards/N,1)} choices ${f(a.ch/N,1)} thrown ${f(a.outs/N*100)}% caught ${f(a.caught/N/n*100)}% nothing ${f(a.zero/N/n*100)}% | top ${f(t.top/T)} 2nd ${f(t.sec/T)} low ${f(t.low/T)} | winner was: last ${f(t.last/T*100)}% bottom half ${f(t.bot/T*100)}% leading ${f(t.lead/T*100)}% (even ${f(100/n)}) bold third ${f(t.bold/T*100)}% timid third ${f(t.timid/T*100)}%`)}}
+// Plays thousands of games of One More Round with the real rules, to check the balance.
+// The players are guesses at how people behave: each has a nerve level that wobbles from choice to
+// choice. Run: node scripts/simulate-one-more-round.mjs <games per line> <short|medium|long> <game type>
+import { act, COPIES, createGame, MODES, pays, skip } from '../src/games/one-more-round/rules.js';
+
+const GAMES = Number(process.argv[2]) || 2000;
+const length = process.argv[3] ?? 'medium';
+const only = process.argv[4];
+const R = Math.random;
+const pct = (x) => `${Math.round(100 * x)}%`;
+
+/** Would this player go home? They weigh what they hold against the chance and size of the next card. */
+function goes(g, id, nerve) {
+  const { first, step, tips, alone, warnings } = MODES[g.mode];
+  const drawn = g.seen.length + g.prizes; // near enough: what the table has seen
+  const deck = (warnings + 5) * COPIES;
+  const risk = (g.seen.length * (COPIES - 1)) / Math.max(1, deck - drawn);
+  const others = g.inn.length - 1;
+  const share = g.jar / (1 + others * 0.35);
+  const now = g.pocket + share;
+  const plus = first + step * g.prizes;
+  const more = pays(g) * ((15 / deck) * plus + tips(plus) * 0.6);
+  const kept = g.cab.includes(id) ? g.pocket / 2 : 0;
+  const before = (p) => g.scores[p] - (g.home[p] ?? 0); // people look at the scores when a night starts
+  const behind = Math.min(0.35, (Math.max(...g.order.map(before)) - before(id)) / pays(g) / 80);
+  return now > ((1 - risk) * (now + more) + risk * kept) * (nerve + behind + (R() - 0.5) * 0.35);
+}
+
+function play(mode, n, tally) {
+  const ids = Array.from({ length: n }, (_, i) => `p${i}`);
+  const nerve = Object.fromEntries(ids.map((id) => [id, 0.55 + R() * 0.6]));
+  let g = createGame(ids, { mode, length });
+  let before;
+  while (g.phase !== 'over') {
+    const was = g;
+    if (g.phase === 'reveal') for (const id of g.callers) {
+      const call = R() < 0.5 ? 'barred' : 'home';
+      g = act(g, id, `call:${call}`, g.beat);
+      tally.calls++;
+    }
+    if (g.phase === 'picking') for (const id of g.inn) g = act(g, id, goes(was, id, nerve[id]) ? 'go' : 'stay', was.beat);
+    else {
+      if (g.phase === 'barred' || g.phase === 'home') {
+        tally.nights++;
+        tally.barred += g.phase === 'barred';
+        tally.cards += g.prizes + g.seen.length + (g.phase === 'barred');
+        for (const id of g.order) tally.nothing += !g.home[id];
+        const made = Object.keys(g.calls).length;
+        tally.ends += made;
+        tally.endBarred += g.phase === 'barred' ? made : 0;
+        if (g.night === g.nights - 1) before = { ...g.scores };
+        if (g.night > g.nights) tally.extra++;
+      }
+      g = skip(g);
+    }
+  }
+  const sorted = Object.values(before).sort((a, b) => a - b);
+  const w = g.winner;
+  tally.top += g.scores[w];
+  tally.last += before[w] === sorted[0];
+  tally.bottom += before[w] <= sorted[Math.ceil(n / 2) - 1];
+  tally.led += before[w] === sorted.at(-1);
+  tally.timid += nerve[w] < 0.75;
+  tally.bold += nerve[w] > 0.95;
+}
+
+export function report(modes = Object.keys(MODES), sizes = [2, 3, 5, 8]) {
+  console.log(`${GAMES} games each, ${length} length.`);
+  for (const mode of modes) for (const n of sizes) {
+    const t = Object.fromEntries(['nights', 'barred', 'cards', 'nothing', 'ends', 'endBarred', 'calls', 'extra', 'top', 'last', 'bottom', 'led', 'timid', 'bold'].map((k) => [k, 0]));
+    for (let i = 0; i < GAMES; i++) play(mode, n, t);
+    const fair = Math.ceil(n / 2) / n; // how often the bottom half would win if every player were level
+    console.log([
+      `${MODES[mode].name} ${n}p`.padEnd(14), `cards ${(t.cards / t.nights).toFixed(1)}`, `barred ${pct(t.barred / t.nights)}`, `nothing ${pct(t.nothing / t.nights / n)}`,
+      `top ${Math.round(t.top / GAMES)}`, `won from bottom half ${pct(t.bottom / GAMES)} (of an even ${pct(fair)})`, `from last ${pct(t.last / GAMES)}`, `led ${pct(t.led / GAMES)}`,
+      `timid third ${pct(t.timid / GAMES)}`, `bold third ${pct(t.bold / GAMES)}`, `after leaving, rest barred ${pct(t.endBarred / t.ends)}`, `extra nights ${(t.extra / GAMES).toFixed(2)}`,
+    ].join(' | '));
+  }
+}
+if (process.argv[1].endsWith("one-more-round.mjs")) report(only ? [only] : undefined);

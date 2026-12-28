@@ -13,7 +13,7 @@ const { isTheme, themeFor } = await import('../src/themes.js');
 const PARTS = ['settings', 'tag', 'create', 'act', 'skip', 'remove', 'waitingOn', 'visible', 'deadline', 'art', 'view', 'guide'];
 const everyone = Array.from({ length: MAX_PLAYERS }, (_, i) => `p${i + 1}`);
 
-it('lists the sample game only when asked', () => expect(Object.keys(games)).toEqual(['hogwash', 'sample']));
+it('lists the sample game only when asked', () => expect(Object.keys(games)).toEqual(['hogwash', 'one-more-round', 'sample']));
 
 describe.each(Object.values(games))('$name', (game) => {
   const start = (n = game.min, mode = game.modes[0].id, length = 'medium') => game.create(everyone.slice(0, n), { mode, length, first: 0 });
@@ -86,6 +86,10 @@ describe('styles', () => {
     expect(themeFor('pop', games.sample)).toBe('plain');
     expect(themeFor('pop')).toBe('pop');
     expect(themeFor('gone')).toBe('pop');
+    expect(themeFor('pub', games['one-more-round'])).toBe('pub');
+    expect(themeFor('pop', games['one-more-round'])).toBe('pub');
+    expect(themeFor('plain', games['one-more-round'])).toBe('plain');
+    expect(themeFor('pub', games.hogwash)).toBe('pop');
   });
 });
 

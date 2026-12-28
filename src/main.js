@@ -1,8 +1,11 @@
 import '@fontsource/lilita-one/latin-400.css';
 import '@fontsource-variable/nunito/wght.css';
 import '@fontsource/bangers/latin-400.css';
+import '@fontsource/bevan/latin-400.css';
+import '@fontsource/bitter/latin-700.css';
 import './style.css';
 import './pop.css';
+import './pub.css';
 import { html, nothing, render } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { games } from './games/index.js';
@@ -291,9 +294,9 @@ const lobbyScreen = (players, isHost) => {
     ${pubSign(app.room.pub)}
     <div class="card invite">${isHost && app.status === 'connecting' ? html`<div class="qr wait">Opening…</div>` : qr(joinLink())}
       <div><span>Scan to come in, or enter code</span><b>${app.code}</b></div></div>
-    <div class="count" role="status"><h2>${players.length} in the pub</h2>
+    <div class="crowd"><div class="count" role="status"><h2>${players.length} in the pub</h2>
       <span>${left ? `${left} ${left === 1 ? 'stool' : 'stools'} free` : 'Full house'}</span></div>
-    ${people(players, app.me, isHost ? removePlayer : null)}
+    ${people(players, app.me, isHost ? removePlayer : null)}</div>
     ${isHost ? routeCheck() : nothing}
     <div class="grow"></div>
     ${isHost ? html`<div class="actions">${lengthPicker(online)}<button class="btn" ?disabled=${online < 2} @click=${() => command('showGames')}>${online < 2 ? 'Waiting for players' : 'Choose a game'}</button>
@@ -375,7 +378,7 @@ const guideDialog = () => {
   return html`<dialog class="screen white" aria-label="How to play">
     ${topBar(games[game.id].name, backButton('Back to the game', close))}
     ${games[game.id].guide(game.state.mode, game.state)}
-    ${picker('guide')}
+    ${games[game.id].shakes ? picker('guide') : nothing}
     <div class="grow"></div>
     <div class="actions"><button class="btn" @click=${close}>Got it</button></div>
     ${over ? nothing : html`<div class="links">${app.role === 'host'
