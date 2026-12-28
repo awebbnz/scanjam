@@ -14,7 +14,6 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 - Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in four styles: Pop art, Pub board game, Deck of cards and Plain. Nothing is half-built.
 - **Also next**: play Spoof and One More Round on real phones (see [Next](#next)).
-- **Waiting for Aidan**: version 2 of Pub board game is built on `claude/pub-board-game-v2`, but isn't live. Aidan approved the look of four screens and still has to see the rest (see [version-2.md](styles/version-2.md#pub-board-game)).
 - **Next to build**: version 2 of Pop art, from [styles/version-2.md](styles/version-2.md#pop-art), then two new styles. The order and shared work are in [styles/README.md](styles/README.md).
 
 ## How it fits together
@@ -121,7 +120,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 ## Next
 
 1. **Try Deck of cards on a real phone**: scan the lobby's QR code, and scroll the rules on an older one. Do the same for version 2 of Pub board game.
-   - Once that version is live, remove the mock-up code for it and for Plain: `.pub` and `.plain` in `styles-v2.css`, their drawings in `styles-v2-art.js` (`flatArt` and `flatPiece` for Plain), and their uses in `styles-next.html` and `styles-next.mjs`. Check the other mock-ups still draw.
+   - Remove the mock-up code for it and for Plain: `.pub` and `.plain` in `styles-v2.css`, their drawings in `styles-v2-art.js` (`flatArt` and `flatPiece` for Plain), and their uses in `styles-next.html` and `styles-next.mjs`. Check the other mock-ups still draw.
    - Then build version 2 of Pop art.
 2. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
 3. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.

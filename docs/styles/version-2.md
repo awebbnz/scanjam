@@ -1,6 +1,6 @@
 # Version 2 of the three live styles
 
-Status: **look approved 28 December 2026.** Plain is live. Pub board game is built and waiting for approval. Pop art is next. Do the shared work in [README.md](README.md) alongside.
+Status: **look approved 28 December 2026.** Plain and Pub board game are live. Pop art is next. Do the shared work in [README.md](README.md) alongside.
 
 The pictures show shared parts only, at 390x844. Anything marked **Proposed** hasn't been seen, so show Aidan before release. The values are in `docs/mockups/styles-v2.css`, the drawings in `styles-v2-art.js`, and [README.md](README.md) says how to run them. Each replaces its live style and keeps the same id, so nobody's saved choice is lost.
 
@@ -46,7 +46,7 @@ A comic page in motion, where today's is flat posters.
 
 A fine old games table, where version 1 was a pub table with enamel signs.
 
-Status: **built, waiting for approval.** It isn't live. How it's made is in [THEMES.md](../THEMES.md#pub-board-game). Everything marked Proposed below is built, and Aidan still has to approve it.
+Status: **live.** Aidan approved the rest from pictures of the real game on 28 December 2026, so everything marked Proposed below is approved too. How it's made is in [THEMES.md](../THEMES.md#pub-board-game).
 
 | Part | Version 1 | Version 2 |
 |---|---|---|

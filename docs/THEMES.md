@@ -32,7 +32,7 @@ A style is a look for the whole pub. The host picks one in the lobby and every p
 
 ## Pub board game
 
-Version 2, built on 28 December 2026 on the branch `claude/pub-board-game-v2`. **Waiting for Aidan's approval before it goes live.** The approved picture is [styles-v2-pub.jpg](mockups/styles-v2-pub.jpg).
+Version 2, approved, built and published on 28 December 2026. The approved picture is [styles-v2-pub.jpg](mockups/styles-v2-pub.jpg).
 
 | Part | Material | Where |
 |---|---|---|
@@ -76,7 +76,7 @@ Approved, built and published on 28 December 2026. Its look is in [styles/cards.
 
 ## Coming next
 
-Decided on 28 December 2026: build all of these. None is in `src/` yet. (Version 2 of Pub board game is built, and waiting for approval.) Each has a page to build from. [styles/README.md](styles/README.md) has the order and the work they share.
+Decided on 28 December 2026: build all of these. None is in `src/` yet. Each has a page to build from. [styles/README.md](styles/README.md) has the order and the work they share.
 
 | Style | Look | Page |
 |---|---|---|
