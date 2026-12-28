@@ -26,6 +26,7 @@ A style is a look for the whole pub. The host picks one in the lobby and every p
 - No movement when the phone asks for less motion.
 - No blur filters or large images on anything that moves. Pop art uses faint offset copies for shadows.
 - Every screen fits at 375x553 without sideways scrolling.
+- The background reaches both edges at any width. Larger phones can be over 480px wide. The column of content stops at 480px, and `--side` in `src/style.css` is the space left on each side. Use it, not 20px, for anything that has to reach the edge.
 
 `node scripts/screens.mjs <folder> <styles>` photographs every screen at all three sizes in about 20 seconds a style, and lists text that's cut or too small, small buttons and screens that are too tall. Run it before and after a change to shared parts, and compare.
 

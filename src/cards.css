@@ -22,7 +22,7 @@
   main.screen { isolation: isolate; overflow: clip; }
   body, .btn small { font-family: 'Source Serif 4 Variable', Georgia, serif; font-weight: 600; } .btn small { font-size: 15px; }
   form, .actions { background: none; }
-  .actions::before { content: ''; position: absolute; z-index: -1; inset: -8px -20px 0; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 52%, #000) 26px); }
+  .actions::before { content: ''; position: absolute; z-index: -1; inset: -8px calc(-1 * var(--side)) 0; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 52%, #000) 26px); }
   dialog::backdrop { background: #120504c4; }
 
   /* Words on the table: titles are cards, and the rest is on a dark plate */

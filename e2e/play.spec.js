@@ -485,6 +485,23 @@ test('icons show on every phone, and an old browser is told', async ({ browser }
   await expect(old.getByRole('button', { name: 'Open a pub' })).toBeVisible();
 });
 
+test('the background reaches both edges of a wide phone, on pages and pop-up pages', async ({ browser }) => {
+  for (const viewport of [{ width: 486, height: 886 }, { width: 915, height: 412 }]) {
+    const page = await phone(browser, { viewport });
+    await openRoom(page);
+    for (const look of ['Pop art', 'Pub board game', 'Deck of cards', 'Plain']) {
+      await page.getByRole('button', { name: 'Style' }).click();
+      await page.getByRole('radio', { name: look }).click();
+      const edges = (q) => page.locator(q).evaluate((el) => { const r = el.getBoundingClientRect(); return [r.left, el.clientWidth]; });
+      expect(await edges('dialog[open]'), look).toEqual([0, viewport.width]);
+      await page.getByRole('button', { name: 'Done' }).click();
+      expect(await edges('main.screen'), look).toEqual([0, viewport.width]);
+      expect(await noSideScroll(page)).toBe(true);
+    }
+    await page.context().close();
+  }
+});
+
 test('the host’s form fits a small phone', async ({ browser }) => {
   const host = await phone(browser, { viewport: { width: 375, height: 553 } });
   await host.goto('/');

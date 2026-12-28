@@ -14,10 +14,12 @@ h1 { font-size: 46px; }
 h2 { font-size: 24px; }
 i { font-style: normal; }
 
-/* Every screen: one column that fills the phone and scrolls only if it must. */
+/* Every screen: one column that fills the phone and scrolls only if it must. The background always reaches
+   both edges. Past 520px wide, the column stops growing and --side takes up the rest. */
 .screen {
-  width: 100%; max-width: 430px; min-height: 100dvh; margin: 0 auto;
-  padding: calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+  --side: max(20px, calc((100vw - 480px) / 2));
+  width: 100%; max-width: none; min-height: 100dvh; margin: 0; overflow-x: clip;
+  padding: calc(16px + env(safe-area-inset-top)) var(--side) calc(20px + env(safe-area-inset-bottom));
   display: flex; flex-direction: column; gap: 14px;
 }
 .yellow { background: var(--yellow); } .green { background: var(--green); } .lilac { background: var(--lilac); }
@@ -139,7 +141,7 @@ legend { padding: 0 0 10px; }
 .ranks li { display: flex; align-items: center; gap: 14px; min-height: 58px; font-size: 21px; }
 .ranks span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .ranks b { font: 30px/1 var(--display); } .ranks b:first-child { font-size: 22px; width: 18px; }
 
-dialog.screen { border: 0; max-height: none; height: 100dvh; overflow: auto; color: inherit; }
+dialog.screen { border: 0; max-height: none; height: 100dvh; overflow: hidden auto; color: inherit; }
 dialog:not([open]) { display: none; }
 dialog::backdrop { background: #2a123099; }
 .guide h1 { font-size: 42px; }
@@ -185,7 +187,7 @@ dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom));
 .tag { background: var(--green); border-radius: 99px; padding: 4px 12px; font-size: 16px; }
 .turns { font-size: 17px; }
 
-.notice { position: fixed; inset: auto 12px calc(12px + env(safe-area-inset-bottom)); max-width: 406px; margin: 0 auto; background: var(--ink); color: #fff; border-radius: 20px; padding: 16px 18px 8px; z-index: 2; }
+.notice { position: fixed; inset: auto 12px calc(12px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; background: var(--ink); color: #fff; border-radius: 20px; padding: 16px 18px 8px; z-index: 2; }
 .notice p { padding-bottom: 8px; } .notice :focus-visible { outline-color: #fff; }
 
 /* Short phones, or browsers with tall toolbars */

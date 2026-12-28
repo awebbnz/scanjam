@@ -30,7 +30,7 @@
   .screen:has(.logo) { background: var(--grain), var(--rays) 50% 0 / 1000px 1400px no-repeat, var(--bg); }
   form { background: none; }
   .actions { background: none; gap: 15px; padding-top: 20px; }
-  .actions::before { content: ''; position: absolute; inset: -10px -20px 0; z-index: -1;
+  .actions::before { content: ''; position: absolute; inset: -10px calc(-1 * var(--side)) 0; z-index: -1;
     background: var(--hill) top / 100% 40px no-repeat, linear-gradient(var(--front), var(--front)) 0 39px / 100% 100% no-repeat; }
   main > .pigs:not(.solo)::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; height: 200vh; translate: 0 calc(50% + 6px); /* starts halfway down the pigs */
     background: var(--floor) top / 100% 56px no-repeat, linear-gradient(var(--floor-front), var(--floor-front)) 0 55px / 100% 100% no-repeat; }
@@ -140,7 +140,7 @@
     .mid { --size: 36px; } .huge { --size: 64px; } .huge.fit { --size: 46px; } h1 { --size: 36px; } .logo { --size: min(84px, 21vw); }
     .btn { min-height: 52px; font-size: 28px; } .carousel button { height: 52px; } .dots { padding-top: 1px; }
     .actions { gap: 13px; padding-top: 14px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
-    .actions::before { inset: -8px -20px 0; background-size: 100% 26px, 100% 100%; background-position: top, 0 25px; }
+    .actions::before { inset: -8px calc(-1 * var(--side)) 0; background-size: 100% 26px, 100% 100%; background-position: top, 0 25px; }
     .invite { padding: 6px 12px; } .people { gap: 6px; } .modes { gap: 15px; } .modes .card { padding: 9px 16px; }
     .pigs .pig { width: min(165px, 47%, 21vh); } .pigs.solo .pig { width: 20vh; } .invite .qr { width: 21vh; }
     .bet { gap: 6px; padding: 10px 14px; } .choices { gap: 11px; } .choices button { min-height: 46px; }
