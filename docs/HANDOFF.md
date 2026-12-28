@@ -11,8 +11,7 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Hogwash** and **One More Round**, both in all three styles: Pop art, Pub board game and Plain.
-- **Spoof** is built in all three styles, on the branch `claude/confident-archimedes-hezuc7`. It goes live once that's merged to `main`. See [its page](games/spoof.md). Nothing is half-built.
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in three styles: Pop art, Pub board game and Plain. Nothing is half-built.
 - **Next**: play Spoof and One More Round on real phones (see [Next](#next)).
 
 ## How it fits together
@@ -116,9 +115,8 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 
 ## Next
 
-1. **Merge Spoof to `main`** when the owner is ready. That publishes it.
-2. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
-3. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
+1. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
+2. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
 
 ### Reusing what's there
 
