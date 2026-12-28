@@ -12,7 +12,8 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 ## Where things stand
 
 - Live at https://awebbnz.github.io/scanjam/ with **Hogwash** and **One More Round**, both in all three styles: Pop art, Pub board game and Plain. Nothing is half-built.
-- **Next**: choose and design a new game (see [Next](#next)). Playing One More Round on real phones can happen alongside.
+- **Spoof** is the next game. It's designed, with mock-ups, and **waiting for the owner's approval**. No game code is written. See [its page](games/spoof.md).
+- **Next**: get Spoof approved, then build it (see [Next](#next)). Playing One More Round on real phones can happen alongside.
 
 ## How it fits together
 
@@ -108,9 +109,9 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 
 ## Next
 
-1. **Choose the next game** from the list below. The choice is the owner's. Spoof is suggested: it's probably the quickest to build, and can reuse the coins in `src/art/pieces.js`.
-2. **Design it before building.** Write `docs/games/<name>.md`, simulate any odds or betting, and draw mock-ups. Get both approved. [One More Round's page](games/one-more-round.md) and its mock-ups in `docs/mockups/` show the level of detail.
-3. **Build it** by following [Adding a game](#adding-a-game). Aim for all three styles, so nobody's phone changes style. See [Reusing what's there](#reusing-whats-there).
+1. **Get Spoof approved**: [its page](games/spoof.md) and the mock-ups it links to. The decisions to make are listed at the top of the page. The hands and coins come first: once one of the three designs is chosen, put it in `spoof-mockups.html` and draw the screens again.
+2. **Build it** by following [Adding a game](#adding-a-game), in all three styles. Its page says what moves to the kit and what art is new.
+3. **Point `scripts/simulate-spoof.mjs` at the real rules** once they exist. For now it has its own small copy.
 4. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
 
 ### Reusing what's there
@@ -127,12 +128,12 @@ Dice haven't been drawn yet. Liar's Dice would need them in each style.
 
 ## Games to consider
 
-Suggested on 27 December 2026, ranked by how well they fit: one decision per turn, secrets kept on each phone, and a big shared reveal. How fun they are is untested until people play. One More Round is built. The rest are only ideas.
+Suggested on 27 December 2026, ranked by how well they fit: one decision per turn, secrets kept on each phone, and a big shared reveal. How fun they are is untested until people play. One More Round is built and Spoof is designed. The rest are only ideas.
 
 | Game | How it works | What keeps everyone involved | Notes |
 |---|---|---|---|
 | **1. One More Round** (push your luck) | Everyone secretly picks: stay for one more, or go home with their coins | Everyone decides at once, so nobody waits | Built |
-| **2. Spoof** (traditional pub game) | Everyone hides 0 to 3 coins, then takes turns guessing the total. The exact or closest guess wins | Every guess gives away a clue. Rounds take about a minute | Suggested third. Probably the quickest to build. Can reuse the coin art |
+| **2. Spoof** (traditional pub game) | Everyone hides 0 to 3 coins, then takes turns guessing the total. The exact or closest guess wins | Every guess gives away a clue. Rounds take about a minute | Chosen on 28 December 2026. [Designed](games/spoof.md), waiting for approval |
 | **3. Pig Racing** | Back a pig, then watch the race one move at a time. Switch or double your bet at halfway | Everyone watches the same race | Reuses the pigs and the betting. |
 | **4. Liar's Dice** (traditional) | Roll hidden dice, then take turns raising a bid such as "five 4s", or call the last player a liar | Anyone could be caught next. Players who are out can bet on who's lying | Keep it short, because people get knocked out |
 | **5. Closest Wins** | Everyone guesses a number, such as "how many pubs are in the UK?", then bets on whose guess is closest | You can win without knowing the answer | Needs a good supply of checked questions. Wits & Wagers is a published game like this, so use our own name, wording and art |

@@ -1,0 +1,212 @@
+<!doctype html>
+<!-- The Spoof mock-ups, drawn with the game's real styles and shared parts. Nothing here is on the live site.
+     To look: npm run dev, then /docs/mockups/spoof-mockups.html?screen=guess&look=pop&players=5
+     screen: card, hide, watch, guess, opening, result, guide. look: pop, pub, plain. players: 5 or 8.
+     To save the pictures: node docs/mockups/spoof-mockups.mjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spoof mock-ups</title>
+<style>
+/* Layout, in Plain */
+.table { display: flex; flex-direction: column; gap: 10px; text-align: center; background: #17463a; color: #fff; border-radius: 22px; padding: 14px; }
+.table h1 { font-size: 27px; } .table > p { font-size: 16px; line-height: 1.3; }
+.numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.numbers > * { width: calc((100% - 30px) / 6); height: 48px; border-radius: 12px; background: #fff; color: #2a1230; font: 23px/1 var(--display); padding: 0; display: flex; align-items: center; justify-content: center; gap: 3px; }
+.numbers .said { background: var(--who); font-size: 19px; } .numbers .said svg { width: 17px; height: 17px; } .numbers .said small { font: 15px/1 var(--display); }
+.numbers .cant { background: #ffffff2e; color: #ffffffa6; text-decoration: line-through; }
+.numbers .picked { outline: 4px solid var(--yellow); outline-offset: 1px; }
+.numbers .total { outline: 4px solid var(--yellow); outline-offset: 1px; }
+.hides { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.hides button { background: #fff; color: #2a1230; border-radius: 16px; min-height: 96px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; font: 28px/1 var(--display); }
+.hides svg { width: 54px; height: 46px; overflow: visible; }
+.hand { display: block; overflow: visible; } .hand.big { width: min(190px, 25vh); align-self: center; }
+.hands { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 6px; }
+.hands li { width: calc((100% - 18px) / 4); display: flex; flex-direction: column; align-items: center; font-size: 15px; line-height: 1.2; position: relative; }
+.hands:not(:has(> :nth-child(7))) li { width: calc((100% - 12px) / 3); }
+.hands:not(:has(> :nth-child(6))) { flex-wrap: nowrap; gap: 4px; } .hands:not(:has(> :nth-child(6))) li { flex: 1 1 0; width: auto; min-width: 0; }
+.hands:not(:has(> :nth-child(6))) .hand { width: 58px; }
+.numbers.look > * { height: 38px; } /* nothing to press, so it can be shorter */
+.hands .hand { width: 66px; } .hands b { font: 17px/1.15 var(--display); }
+.hands .plus { position: absolute; top: -4px; right: 2px; background: var(--yellow); color: #2a1230; border-radius: 99px; padding: 3px 8px; font: 18px/1 var(--display); }
+.sofar { font: 46px/1 var(--display); }
+.readit { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; text-align: center; } .readit h2 { font-size: 21px; } .readit p { font-size: 16px; line-height: 1.25; }
+.reads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.reads button { min-height: 48px; border-radius: 12px; background: #f1ebf2; color: #2a1230; font: 25px/1 var(--display); }
+.reads [aria-pressed=true] { background: #2a1230; color: #fff; }
+.fists { display: flex; justify-content: center; } .fists .hand { width: 56px; } .fists > :first-child { rotate: -8deg; } .fists > :last-child { rotate: 8deg; margin-left: -8px; }
+.how { display: flex; flex-direction: column; gap: 12px; }
+.how li { display: grid; grid-template-columns: 58px 1fr; gap: 14px; align-items: center; } .how .hand { width: 58px; }
+.guide .how h2 { font-size: 20px; padding: 0 0 2px; } .how p { line-height: 1.3; }
+[data-look] .how .numbers > * { width: 52px; flex: none; background-color: #ffd13b; } [data-look=pub] .how .numbers > * { background: var(--brass); }
+
+@media (max-height: 700px) { .table { padding: 10px; gap: 8px; } .table h1 { font-size: 24px; } .numbers > * { height: 45px; } .hides button { min-height: 84px; } .sofar { font-size: 38px; } .hands .hand { width: 58px; } }
+@media (max-height: 600px) { main:has(.whosin) { gap: 7px; } .table { padding: 8px 10px; gap: 6px; } .table h1 { font-size: 21px; } .numbers { gap: 5px; } .numbers > * { height: 44px; } .hands { gap: 4px; } .hands .hand { width: 50px; } .readit { padding: 8px 12px; gap: 6px; } .sofar { font-size: 32px; }
+  main.many .table > .hint { display: none; } .whosin small { display: none; }
+  .numbers.look > * { height: 32px; } main.many .numbers.look { gap: 4px 6px; } main.many .numbers.look > * { height: 26px; font-size: 17px; } main.many .readit p { display: none; } main.many .coach { padding-block: 7px; } }
+
+/* Pop art */
+[data-look=pop] {
+  .table { position: relative; z-index: 0; background: none; color: var(--ink); filter: var(--lift-2); padding: 16px 14px; border-radius: 0; }
+  .table::before { content: ''; position: absolute; z-index: -2; inset: -5px; background: #fff; clip-path: var(--cut-1); }
+  .table::after { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--grain), var(--dots), var(--yellow); border: 3px solid var(--ink); clip-path: var(--cut-2); }
+  .table h1 { color: var(--red); }
+  .numbers > *, .hides button, .reads button { border: 2.5px solid var(--ink); border-radius: 3px; letter-spacing: .03em; color: var(--ink); }
+  .numbers > :not(.cant), .hides button { box-shadow: var(--rim); } .numbers { gap: 9px 8px; } .numbers > * { width: calc((100% - 40px) / 6); }
+  .numbers .cant { background: none; border: 2px dashed #1118; color: #1119; }
+  .numbers .picked, .numbers .total { background: var(--red); color: #fff; outline: 3px solid #fff; outline-offset: 2px; }
+  .numbers .said.total { background: var(--who); color: var(--ink); outline: 5px solid var(--red); }
+  .hands .plus { background: var(--red); color: #fff; border: 2px solid var(--ink); border-radius: 3px; rotate: 6deg; }
+  .reads button { background: #fff; } .reads [aria-pressed=true] { background: #1478b4; color: #fff; }
+}
+/* Pub board game */
+[data-look=pub] {
+  .table { background: var(--hide), radial-gradient(120% 90% at 50% 12%, #23604f, var(--leather) 55%, #0e3028); color: var(--cream); border-radius: 14px; margin: 5px; padding: 18px 16px;
+    box-shadow: inset 0 0 0 5px #17463a, inset 0 0 0 6.5px #d9b565, inset 0 0 14px #000a, 0 0 0 5px #5a2d16, 0 0 0 6px #2a1007, 0 10px 16px #000a; }
+  .table h1 { color: var(--gold); font-size: 23px; } .sofar { color: var(--gold); text-shadow: 0 2px 3px #0009; }
+  .numbers > * { background: var(--brass); box-shadow: var(--brass-edge); color: #34210a; border-radius: 8px; font-size: 20px; text-shadow: 0 1px 0 #fff4c8bf; }
+  .numbers .said { background: linear-gradient(#ffffff59, transparent 45%, #0000002e), var(--who); font-size: 17px; text-shadow: none; }
+  .numbers .cant { background: #0003; box-shadow: inset 0 1px 3px #0009; color: #f6d88f8c; text-shadow: none; }
+  .numbers .picked, .numbers .total { outline: 4px solid #fff6d8; outline-offset: 1px; }
+  .hides button, .reads button { background: var(--sheet); box-shadow: var(--sheet-edge); color: #2b1a12; border-radius: 10px; font-size: 24px; }
+  .reads button { font-size: 21px; } .reads [aria-pressed=true] { background: #1b466e; color: #fffaf0; box-shadow: inset 0 0 0 2px #fffaf0, inset 0 0 0 0 #000, 0 2px 0 #0d2a45; }
+  .hands .plus { background: var(--brass); box-shadow: var(--brass-edge); color: #34210a; font-size: 15px; } .hands b { font-size: 15px; }
+  .readit h2 { font-size: 18px; }
+}
+@media (max-height: 700px) { [data-look=pub] .table { padding: 13px; } [data-look=pub] .table h1 { font-size: 21px; } [data-look=pop] .numbers { gap: 8px; } }
+@media (max-height: 700px) { main.many .numbers.look > * { height: 32px; } }
+@media (max-height: 600px) { [data-look=pub] .table { padding: 11px; } [data-look=pop] .table { padding: 9px 12px; } [data-look=pop] main.many .numbers { gap: 4px 8px; } [data-look=pop] main.many .hands { gap: 2px; } [data-look=pop] main.many .numbers.look { gap: 5px 8px; } [data-look] main.many .numbers.look > * { height: 26px; } [data-look=pop] .hide .hand.big { width: 22vh; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><pattern id="halftone" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="5.5" cy="5.5" r="2.9" fill="#000" opacity=".28"/></pattern></svg>
+<div id="app"></div>
+<script type="module">
+import '@fontsource/lilita-one/latin-400.css';
+import '@fontsource-variable/nunito/wght.css';
+import '@fontsource/bangers/latin-400.css';
+import '@fontsource/bevan/latin-400.css';
+import '@fontsource/bitter/latin-700.css';
+import '/src/style.css';
+import '/src/pop.css';
+import '/src/pub.css';
+import { html, nothing, render } from 'lit-html';
+import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
+import { badge, clock, coach, gameBar, heading, whosIn } from '/src/kit/index.js';
+import { coin } from '/src/art/pieces.js';
+import { iconArt } from '/src/ui/badges.js';
+import { cutPaper, isPaper, look } from '/src/ui/paper.js';
+import { showTheme, startThemes } from '/src/themes.js';
+import { COLOURS } from '/src/profile.js';
+
+const ask = new URLSearchParams(location.search);
+const screen = ask.get('screen') ?? 'guess', many = ask.get('players') === '8';
+startThemes();
+showTheme(ask.get('look') ?? 'pop');
+
+// ---- the story: everyone in guessing order, with what they hid, said and scored ----
+const person = (name, colour, icon, score, hid, said, won) => ({ id: name === 'You' ? 'me' : name, name, hex: COLOURS[colour][1], icon, score, hid, said, won });
+const FIVE = [person('Mia', 1, 2, 14, 3, 10, 0), person('You', 0, 5, 11, 2, 8, 6), person('Sam', 5, 0, 8, 1, 7, 0), person('Tom', 2, 6, 7, 0, 6, 0), person('Ava', 3, 3, 5, 2, 9, 1)];
+const EIGHT = [person('Mia', 1, 2, 9, 3, 14, 0), person('Tom', 2, 6, 8, 0, 11, 1), person('Ava', 3, 3, 7, 2, 13, 5), person('Sam', 5, 0, 6, 1, 10, 0), person('Priya', 4, 7, 5, 2, 12, 1), person('Leo', 6, 4, 4, 1, 9, 0), person('You', 0, 5, 3, 1, 15, 1), person('Christopher', 7, 1, 1, 3, 16, 0)];
+const all = many ? EIGHT : FIVE;
+const total = all.reduce((sum, p) => sum + p.hid, 0);
+const me = all.find((p) => p.id === 'me');
+const order = all.map((p) => p.id);
+const strip = (scores, { active = [], note } = {}) => whosIn({ order, scores: Object.fromEntries(all.map((p) => [p.id, scores(p)])), players: all, me: 'me', active, note });
+const before = (p) => p.score;
+
+// ---- hands: gloves in the player's colour, closed or holding coins ----
+const LINE = '#2a1230';
+const FINGERS = [0, 1, 2, 3];
+function hand(hex, coins, cls = '') {
+  const pub = look() === 'pub', paper = isPaper();
+  const ink = pub ? '#2b1a12' : paper ? '#111' : LINE;
+  const box = (x, y, w, h, r, fill, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${more}/>`;
+  const cuff = box(22, 66, 38, 14, 4, paper ? '#ffe500' : pub ? '#7a4a22' : '#fff');
+  const closed = [cuff, box(13, 26, 56, 43, 13, hex), ...FINGERS.map((i) => box(11 + i * 15, 12 + [4, 0, 1, 6][i], 15, 38, 7.5, hex)), box(12, 44, 40, 15, 7.5, hex, 'transform="rotate(5 32 51)"')];
+  const open = [cuff, ...FINGERS.map((i) => box(15 + i * 13, [9, 2, 4, 12][i], 13, 42, 6.5, hex, `transform="rotate(${[-9, -3, 4, 11][i]} ${21 + i * 13} 44)"`)), box(60, 28, 14, 34, 7, hex, 'transform="rotate(38 67 60)"'), box(14, 34, 52, 36, 14, hex)];
+  const shapes = coins === null ? closed : open;
+  const at = [[], [[40, 50]], [[29, 50], [51, 50]], [[24, 53], [40, 44], [56, 53]]][coins ?? 0];
+  const money = at.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10.5" fill="${paper ? '#ff8a1f' : pub ? 'url(#coin-face)' : '#ffd13b'}" stroke="${pub ? '#5e3c09' : ink}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="6.5" fill="${paper ? '#ffe500' : 'none'}" stroke="${pub ? '#8d6019' : ink}" stroke-width="${paper ? 0 : 1.5}"/>`).join('');
+  const art = paper
+    ? `${cutPaper(shapes.map((s) => [s, s.replace(/fill="[^"]*"/, 'fill="none" stroke="#111" stroke-width="2"')]), { edge: 9, ink: 5, lift: [3, 5], layer: [1, 1.5] })}${money}`
+    : `<ellipse cx="44" cy="80" rx="28" ry="4" fill="#0c0300" opacity="${pub ? 0.4 : 0}"/><g stroke="${ink}" stroke-width="${pub ? 2 : 3}">${shapes.map((s) => s + (pub ? s.replace(/fill="[^"]*"/, 'fill="url(#pawn-body)" opacity=".75"') : '')).join('')}</g>${money}`;
+  return html`${unsafeHTML(`<svg class="hand ${cls}" viewBox="4 -2 76 86" aria-hidden="true">${art}</svg>`)}`;
+}
+const coinsArt = (n) => { // the pictures on the four hiding buttons
+  const paper = isPaper(), pub = look() === 'pub';
+  const at = [[], [[27, 23]], [[17, 23], [37, 23]], [[14, 33], [40, 33], [27, 14]]][n];
+  return html`${unsafeHTML(`<svg viewBox="0 0 54 46" aria-hidden="true">${n ? at.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="12" fill="${pub ? 'url(#coin-face)' : paper ? '#ff8a1f' : '#ffd13b'}" stroke="${pub ? '#5e3c09' : paper ? '#111' : LINE}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="7" fill="${paper ? '#ffe500' : 'none'}" stroke="${pub ? '#8d6019' : 'none'}" stroke-width="1.5"/>`).join('') : `<circle cx="27" cy="23" r="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4" opacity=".6"/>`}</svg>`)}`;
+};
+
+// ---- the number board: who said what, and what's left ----
+const numbers = (upTo, { mine = false, picked = null, hit = null } = {}) => html`<div class="numbers ${mine ? '' : 'look'}">${Array.from({ length: 3 * all.length + 1 }, (_, n) => {
+  const who = all.slice(0, upTo).find((p) => p.said === n);
+  const cant = mine && (n < me.hid || n > me.hid + 3 * (all.length - 1));
+  if (who) return html`<span class="said ${n === hit ? 'total' : ''}" style="--who:${who.hex}" aria-label="${n}, ${who.name}">${n}${iconArt(who.icon) || html`<small>${who.name[0]}</small>`}</span>`;
+  return mine && !cant ? html`<button class=${n === picked ? 'picked' : ''}>${n}</button>` : html`<span class="${cant ? 'cant' : ''} ${n === hit ? 'total' : ''}">${n}</span>`;
+})}</div>`;
+
+const bar = (text = many ? 'Round 3 of 5' : 'Round 3 of 7') => gameBar(text, null, () => {});
+const main = (colour, ...inside) => html`<main class="screen ${colour} ${many ? 'many' : ''}">${inside}</main>`;
+const leader = all[0].name;
+const turn = all.indexOf(me);
+
+const hands = (opened, done) => html`<ul class="hands">${all.map((p, i) => html`<li>${hand(p.hex, i < opened ? p.hid : null)}
+  <b>${p.name.length > 9 ? `${p.name.slice(0, 7)}…` : p.name}</b><span>Said ${p.said}</span>${done && p.won ? html`<i class="plus">+${p.won}</i>` : nothing}</li>`)}</ul>`;
+
+const screens = {
+  hide: () => main('green hide', bar(), strip(before, { active: order.filter((id) => !['Mia', 'Tom'].includes(id)), note: (id) => (['Mia', 'Tom'].includes(id) ? 'Ready' : '') }),
+    html`<div class="grow"></div>${hand(me.hex, null, 'big')}<div class="headline">${heading('Hide some coins', 'mid')}<p class="lead">Then everyone guesses the total.</p></div>
+    <div class="grow"></div>${clock(10_000)}<div class="actions"><div class="hides">${[0, 1, 2, 3].map((n) => html`<button aria-label="Hide ${n}">${coinsArt(n)}${n}</button>`)}</div></div>`),
+
+  watch: () => { // your guess is made and someone else is thinking
+    const upTo = many ? 7 : 2;
+    return main('lilac', bar(), strip(before, { active: [order[upTo]] }),
+      html`<div class="table">${heading(`${all[upTo].name}’s turn`)}${numbers(upTo)}<p class="hint">How many coins are hidden in all?</p></div>
+      <div class="grow"></div><div class="card readit"><h2>What’s ${leader} hiding?</h2>
+      <div class="reads">${[0, 1, 2, 3].map((n) => html`<button aria-pressed=${n === 3 ? 'true' : 'false'}>${n}</button>`)}</div><p>Win 1 if you’re right. Only you see this.</p></div>`);
+  },
+
+  guess: () => main('green', bar(), strip(before, { active: ['me'] }),
+    html`<div class="table">${heading('Guess the total')}${numbers(turn, { mine: true, picked: me.said })}<p class="hint">You hid ${me.hid}, so it’s ${me.hid} to ${me.hid + 3 * (all.length - 1)}.</p></div>
+    <div class="grow"></div>${clock(15_000)}<div class="actions"><button class="btn">Say ${me.said}</button></div>`),
+
+  opening: () => { // hands open one at a time
+    const opened = many ? 5 : 3;
+    return main('lilac', bar(), strip(before), html`<div class="table">${heading('Open your hands')}${hands(opened)}
+      <p><b class="sofar">${all.slice(0, opened).reduce((sum, p) => sum + p.hid, 0)}</b><br>so far</p></div><div class="grow"></div>${coach(`You said ${me.said}`, `${all.length - opened} hands still to open.`)}`);
+  },
+
+  result: () => { // the same table, once the last hand is open
+    const readers = all.filter((p, i) => i && p.won % 5 === 1).map((p) => p.name).sort((a, b) => (b === 'You') - (a === 'You'));
+    const names = readers.length > 2 ? `${readers.length} of you` : readers.join(' and ');
+    const winner = all.find((p) => p.said === total);
+    return main(winner === me ? 'green' : 'lilac', bar(), strip((p) => p.score + p.won),
+      html`<div class="table">${heading(`${total} coins!`)}${hands(all.length, true)}</div>
+      ${coach(winner === me ? 'You’re spot on: +5' : `${winner.name} is spot on: +5`, `${names} knew ${leader} hid ${all[0].hid}: +1 each.`)}
+      <div class="grow"></div><div class="actions"><button class="btn">On to round 4</button></div>`);
+  },
+
+  guide: () => {
+    const row = (picture, title, text) => html`<li>${picture}<div><h2>${title}</h2><p>${text}</p></div></li>`;
+    return main('white', html`<div class="guide">${heading('Spoof')}
+      <p class="lead goal">7 rounds. Guess how many coins everyone is hiding. Most points wins.</p>
+      <ul class="how">
+      ${row(hand('#ff9ebd', null), 'Hide', 'Everyone secretly hides 0, 1, 2 or 3 coins.')}
+      ${row(html`<div class="numbers"><span>8</span></div>`, 'Guess', 'Take turns to guess the total. No two guesses can be the same, so listen: each one is a clue. Or a bluff.')}
+      ${row(hand('#7fd4ff', 2), 'Open up', 'Every hand opens. Spot on wins 5. If nobody is, the closest wins 2.')}
+      </ul>
+      <h2>Who goes first</h2><p>The leader guesses first, and whoever is last guesses last, with the most clues.</p>
+      <h2>Read the leader</h2><p>With 3 or more playing, everyone else can say how many coins the first guesser is hiding. Get it right and win 1. Wrong costs nothing.</p>
+      <h2>The last round</h2><p>Everything pays double. If the lead is shared at the end, everyone hides again and only the leaders guess.</p></div>`);
+  },
+
+  card: () => main('yellow', html`<div class="games several"><button class="game" style="--card:#ffa65c"><div class="fists">${hand('#ff9ebd', null)}${hand('#7fd4ff', 2)}</div>
+    <h2>Spoof</h2><p>Hide a few coins. Guess how many everyone’s hiding.</p><ul class="tags"><li>2 to 8 players</li></ul></button></div>`),
+};
+render(screens[screen](), document.getElementById('app'));
+document.fonts.ready.then(() => { document.body.dataset.ready = 'yes'; });
+</script>
+</body>
+</html>

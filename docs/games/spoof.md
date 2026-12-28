@@ -1,0 +1,124 @@
+# Spoof
+
+Status: **designed, waiting for approval**, 28 December 2026. Nothing is built.
+
+**The hands and coins are being redrawn.** The owner found the first gloves unattractive and their coins hard to see. Three new designs are waiting for a choice: [Pop art](../mockups/spoof-hands-pop.jpg), [Pub board game](../mockups/spoof-hands-pub.jpg), [Plain](../mockups/spoof-hands-plain.jpg). The screens below still show the first gloves, and will be redrawn with the chosen design.
+
+Mock-ups: [Pop art](../mockups/spoof-1-pop.jpg), [Pub board game](../mockups/spoof-2-pub.jpg), [Plain](../mockups/spoof-3-plain.jpg), [eight players on the smallest phone](../mockups/spoof-4-eight-players.jpg), [launcher card and rules](../mockups/spoof-5-rules.jpg).
+
+## In one sentence
+
+Everyone hides 0 to 3 coins, then takes turns to guess how many are hidden in all.
+
+## To approve
+
+| # | Decision | Proposed | Instead of |
+|---|---|---|---|
+| 1 | How you win | Points over a set number of rounds | The traditional knockout, where a right guess gets you out and the last one left loses. People who are out would have nothing to do |
+| 2 | Who guesses first | The leader first, last place last | Taking turns to start |
+| 3 | Something to do while waiting | Say how many coins the first guesser is hiding, for 1 point | Only watching |
+| 4 | Game types | One to begin with | Two or three, as the other games have |
+| 5 | What hides the coins | **Not chosen**: A, a hand held out with the coins above it. B, a cartoon glove seen from the front. C, an upturned cup that lifts | The first gloves, rejected. All three use the player's colour, so none needs a skin tone |
+
+## Rules
+
+1. **Hide**: everyone secretly hides 0, 1, 2 or 3 coins.
+2. **Guess**: one at a time, say how many coins are hidden in all. No two guesses can be the same.
+3. **Open up**: the hands open one by one and the coins are counted.
+   - **Spot on**: 5 points.
+   - **Nobody spot on**: the closest guess gets 2. If two are equally close, both get 2.
+4. Most points after the last round wins.
+
+Details:
+
+- **Order**: highest score first, lowest last. Level scores are put in a random order each time. In the first round the start moves on by one each game.
+- **Numbers you can't be right with** are crossed out on your own phone. If you hid 2 and five are playing, the total is 2 to 14. You can still bluff with any other number.
+- **The last round** pays double, for everything.
+- **Level at the end**: everyone hides again, but only the leaders guess, in a random order. The closest wins. It repeats if they're still level.
+
+### Read the first guesser
+
+Whoever guesses first gives everyone a clue about their own hand. From then until the last guess, everyone else can secretly pick how many coins that person is hiding: 0, 1, 2 or 3. Right wins 1 point. Wrong costs nothing, and it can be changed until the last guess.
+
+- It gives everyone something to do in the wait, and the leader a reason to bluff.
+- It's left out with 2 players, where it would be the same question as the total, and in an extra round.
+
+## Falling behind
+
+Both ways back are shown to players, in the rules:
+
+- **Guessing later is better in small groups**, because you've heard more clues. Whoever is last gets the best seat.
+- **The leader can't win the read**, because it's about them.
+- **The last round pays double.**
+
+## Length
+
+| Players | Swift half | The usual | Lock-in |
+|---|---|---|---|
+| 2 to 4 | 5 rounds | 8 rounds | 12 rounds |
+| 5 or 6 | 4 rounds | 7 rounds | 10 rounds |
+| 7 or 8 | 3 rounds | 5 rounds | 8 rounds |
+
+Bigger groups play fewer rounds because each has more guesses. The aim is about 3, 6 and 9 minutes. That's a guess, allowing 6 seconds for each guess and 18 for the rest of a round.
+
+## Balance
+
+From `node scripts/simulate-spoof.mjs 10000`, at The usual length. The simulated players are guesses at how people behave, so this checks that nothing is badly wrong. It isn't a forecast.
+
+| | 2 players | 3 players | 5 players | 8 players |
+|---|---|---|---|---|
+| Rounds where someone is spot on | 59% | 66% | 77% | 85% |
+| Someone's round pays nothing | 46% | 46% | 51% | 57% |
+| Reads that are right (25% by luck) | – | 45% | 45% | 40% |
+| Typical winning score | 22 | 21 | 18 | 14 |
+| Winner was in the lead before the last round | 69% | 59% | 48% | 35% |
+| Winner was in last place before the last round | 37% | 20% | 10% | 11% |
+| Points a round, guessing first / last | 1.7 / 2.3 | 1.3 / 2.0 | 0.9 / 1.3 | 0.6 / 0.8 |
+| Games level at the end | 3% | 5% | 7% | 7% |
+
+Level scores count for both the lead and last place, so those rows can overlap.
+
+What it settled:
+
+- **The leader goes first.** With 5 players, someone leading before the last round won 48% of the time, against 57% when people take turns to start.
+- **The last round pays double.** Without that, the leader won 75% of 5-player games and last place won 2%.
+- **Bluffing neither wins nor loses by itself.** Frequent bluffers won 48% to 50% of games, where luck alone gives 50%.
+
+To watch with real people:
+
+- **It's mostly luck.** Simulated players who read others well won only 51% to 52% of games. Whether it feels like skill depends on the people.
+- **With 5 or more, going last isn't much of an advantage.** By then the good numbers have often gone. The leader's cost there is mostly missing the read.
+
+**Dropped: a jackpot type**, where the prize grows until someone is spot on. Someone is spot on in most rounds, so it would rarely grow.
+
+## Game types
+
+Only **Classic** to begin with. Two ideas for later, if people want more:
+
+- **All at Once**: everyone guesses in secret at the same time. Quicker for a big group, but it loses the clues.
+- **Old School**: the traditional knockout.
+
+## Screens
+
+Hide, your guess, someone else's guess with the read below it, the hands opening, the result. Then the shared winner screen.
+
+- **One board of numbers** does several jobs: it's where you guess, and where everyone sees which numbers have gone and who took them, in that player's colour and icon.
+- **Guessing takes two taps**: a number, then "Say 8". A slip can't be taken back, so it shouldn't be one tap.
+- **Everyone along the top is in guessing order.**
+- The mock-ups use the game's real styles and shared parts. All 90 combinations checked fit without scrolling: the five screens, with 5 and 8 players, in three styles, at 375x553, 390x664 and 390x844. Every button is at least 44px.
+
+To draw them again: `node docs/mockups/spoof-mockups.mjs`. To open one, run `npm run dev` and go to `/docs/mockups/spoof-mockups.html?screen=guess&look=pub&players=8`.
+
+## How it would be built
+
+- **Phases**: `hiding`, `guessing`, `result`, `over`. The hands opening one by one is only drawing: the result is already decided.
+- **Time limits**: 10 seconds to hide, 15 to guess. The next round starts when everyone taps the button, or after 20 seconds.
+- **Running out of time**: if you don't hide, a random number is hidden for you. If you don't guess, you miss that round's guess. After one miss, your next turn is only 5 seconds, until you guess again, so a phone that has dropped out doesn't hold everyone up.
+- **Someone removed mid-round**: their coins still count, so nobody's guess is spoilt. If they guessed first, that round's reads are void.
+- **Secrets**: until the hands open, `visible()` hides everyone else's coins and reads, and says only that they've chosen. The total isn't sent either.
+- **Late joiners** watch until the next game.
+- **To the kit**: nothing has to move. The read is a row of four buttons, unlike Hogwash's bets.
+- **New art**: the chosen design, hidden and showing 0 to 3 coins, in `src/art`, in every style. The drawings in `docs/mockups/spoof-hands.js` are a starting point. They have their own bolder coin, because the ones in `pieces.js` get lost at this size.
+- **Pop-ups**: one `splash()` when someone is spot on.
+
+Spoof is a traditional game. The wording, scoring, read and art here are ours. Points are never called coins, so they can't be mixed up with the coins in people's hands.
