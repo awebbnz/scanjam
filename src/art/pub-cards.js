@@ -1,8 +1,8 @@
 // Printed cards for a pub table: good news in green, the landlord's warnings in red. Drawn in a 100 by 80
-// box, and sized by --w. Pop art has its own pictures, in paper-cards.js. The layout is in src/style.css (.pubcard), and works in every style.
+// box, and sized by --w. A style can have its own pictures instead: see OWN. The layout is in src/style.css (.pubcard), and works in every style.
 import { html, nothing } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
-import { isPaper } from '../ui/paper.js';
+import { look } from '../ui/paper.js';
 import { paperCard } from './paper-cards.js';
 
 const PICTURES = {
@@ -18,8 +18,9 @@ const PICTURES = {
   board: ['Darts champ', '<g stroke="#2b1a12" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="46" cy="42" r="34" fill="#2b1a12"/><path d="M46 42 73.0 42.0A27 27 0 0 1 71.7 50.3z" fill="#f6ead0" stroke="none"/><path d="M46 42 67.8 57.9A27 27 0 0 1 61.9 63.8z" fill="#f6ead0" stroke="none"/><path d="M46 42 54.3 67.7A27 27 0 0 1 46.0 69.0z" fill="#f6ead0" stroke="none"/><path d="M46 42 37.7 67.7A27 27 0 0 1 30.1 63.8z" fill="#f6ead0" stroke="none"/><path d="M46 42 24.2 57.9A27 27 0 0 1 20.3 50.3z" fill="#f6ead0" stroke="none"/><path d="M46 42 19.0 42.0A27 27 0 0 1 20.3 33.7z" fill="#f6ead0" stroke="none"/><path d="M46 42 24.2 26.1A27 27 0 0 1 30.1 20.2z" fill="#f6ead0" stroke="none"/><path d="M46 42 37.7 16.3A27 27 0 0 1 46.0 15.0z" fill="#f6ead0" stroke="none"/><path d="M46 42 54.3 16.3A27 27 0 0 1 61.9 20.2z" fill="#f6ead0" stroke="none"/><path d="M46 42 67.8 26.1A27 27 0 0 1 71.7 33.7z" fill="#f6ead0" stroke="none"/><circle cx="46" cy="42" r="27" fill="none" stroke="#2f8a68" stroke-width="3"/><circle cx="46" cy="42" r="6" fill="#a3221f"/><path d="M47 41 68 22" stroke="#c4962f" stroke-width="5"/><path d="m68 22 5-14 6 6 9-1-5 9-13 3z" fill="#a3221f"/></g>'],
 };
 export const cardName = (name) => PICTURES[name][0];
+const OWN = { pop: paperCard };
 /** Just the picture. */
-export const cardArt = (name) => html`${unsafeHTML(isPaper() ? paperCard(name) : `<svg viewBox="0 0 100 80" aria-hidden="true">${PICTURES[name][1]}</svg>`)}`;
+export const cardArt = (name) => html`${unsafeHTML(OWN[look()] ? OWN[look()](name) : `<svg viewBox="0 0 100 80" aria-hidden="true">${PICTURES[name][1]}</svg>`)}`;
 
 /** A card. `plus` is what a good one pays, and null makes it a warning. */
 export const pubCard = (name, plus = null, cls = '') => html`<div class="pubcard ${plus === null ? 'warning' : ''} ${cls}">

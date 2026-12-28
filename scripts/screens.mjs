@@ -1,0 +1,165 @@
+// Pictures of every screen in the real game, in any style, at three phone sizes. Use it to look at a
+// style, and to compare screens before and after changing something shared. It also checks what a
+// machine can: sideways scrolling, small text, small buttons and cut-off words.
+// Run: node scripts/screens.mjs <folder> <styles> [screens] [sizes] [scale]
+//   node scripts/screens.mjs /tmp/after pop,pub,plain
+//   node scripts/screens.mjs /tmp/cards cards spoof,lobby 390x844 2
+import { chromium } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { createServer } from 'vite';
+import * as hog from '../src/games/hogwash/rules.js';
+import * as omr from '../src/games/one-more-round/rules.js';
+import * as spoof from '../src/games/spoof/rules.js';
+
+const [folder, styles, wanted = '', sizes = '390x844,390x664,375x553', scale = 1] = process.argv.slice(2);
+if (!folder || !styles) throw new Error('Say where to save the pictures, and which styles.');
+mkdirSync(folder, { recursive: true });
+
+// ---- people and moments ----
+const person = (i, name, colour, icon) => ({ id: `p${i + 1}`, token: `t${i}`, name, colour, icon, online: true });
+const FIVE = [['Sam', 0, 5], ['Mia', 1, 2], ['Priya', 5, 3], ['Tom', 2, 6], ['Ava', 3, 7]].map((p, i) => person(i, ...p));
+const EIGHT = ['Wilhelmina W', 'Maximilian', 'Priyadarshin', 'Tom', 'Annabelle Mo', 'Christopher', 'Jo', 'Bartholomew'].map((name, i) => person(i, name, i, i));
+const ids = (list) => list.map((p) => p.id);
+const PUB = 'The White Swan', LONG_PUB = 'The Wandering Woolly Mam';
+const luck = (seed = 7) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const room = (screen, { players = FIVE, pub = PUB, game = null, state = null, mode = null } = {}) => ({
+  code: 'K7PQ', pub, hostId: 'p1', nextId: 9, played: 0, length: 'medium', screen, players, choice: game && { game, mode }, game: state && { id: game, state },
+});
+const play = (game, rules, mode, length = 'medium') => (change, players = FIVE, more = {}) => {
+  const start = rules.createGame(ids(players), { mode, length, random: luck(), first: 0 });
+  return room('game', { players, game, mode, state: { ...start, ...(typeof change === 'function' ? change(start) : change) }, ...more });
+};
+const scores = (...list) => Object.fromEntries(list.map((n, i) => [`p${i + 1}`, n]));
+const FIVE_SCORES = scores(21, 24, 18, 17, 15), EIGHT_SCORES = scores(21, 24, 18, 17, 15, 104, 9, 0);
+
+const pigs = play('hogwash', hog, 'classic'), bets = play('hogwash', hog, 'scratchings');
+const roll = (a, b, touching) => { const s = hog.scoreRoll(a, b, touching); return { ...s, pigs: [a, b], touching, times: 1 }; };
+const night = play('one-more-round', omr, 'classic'), alone = play('one-more-round', omr, 'sneak');
+const cups = play('spoof', spoof, 'classic');
+const on = { night: 3, beat: 9, scores: FIVE_SCORES, seen: ['sing', 'dog'], prizes: 2, pocket: 9, jar: 12, card: { name: 'raffle', plus: 5 } };
+const picks = (...list) => Object.fromEntries(list.map((p, i) => [`p${i + 1}`, p]));
+const total = (players) => (g) => ({ coins: scores(...ids(players).map((_, i) => [2, 0, 3, 1, 2, 3, 0, 1][i])), round: 3, scores: players === FIVE ? FIVE_SCORES : EIGHT_SCORES, beat: 9, opened: 5, order: g.order, line: g.order });
+const count = (players, guesses, more = {}) => (g) => {
+  const base = { ...g, ...total(players)(g), phase: 'guessing', target: 'p2', reads: { p1: 0 }, guesses, turn: players.length - 1, ...more };
+  return spoof.skip({ ...base, line: g.order }, luck());
+};
+
+const SCREENS = {
+  home: { hash: '' }, code: { hash: '', click: ['Join a pub'] }, profile: { hash: '', click: ['Open a pub'] },
+  lobby: room('lobby'), 'lobby-guest': { ...room('lobby'), guest: true }, 'lobby-two': room('lobby', { players: FIVE.slice(0, 2) }), 'lobby-eight': room('lobby', { players: EIGHT, pub: LONG_PUB }),
+  styles: { ...room('lobby'), click: ['Style'] }, games: room('pick'), 'games-guest': { ...room('pick'), guest: true },
+  'modes-hogwash': room('modes', { game: 'hogwash' }), 'modes-round': room('modes', { game: 'one-more-round' }),
+  'rules-hogwash': room('rules', { game: 'hogwash', mode: 'scratchings' }), 'rules-round': room('rules', { game: 'one-more-round', mode: 'sneak' }), 'rules-spoof': room('rules', { game: 'spoof', mode: 'classic' }),
+
+  'spoof-hide': cups({ round: 3, scores: FIVE_SCORES }), 'spoof-hidden': cups({ round: 3, scores: FIVE_SCORES, coins: scores(2, 1, null, null, 3) }),
+  'spoof-guess': { ...cups((g) => ({ ...total(FIVE)(g), phase: 'guessing', line: ['p2', 'p1', 'p3', 'p4', 'p5'], turn: 1, target: 'p2', guesses: { p2: 10 } })), click: ['8'] },
+  'spoof-guess-eight': { ...cups((g) => ({ ...total(EIGHT)(g), phase: 'guessing', line: ['p2', 'p3', 'p4', 'p1', 'p5', 'p6', 'p7', 'p8'], turn: 3, target: 'p2', guesses: { p2: 10, p3: 12, p4: 14 } }), EIGHT, { pub: LONG_PUB }), click: ['8'] },
+  'spoof-read': cups((g) => ({ ...total(FIVE)(g), phase: 'guessing', line: ['p2', 'p3', 'p1', 'p4', 'p5'], turn: 1, target: 'p2', reads: { p1: 1 }, guesses: { p2: 10 } })),
+  'spoof-read-eight': cups((g) => ({ ...total(EIGHT)(g), phase: 'guessing', line: ['p2', 'p3', 'p1', 'p4', 'p5', 'p6', 'p7', 'p8'], turn: 1, target: 'p2', guesses: { p2: 10 } }), EIGHT),
+  'spoof-wait': cups((g) => ({ ...total(FIVE)(g), phase: 'guessing', line: ['p2', 'p1', 'p3', 'p4', 'p5'], turn: 2, target: null, guesses: { p2: 10, p1: 8 } })),
+  'spoof-spot-on': cups(count(FIVE, { p1: 8, p2: 10, p3: 6, p4: 7 })), 'spoof-closest': cups(count(FIVE, { p1: 12, p2: 9, p3: 5, p4: 11 })), 'spoof-result-eight': cups(count(EIGHT, { p1: 13, p2: 9, p3: 11, p4: 16, p5: 14, p6: 15, p7: 17 }), EIGHT),
+  'spoof-result-two': cups(count(FIVE.slice(0, 2), { p1: 2 }), FIVE.slice(0, 2)), 'spoof-over': cups({ phase: 'over', winner: 'p2', scores: scores(21, 34, 18, 17, 15) }), 'spoof-over-eight': cups({ phase: 'over', winner: 'p1', round: 6, scores: EIGHT_SCORES }, EIGHT, { pub: LONG_PUB }),
+  'spoof-guide': { ...cups({ round: 3, scores: FIVE_SCORES, coins: scores(2, 1, null, null, 3) }), click: ['How scoring works'] },
+
+  'round-opening': night({ phase: 'opening', beat: 2, seen: ['dog'], prizes: 0, pocket: 0, jar: 0, card: { name: 'dog', plus: null } }),
+  'round-pick': night({ ...on, phase: 'picking', inn: ['p1', 'p2', 'p3', 'p5'], home: { p4: 7 }, picks: picks(null, 'in', null, null, null) }),
+  'round-pick-eight': night({ ...on, scores: EIGHT_SCORES, phase: 'picking', inn: ids(EIGHT), picks: scores(null, null, null, null, null, null, null, null), cab: ['p1'] }, EIGHT),
+  'round-warning': night({ ...on, phase: 'picking', seen: ['sing', 'dog', 'dart'], card: { name: 'dart', plus: null }, inn: ['p1', 'p2', 'p3'], home: { p4: 7, p5: 12 }, picks: picks('stay', null, null) }),
+  'round-call': night({ ...on, phase: 'picking', inn: ['p2', 'p3', 'p5'], home: { p1: 12, p4: 7 }, callers: ['p1'], calls: { p1: 'barred' }, picks: { p2: null, p3: null, p5: null } }),
+  'round-stay': night({ ...on, phase: 'reveal', inn: ids(FIVE), left: [] }),
+  'round-left': night({ ...on, phase: 'reveal', inn: ['p1', 'p3', 'p5'], home: { p2: 15, p4: 15 }, left: [{ id: 'p2', pocket: 9, tips: 6 }, { id: 'p4', pocket: 9, tips: 6 }] }),
+  'round-left-many': night({ ...on, scores: EIGHT_SCORES, phase: 'reveal', inn: ['p1', 'p3'], home: {}, left: ['p2', 'p4', 'p5', 'p6', 'p7', 'p8'].map((id) => ({ id, pocket: 9, tips: 2 })) }, EIGHT),
+  'round-barred': night({ ...on, phase: 'barred', card: { name: 'dog', plus: null }, inn: ['p1', 'p3', 'p5'], home: { p2: 9, p4: 7 }, dropped: [{ id: 'p1', kept: 0, lost: 9 }, { id: 'p3', kept: 0, lost: 9 }, { id: 'p5', kept: 4, lost: 5 }], called: [{ id: 'p2', coins: 3 }] }),
+  'round-home': night({ ...on, phase: 'home', inn: [], home: scores(12, 9, 7, 7, 12), left: [{ id: 'p1', pocket: 9, tips: 6 }, { id: 'p5', pocket: 9, tips: 6 }], called: [{ id: 'p2', coins: 6 }] }),
+  'round-over': night({ phase: 'over', winner: 'p2', scores: scores(41, 87, 66, 17, 32), best: { id: 'p2', coins: 33, night: 5, alone: true } }), 'round-over-eight': night({ phase: 'over', winner: 'p6', scores: EIGHT_SCORES, best: { id: 'p1', coins: 33, night: 5 } }, EIGHT, { pub: LONG_PUB }),
+  'round-guide': { ...alone({ ...on, phase: 'picking', picks: picks(null, null, null, null, null) }), click: ['How scoring works'] },
+
+  'hog-start': pigs({ scores: scores(0, 0, 0, 0, 0) }), 'hog-half': pigs((g) => ({ scores: FIVE_SCORES, first: 'sideSpot', phase: 'half', rollId: 3, pot: 6 })),
+  'hog-score': pigs({ scores: FIVE_SCORES, last: roll('nose', 'feet'), pot: 15, rollId: 3 }), 'hog-split': pigs({ scores: FIVE_SCORES, phase: 'lost', last: roll('sideSpot', 'sidePlain'), lost: 11, rollId: 3 }), 'hog-pile': pigs({ scores: FIVE_SCORES, phase: 'lost', last: roll('sideSpot', 'back', true), lost: 32, rollId: 3 }),
+  'hog-other': pigs({ scores: FIVE_SCORES, turn: 1, last: roll('cheek', 'back'), pot: 20, rollId: 3 }), 'hog-other-lost': pigs({ scores: FIVE_SCORES, turn: 1, phase: 'lost', last: roll('sidePlain', 'sideSpot'), lost: 8, rollId: 3 }), 'hog-eight': pigs({ scores: EIGHT_SCORES, last: roll('sideSpot', 'cheek'), pot: 15, rollId: 3 }, EIGHT, { pub: LONG_PUB }),
+  'hog-bet': bets({ scores: FIVE_SCORES, turn: 1, first: 'sideSpot', phase: 'betting', rollId: 3, bets: { p1: null, p3: null, p4: { on: 'back', stake: 2 }, p5: null } }), 'hog-betting': bets({ scores: FIVE_SCORES, first: 'back', phase: 'betting', rollId: 3, bets: { p2: null, p3: null, p4: { on: 'back', stake: 2 }, p5: null } }),
+  'hog-results': bets({ scores: FIVE_SCORES, turn: 1, last: roll('sideSpot', 'back'), pot: 5, rollId: 3, results: [{ id: 'p1', on: 'back', change: 7 }, { id: 'p3', on: 'split', change: -2 }, { id: 'p4', on: 'same', change: 0 }] }),
+  'hog-over': pigs({ phase: 'over', winner: 'p2', scores: scores(87, 104, 66, 41, 32) }), 'hog-over-eight': pigs({ phase: 'over', winner: 'p6', scores: EIGHT_SCORES }, EIGHT, { pub: LONG_PUB }),
+  ...Object.fromEntries([['mini', ['Bonk!']], ['small', ['Back', 'Flop'], '+5'], ['good', ['Nose', 'Dive'], '+10'], ['great', ['Spot', 'on!'], '+5'], ['bad', ['Split!'], '−11'], ['awful', ['Pig Pile!'], '−32']]
+    .map(([tone, lines, note = '']) => [`pop-${tone}`, { ...pigs({ scores: FIVE_SCORES, last: roll('nose', 'feet'), pot: 15, rollId: 3 }), splash: { tone, lines, note } }])),
+};
+
+// ---- the camera ----
+process.env.VITE_PEER = JSON.stringify({ host: 'localhost', port: 9, path: '/', secure: false });
+process.env.VITE_RELAYS = '["ws://localhost:9/mqtt"]';
+// Everyone counts as here though no other phone is connected, and this phone can stand in for a guest's.
+const pretend = { name: 'pretend', enforce: 'pre', transform(code, id) {
+  if (id.endsWith('/src/net/host-room.js')) return code.replace('p.online = p.id === this.data.hostId', 'p.online = true');
+  if (id.endsWith('/src/main.js')) {
+    return code.replaceAll("isHost = app.role === 'host'", "isHost = !localStorage.getItem('guest')").replace("status: 'connecting' });\n  host.changed", "status: 'open', routes: { direct: true, relay: true } });\n  host.changed")
+      .replace(/set\(\{ status: status === 'open' \? 'open' : 'offline', routes \}\)/, 'void routes');
+  }
+} };
+const server = await createServer({ plugins: [pretend], server: { port: 5211, hmr: false }, optimizeDeps: { entries: ['index.html'] }, logLevel: 'error' });
+await server.listen();
+const browser = await chromium.launch();
+
+/** What a machine can check, as a list of complaints. */
+const audit = () => {
+  const found = [], root = document.querySelector('dialog[open]') ?? document.getElementById('app');
+  const say = (what, el) => found.push(`${what}: ${el.tagName.toLowerCase()}.${el.className?.baseVal ?? el.className} "${el.textContent.trim().slice(0, 30)}"`);
+  if (document.documentElement.scrollWidth > innerWidth || root.scrollWidth > innerWidth) found.push('scrolls sideways');
+  for (const el of root.querySelectorAll('*')) {
+    const css = getComputedStyle(el), box = el.getBoundingClientRect();
+    if (!box.width || css.visibility === 'hidden' || el.closest('svg, .splash')) continue;
+    const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (text && parseFloat(css.fontSize) < 15 && parseFloat(css.fontSize) > 0) say(`text ${css.fontSize}`, el);
+    if (text && css.overflowX === 'hidden' && el.scrollWidth > el.clientWidth + 1) say('cut', el);
+    if (text && box.right > innerWidth + 1) say('off the side', el);
+    if (el.tagName === 'BUTTON' && !el.closest('.links') && (box.height < 43.5 || box.width < 43.5)) say(`button ${Math.round(box.width)}x${Math.round(box.height)}`, el);
+  }
+  const over = (root.tagName === 'DIALOG' ? root : document.documentElement).scrollHeight - innerHeight;
+  return { found, over };
+};
+
+/** One worker's phone, used for one screen after another so it doesn't load everything each time. */
+async function phone() {
+  const context = await browser.newContext({ deviceScaleFactor: Number(scale), reducedMotion: 'reduce', hasTouch: true });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => console.log(`${page.now}: ERROR ${e.message}`));
+  await page.goto('http://localhost:5211/icon.svg');
+  return page;
+}
+
+async function shoot(page, style, size, name) {
+  const { hash = 'host', click = [], guest = false, splash, ...saved } = SCREENS[name];
+  const [width, height] = size.split('x').map(Number);
+  page.now = `${style} ${size} ${name}`;
+  await page.goto('http://localhost:5211/icon.svg'); // the game has to be closed, or it saves over this
+  await page.setViewportSize({ width, height });
+  await page.evaluate(({ look, room: r, guest: g }) => {
+    localStorage.clear();
+    const put = (key, value) => localStorage.setItem(`scanjam.${key}`, JSON.stringify(value));
+    put('look', look); put('profile', { name: 'Sam', colour: 0, icon: 5 }); put('pub', 'The White Swan');
+    if (g) localStorage.setItem('guest', 'yes');
+    if (r.players) put('host', { v: 3, at: Date.now(), room: { ...r, look } });
+  }, { look: style, room: saved, guest });
+  await page.goto(`http://localhost:5211/#${hash}`);
+  await page.waitForSelector('main.screen');
+  for (const button of click) await page.getByRole('button', { name: button, exact: true }).click();
+  await page.evaluate(() => document.fonts.ready);
+  if (splash) await page.evaluate(async (s) => { (await import('/src/ui/splash.js')).splash(s); }, splash);
+  await page.waitForTimeout(splash ? 60 : 80);
+  const { found, over } = await page.evaluate(audit);
+  // A tall screen is saved whole, with its first page as people see it.
+  await page.screenshot({ path: `${folder}/${name}.${style}.${size}.png` });
+  if (over > 60) await page.evaluate(() => { const d = document.querySelector('dialog[open]'); if (d) d.style.height = `${d.scrollHeight}px`; });
+  if (over > 60) { await page.setViewportSize({ width, height: height + over }); await page.screenshot({ path: `${folder}/${name}.${style}.${size}.whole.png` }); }
+  if (found.length || over > 0) console.log(`${style} ${size} ${name}:${over > 0 ? ` ${over}px too tall` : ''}${[...new Set(found)].map((f) => `\n    ${f}`).join('')}`);
+}
+
+const names = Object.keys(SCREENS).filter((name) => !wanted || wanted.split(',').some((w) => name.startsWith(w)));
+const jobs = styles.split(',').flatMap((style) => sizes.split(',').flatMap((size) => names.map((name) => [style, size, name])));
+const first = await phone();
+await shoot(first, ...jobs[0]).catch(() => {}); // the first page is slow while Vite warms up
+await Promise.all(Array.from({ length: 5 }, async (_, i) => {
+  const page = i ? await phone() : first;
+  for (let job; (job = jobs.shift());) await shoot(page, ...job).catch((e) => console.log(job.join(' '), e.message.split('\n')[0]));
+}));
+await browser.close();
+await server.close();
