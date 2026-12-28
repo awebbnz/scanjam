@@ -12,9 +12,9 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in five styles: Pop art, Pub board game, Deck of cards, Wallpaper and Plain.
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
 - **Also next**: play Spoof and One More Round on real phones (see [Next](#next)).
-- **Built, not live**: Neon, in all three games, on the branch `claude/neon`. It needs a try on real phones, then Aidan's word to publish. See [styles/neon.md](styles/neon.md).
+- **No style is waiting to be built.** Neon was published before it had been tried on a real phone, so do that first. See [styles/neon.md](styles/neon.md).
 
 ## How it fits together
 

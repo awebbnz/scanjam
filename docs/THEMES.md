@@ -120,7 +120,7 @@ Approved, built and published on 28 December 2026. Its look, and what was chosen
 
 ## Neon
 
-Built on 28 December 2026 on the branch `claude/neon`. Not live yet. Its look, and what was chosen while building, is in [styles/neon.md](styles/neon.md).
+Built and published on 28 December 2026. Its look, and what was chosen while building, is in [styles/neon.md](styles/neon.md).
 
 | Part | Where |
 |---|---|

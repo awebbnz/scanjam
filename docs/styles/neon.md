@@ -1,6 +1,6 @@
 # Neon (HD)
 
-Status: **look approved and built on 28 December 2026, on the branch `claude/neon`. Not live.** Aidan hasn't said to publish it, and it hasn't run on a real phone. Parts marked Proposed are built as described, but Aidan hasn't approved them.
+Status: **look approved and built on 28 December 2026. Live.** Aidan saw pictures of the parts marked Proposed, then said to publish. It hasn't run on a real phone.
 
 ![Neon](../mockups/styles-next-c-neon.jpg)
 ![The style picker, with the HD tag](../mockups/styles-next-c-neon-picker.jpg)
