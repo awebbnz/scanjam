@@ -13,6 +13,7 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 - Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in three styles: Pop art, Pub board game and Plain. Nothing is half-built.
 - **Next**: play Spoof and One More Round on real phones (see [Next](#next)).
+- **Waiting on Aidan**: which of three new styles to keep (deck of cards, wallpaper, neon). See [THEMES.md](THEMES.md#styles-waiting-for-a-decision).
 
 ## How it fits together
 
