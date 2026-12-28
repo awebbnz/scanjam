@@ -1,5 +1,5 @@
-// Saves pictures of the three possible new styles. The fonts it needs are named at the top of styles-next.html.
-// Run: node docs/mockups/styles-next.mjs [folder] [style]   (the pictures go in docs/mockups unless you name a folder; style is cards, paper or neon)
+// Saves pictures of the three new styles, and of version 2 of Pop art, Pub board game and Plain. The fonts it needs are named at the top of styles-next.html.
+// Run: node docs/mockups/styles-next.mjs [folder] [style]   (the pictures go in docs/mockups unless you name a folder; style is cards, paper, neon, pop, pub or plain)
 import { chromium } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
@@ -39,5 +39,6 @@ if (!only || only === 'neon') {
   await sheet('styles-next-c-neon', await four('neon'));
   await sheet('styles-next-c-neon-picker', [await shoot('style=neon&screen=pick')]);
 }
+for (const [style, name] of [['pop', 'styles-v2-pop'], ['pub', 'styles-v2-pub'], ['plain', 'styles-v2-plain']]) if (!only || only === style) await sheet(name, await four(style));
 await browser.close();
 await server.close();

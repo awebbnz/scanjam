@@ -7,13 +7,15 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 | This one | State, how the code fits, shared parts, how to add a game, what's next |
 | [DESIGN.md](DESIGN.md) | Decisions shared by every game: flow, the pub, help, connecting |
 | [THEMES.md](THEMES.md) | The visual styles and how to add one |
+| [styles/](styles/README.md) | One page for each style still to build, and the work they share |
 | [games/](games/) | One page per game: rules, odds, decisions |
 
 ## Where things stand
 
 - Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in three styles: Pop art, Pub board game and Plain. Nothing is half-built.
-- **Next**: play Spoof and One More Round on real phones (see [Next](#next)).
-- **Waiting on Aidan**: which of three new styles to keep (deck of cards, wallpaper, neon). See [THEMES.md](THEMES.md#styles-waiting-for-a-decision).
+- **Also next**: play Spoof and One More Round on real phones (see [Next](#next)).
+- **Next to build**: the **deck of cards** style, from [styles/cards.md](styles/cards.md). Six styles are approved: three new, and a version 2 of each live one. The order and shared work are in [styles/README.md](styles/README.md).
+- The build documents and mock-ups may not be on `main` yet. If they aren't, they're on `claude/confident-archimedes-hezuc7`.
 
 ## How it fits together
 
@@ -116,8 +118,9 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 
 ## Next
 
-1. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
-2. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
+1. **Build the deck of cards style.** Start with [styles/README.md](styles/README.md), then [styles/cards.md](styles/cards.md). Parts marked "Proposed" need Aidan to see them before release.
+2. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
+3. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
 
 ### Reusing what's there
 

@@ -1,8 +1,8 @@
 <!doctype html>
-<!-- Mock-ups of three possible styles, on the screens every game shares. Nothing here is on the live site.
-     The fonts aren't installed with the project. First: npm i --no-save @fontsource/abril-fatface @fontsource-variable/source-serif-4 @fontsource/tilt-neon @fontsource/barlow-condensed @fontsource/goudy-bookletter-1911 @fontsource/eb-garamond
+<!-- Mock-ups of the three new styles, and of version 2 of the three on the live site, on the screens every game shares. Nothing here is on the live site.
+     The fonts aren't installed with the project. First: npm i --no-save @fontsource/abril-fatface @fontsource-variable/source-serif-4 @fontsource/tilt-neon @fontsource/barlow-condensed @fontsource/goudy-bookletter-1911 @fontsource/eb-garamond @fontsource/cinzel @fontsource/alegreya-sans
      To look: npm run dev, then /docs/mockups/styles-next.html?style=cards&screen=lobby
-     style: cards, paper, neon. screen: lobby, games, play, win, wall (paper only, with &wall=willow, oak, hops or honesty).
+     style: cards, paper, neon, pop, pub, plain. screen: lobby, games, play, win, pick (neon only), wall (paper only, with &wall=willow, oak, hops or honesty).
      To save the pictures: node docs/mockups/styles-next.mjs -->
 <html lang="en">
 <head>
@@ -88,6 +88,7 @@ h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.08; } h1 
 .neon .clock { height: 12px; border-radius: 9px; background: #07090b; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #4a545c, 0 1px 0 1px #ffffff20; padding: 3.5px; } .neon .clock i { border-radius: 9px; background: #fff; box-shadow: 0 0 4px var(--second), 0 0 11px var(--second), 0 0 24px var(--second); }
 .neon .portrait svg { width: 270px; } .neon .win h1 { font-size: 56px; } .neon .champ { text-shadow: 0 2px 3px #000; } .neon .ranks li + li { border-top: 1px solid #ffffff24; } .neon .ranks .face { padding: 6px 18px; } .neon .ranks b { color: #fff; }
 </style>
+<link rel="stylesheet" href="./styles-v2.css">
 </head>
 <body>
 <div id="app"></div>
@@ -99,16 +100,24 @@ import '@fontsource/barlow-condensed/latin-600.css';
 import '@fontsource/goudy-bookletter-1911/latin-400.css';
 import '@fontsource/eb-garamond/latin-600.css';
 import '@fontsource/eb-garamond/latin-600-italic.css';
+import '@fontsource/bangers/latin-400.css';
+import '@fontsource/lilita-one/latin-400.css';
+import '@fontsource-variable/nunito/wght.css';
+import '@fontsource/cinzel/latin-700.css';
+import '@fontsource/cinzel/latin-800.css';
+import '@fontsource/alegreya-sans/latin-700.css';
 import qrcode from 'qrcode-generator';
 import { iconShape } from '/src/art/icons.js';
 import { COLOURS } from '/src/profile.js';
 import { cardBack, courtArt, curl, linen, neonArt, painting, pip, wallpaper } from './styles-next-art.js';
+import { banding, blockLetters, brushed, engineTurned, flatArt, flatPiece, leather, medal, photoCorner, popArt, popBurst, popFade, popPanel, popPiece, popScene, shadowDots, tooling, turnedPawn, walnut } from './styles-v2-art.js';
 import { neonScene, tubeFrame } from './styles-next-neon.js';
 
 const ask = new URLSearchParams(location.search);
 const style = ask.get('style') ?? 'cards', screen = ask.get('screen') ?? 'lobby', wall = ask.get('wall');
 const pick = (by) => by[style], url = (address) => `url(${address})`;
 document.documentElement.className = style;
+await Promise.all(['700 20px Cinzel', '800 20px Cinzel'].map((f) => document.fonts.load(f, 'A')));
 const set = (name, value) => document.documentElement.style.setProperty(name, value);
 
 const person = (name, colour, icon, score) => ({ name, hex: COLOURS[colour][1], icon, score });
@@ -118,20 +127,22 @@ const shape = (p) => iconShape(p.icon);
 // ---- the few parts that are drawn differently in each style ----
 let n = 0;
 const piece = pick({
+  pop: () => (p, on) => popPiece(p, shape(p), on), pub: () => (p) => turnedPawn(p, shape(p)), plain: () => (p) => flatPiece(p, shape(p)),
   cards: () => (p) => `<svg class="piece" viewBox="0 0 46 60"><rect x="2" y="4" width="43" height="56" rx="5" fill="#0006"/><rect x="1" y="1" width="43" height="56" rx="5" fill="#fffaf0" stroke="#5d4d33" stroke-width=".8"/><rect x="5.500" y="5.500" width="34" height="47" rx="2" fill="${p.hex}" stroke="#17120f" stroke-width="1.200"/><path d="M5.500 14 14 5.500M39.500 44 31 52.500" stroke="#17120f" stroke-width=".8"/><svg x="10" y="16.500" width="25" height="25" viewBox="0 0 24 24" fill="#17120f" color="#17120f">${shape(p)}</svg></svg>`,
   paper: () => (p) => { const i = `m${n++}`; return `<svg class="piece" viewBox="0 0 50 60"><defs><linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c5a24"/><stop offset=".25" stop-color="#fbe9b4"/><stop offset=".5" stop-color="#a97b33"/><stop offset=".75" stop-color="#f1d48c"/><stop offset="1" stop-color="#5f4115"/></linearGradient><radialGradient id="${i}b" cx=".35" cy=".25"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2d1606" stop-opacity=".5"/></radialGradient>
     <filter id="${i}f" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.800"/></filter><filter id="${i}s"><feTurbulence type="fractalNoise" baseFrequency=".05 .3" numOctaves="3" seed="${n}"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .1  0 0 0 0 .05  1.600 0 0 0 -.65"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
     <ellipse cx="26" cy="33" rx="23" ry="27" fill="#1a0f05" opacity=".35"/><ellipse cx="25" cy="30" rx="24" ry="28.500" fill="url(#${i})" stroke="#4d350f" stroke-width=".8"/><ellipse cx="25" cy="30" rx="19.500" ry="24" fill="${p.hex}" stroke="#4d350f" stroke-width=".9"/><ellipse cx="25" cy="30" rx="19" ry="23.500" filter="url(#${i}s)" opacity=".55"/><ellipse cx="25" cy="30" rx="19" ry="23.500" fill="url(#${i}b)"/><g filter="url(#${i}f)"><svg x="12.500" y="17.500" width="25" height="25" viewBox="0 0 24 24" fill="#35201a" color="#35201a">${shape(p)}</svg></g></svg>`; },
   neon: () => (p) => `<svg class="piece" viewBox="0 0 52 56"><circle cx="26" cy="31" r="24" fill="#000" opacity=".6"/><circle cx="26" cy="27" r="24" fill="#2d353b" stroke="#000"/><circle cx="26" cy="27" r="20" fill="#080b0e"/><circle cx="26" cy="27" r="18" fill="none" stroke="${p.hex}" stroke-width="7" opacity=".45" style="filter:blur(3px)"/><circle cx="26" cy="27" r="18" fill="none" stroke="${p.hex}" stroke-width="3.600"/><circle cx="26" cy="27" r="18" fill="none" stroke="#fff" stroke-width="1.300"/><svg x="15" y="16" width="22" height="22" viewBox="0 0 24 24" fill="${p.hex}" color="${p.hex}" style="overflow:visible;filter:drop-shadow(0 0 2px ${p.hex}) drop-shadow(0 0 5px ${p.hex})">${shape(p)}</svg></svg>`,
 })();
-const art = pick({ cards: () => courtArt, paper: () => (k) => `<img alt="" src="${painting(k, 130, 130, k === 'pig' ? 0.62 : 0.78)}">`, neon: () => neonArt })();
+const art = pick({ cards: () => courtArt, paper: () => (k) => `<img alt="" src="${painting(k, 130, 130, k === 'pig' ? 0.62 : 0.78)}">`, neon: () => neonArt, pop: () => popArt, pub: () => (k) => medal(k, 108), plain: () => flatArt })();
 const corner = (letter, suit) => (style === 'cards' ? `<i class="corner" style="--suit:${'heart diamond'.includes(suit) ? 'var(--red)' : 'var(--ink)'}">${letter}${pip(suit)}</i><i class="corner end" style="--suit:${'heart diamond'.includes(suit) ? 'var(--red)' : 'var(--ink)'}">${letter}${pip(suit)}</i>` : '');
-const sheet = (cls, inside, { curled = false, own = '' } = {}) => `<div class="sheet ${cls} ${curled ? 'curled' : ''}" style="${own}"><div class="face">${inside}</div>${curled && style === 'cards' ? curl : ''}</div>`;
+const sheet = (cls, inside, { curled = false, own = '' } = {}) => `<div class="sheet ${cls} ${curled ? 'curled' : ''}" style="${own.replaceAll('"', '&quot;')}"><div class="face">${inside}</div>${curled && style === 'cards' ? curl : ''}</div>`;
 const button = (text, second) => `<button class="btn ${second ? 'second' : ''}"><span>${text}</span></button>`;
 const bar = (text, back = false) => `<header class="bar">${back ? '<button class="round">‹</button>' : ''}<span>${text}</span><button class="round">?</button></header>`;
 const qr = () => { const q = qrcode(0, 'M'); q.addData('https://awebbnz.github.io/scanjam/#MOCK'); q.make(); const c = q.getModuleCount(); let d = ''; for (let y = 0; y < c; y++) for (let x = 0; x < c; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`; return `<div class="qr"><svg viewBox="0 0 ${c} ${c}" shape-rendering="crispEdges"><path d="${d}" fill="#111"/></svg></div>`; };
 
 // ---- colours and backgrounds for each screen ----
+let HIDES;
 const GAME = { hogwash: 'oak', round: 'hops', spoof: 'honesty' };
 if (style === 'cards') {
   set('--back', cardBack({ lobby: 'red', games: 'red', play: 'green', win: 'gold' }[screen])); set('--btnback', cardBack('red')); set('--linen', linen);
@@ -140,6 +151,16 @@ if (style === 'cards') {
   set('--wall', url(wallpaper(name))); set('--deep', { willow: '#3f6250', oak: '#6d3445', hops: '#8a5a17', honesty: '#1f4660' }[name]);
   const noise = (freq, alpha, c) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><filter id="f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="3" seed="6" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 ${c}  0 0 0 0 ${c}  0 0 0 0 ${c}  ${alpha} 0 0 0 ${-alpha * 0.42}"/></filter><rect width="200" height="200" filter="url(#f)"/></svg>`)}")`;
   set('--canvas', noise('.7', 0.35, 0.25)); set('--dab', noise('.02 .35', 0.9, 0.12));
+} else if (style === 'pop') {
+  set('--scene', popScene({ lobby: 'menu', games: 'menu', play: 'turn', win: 'win' }[screen], 430, 900, screen === 'games' ? 800 : 0)); set('--shadow-dots', shadowDots); set('--letters', blockLetters('#f0242e'));
+  set('--hot', '#f0242e'); set('--fade', popFade('#8e0a1c')); set('--fade-blue', popFade('#33bdf7', 160)); set('--fade-orange', popFade('#ffb400', 290, 11)); set('--fade-grey', popFade('#c9c2d0')); set('--boom', popBurst(...(screen === 'win' ? ['#ffe500', '#ff8a00', 15, 0.78] : ['#f0242e', '#ffe500', 11, 0.72]))); set('--shout', popBurst('#fff', '#33bdf7', 10, 0.78));
+} else if (style === 'pub') {
+  HIDES = { red: leather(['#1a0405', '#4a1013', '#7a2224', '#a8413c']), green: leather(['#03130e', '#0d3529', '#1d5a47', '#3c806a']), navy: leather(['#040b16', '#10243d', '#21436a', '#44699a']) };
+  set('--walnut', walnut()); set('--hide', HIDES[{ lobby: 'green', games: 'red', play: 'green', win: 'navy' }[screen]]); set('--brushed', brushed()); set('--tooled', tooling('gold')); set('--cut', tooling('cut')); set('--banding', banding()); set('--turned', engineTurned('#ffffff3d')); set('--enamel', { win: '#7d1a20', play: '#0f5c45' }[screen] ?? '#7d1a20');
+  [0, 90, 180, 270].forEach((turn, i) => set(`--corner${i + 1}`, photoCorner(turn)));
+} else if (style === 'plain') {
+  const [base, tone, edge] = { lobby: ['#ffd13b', '#ffdb62', '#e3ae12'], games: ['#ffd13b', '#ffdb62', '#e3ae12'], play: ['#35c284', '#58d09a', '#1d9c64'], win: ['#ff9ebd', '#ffb3cb', '#e2779b'] }[screen];
+  set('--base', base); set('--tone', tone); set('--edge', edge);
 } else {
   const [glow, second] = { lobby: ['#ff3f8e', '#25c8ff'], games: ['#ff3f8e', '#25c8ff'], play: ['#16e0a0', '#ff8a2a'], win: ['#ffa51f', '#ff3f6e'], pick: ['#ff3f8e', '#25c8ff'] }[screen];
   set('--glow', glow); set('--second', second); 
@@ -147,9 +168,9 @@ if (style === 'cards') {
 
 // ---- the screens ----
 const people = `<ul class="people">${PEOPLE.map((p) => `<li>${piece(p)}${p.name}</li>`).join('')}</ul>`;
-const strip = `<ol class="strip">${PEOPLE.map((p, i) => `<li class="${i === 1 ? 'on' : ''}">${piece(p)}${i === 1 ? 'You' : p.name}<b>${p.score}</b></li>`).join('')}</ol>`;
+const strip = `<ol class="strip">${PEOPLE.map((p, i) => `<li class="${i === 1 ? 'on' : ''}">${piece(p, i === 1)}${i === 1 ? 'You' : p.name}<b>${p.score}</b></li>`).join('')}</ol>`;
 const game = (kind, name, line, tag, suit, neon) => sheet('game', `${corner(name[0], suit)}<div class="art">${art(kind)}</div><div><h2>${name}</h2><p>${line}</p><span class="tag">${tag}</span></div>`,
-  { curled: kind === 'pint', own: style === 'paper' ? `--own:${url(wallpaper(GAME[{ pig: 'hogwash', pint: 'round', cup: 'spoof' }[kind]]))}` : `--own:${neon}` });
+  { curled: kind === 'pint', own: { pop: `--panel:${popPanel(kind)}`, pub: `--own:${HIDES?.[{ pig: 'red', pint: 'green', cup: 'navy' }[kind]]}`, plain: `--own:${{ pig: '#ffe3ec', pint: '#d5effb', cup: '#fff0c4' }[kind]}` }[style] ?? (style === 'paper' ? `--own:${url(wallpaper(GAME[{ pig: 'hogwash', pint: 'round', cup: 'spoof' }[kind]]))}` : `--own:${neon}`) });
 const main = (cls, ...inside) => `<main class="screen ${cls}">${inside.join('')}</main>`;
 const SCREENS = {
   lobby: () => main('', sheet('title', `${corner('A', 'heart')}<h1>The White Swan</h1>`), sheet('invite', `${qr()}<div><p>Scan to join, or type</p><b class="code">K7PQ</b></div>`, { curled: true }),
@@ -162,6 +183,9 @@ const SCREENS = {
   win: () => main('win', bar('Hogwash'), pick({
     cards: () => { const half = `<div class="half">${courtArt('pig')}<h1>Mia wins!</h1></div>`; return `${sheet('portrait', `${corner('K', 'heart')}${half}${half}<div class="bar2"></div>`, { curled: false })}<p class="champ">Champion of The White Swan</p>`; },
     paper: () => `<div class="sheet portrait"><img alt="" src="${painting('pig', 210, 178, 0.98)}"></div>${sheet('plaque', '<h1>Mia wins!</h1><p>Champion of The White Swan</p>')}`,
+    pop: () => `<div class="portrait"><div class="boom"></div>${popArt('pig')}<em>Oink!</em></div><h1>Mia wins!</h1><p class="champ">Champion of The White Swan</p>`,
+    pub: () => `<div class="portrait">${medal('pig', 232, ['HOGWASH', 'CHAMPION'])}</div>${sheet('plaque', '<h1>Mia wins!</h1><p>Champion of The White Swan</p>')}`,
+    plain: () => `<div class="portrait">${flatArt('pig')}</div><h1>Mia wins!</h1><p class="champ">Champion of The White Swan</p>`,
     neon: () => `<div class="portrait">${neonArt('pig')}</div><h1>Mia wins!</h1><p class="champ">Champion of The White Swan</p>`,
   })(), sheet('ranks', PEOPLE.slice(0, 4).map((p, i) => `<li>${i + 1} ${piece(p)}<span style="text-align:left">${p.name}</span><b>${[104, 87, 66, 41][i]}</b></li>`).join('')), '<div class="grow"></div>', `<div class="actions">${button('Play again')}${button('Back to games', true)}</div>`),
   pick: () => main('', bar('The White Swan', true), sheet('title', '<h1>Style</h1>'), `<div class="picks">${[

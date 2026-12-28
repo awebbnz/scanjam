@@ -46,16 +46,15 @@ Approved and built on 28 December 2026, in `src/pub.css`. The mock-ups are `docs
 - **Colour and state**: the table is always wood, so say whose move it is in words. The pieces of whoever is still to pick are lit.
 - **Hogwash** has its own carved and varnished pigs here, in `src/art/wood-pigs.js`. They sit on the leather mat, scores are on brass, and each roll drops in a painted sign (red when points are lost). The first pig of a roll gets no sign.
 
-## Styles waiting for a decision
+## Coming next
 
-Mocked up on 28 December 2026, shared parts only. Nothing is in `src/` until Aidan picks which to keep. The pictures are `docs/mockups/styles-next-*.jpg`. `node docs/mockups/styles-next.mjs` makes them again, and `styles-next.html` names the fonts it needs.
+Decided on 28 December 2026: build all six below, deck of cards first. Nothing is in `src/` yet. Each has a page to build from. [styles/README.md](styles/README.md) has the order and the work they share.
 
-| Style | Look | Needs, if kept |
+| Style | Look | Page |
 |---|---|---|
-| **Deck of cards** | Engraved card backs, linen card faces, corner letters and suits, curled corners, court-card winners | Court-card art for each game |
-| **Wallpaper** | Our own painted wallpapers, gilt frames, painted ovals. Willow outside games, oak and pigs for Hogwash, hops for One More Round, magpies and coins for Spoof | A wallpaper and a painting for each game, saved as images |
-| **Neon** (HD) | Neon tubes lighting raw metal, hard shadows, wet glass and a wet floor | A simpler still picture for phones that can't draw it |
+| **Deck of cards** (first) | Engraved card backs, linen card faces, corner letters and suits, curled corners, court-card winners | [cards.md](styles/cards.md) |
+| **Wallpaper** | Our own painted wallpapers, one for each game, gilt frames and painted ovals | [wallpaper.md](styles/wallpaper.md) |
+| **Version 2** of Pop art, Pub board game and Plain | A comic in motion, a fine old games table, and a tidier Plain | [version-2.md](styles/version-2.md) |
+| **Neon** (HD) | Neon tubes lighting raw metal, hard shadows, wet glass and a wet floor | [neon.md](styles/neon.md) |
 
-- **HD styles** (decided): a few styles may be too heavy for older phones. They carry an "HD" tag where you pick a style, and the rule against heavy effects doesn't apply to them. The rules on reading, size and colour still do.
-- A style changes every phone in the pub, so an HD style needs a lighter version for any older phone that joins.
-- The mock-ups are laid out for 390x844. They run too tall on smaller phones, so a style that's kept needs the usual tightening for 375x553 and 390x664.
+**HD styles** (decided): a few styles may be too heavy for older phones. They carry an "HD" tag where you pick a style, and the rule against heavy effects doesn't apply to them. The rules on reading, size and colour still do. A style changes every phone in the pub, so an HD style needs a lighter version for any older phone that joins.
