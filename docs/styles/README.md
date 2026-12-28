@@ -2,7 +2,7 @@
 
 What every new style has to cover. Read this with the style's own page. [THEMES.md](../THEMES.md) holds the rules, and this is the work.
 
-Aidan approved the look of all six on 28 December 2026. Deck of cards and version 2 of Plain, Pub board game and Pop art are live. Wallpaper is built and waiting for Aidan's approval. Neon isn't started.
+Aidan approved the look of all six on 28 December 2026. Deck of cards, Wallpaper and version 2 of Plain, Pub board game and Pop art are live. Neon isn't started.
 
 | Order | Style | Page | Size of the job |
 |---|---|---|---|
@@ -10,7 +10,7 @@ Aidan approved the look of all six on 28 December 2026. Deck of cards and versio
 | 2 | Plain, version 2 | [version-2.md](version-2.md#plain) | Live |
 | 3 | Pub board game, version 2 | [version-2.md](version-2.md#pub-board-game) | Live |
 | 4 | Pop art, version 2 | [version-2.md](version-2.md#pop-art) | Live |
-| 5 | Wallpaper | [wallpaper.md](wallpaper.md) | Built, waiting for approval |
+| 5 | Wallpaper | [wallpaper.md](wallpaper.md) | Live |
 | 6 | Neon (HD) | [neon.md](neon.md) | Largest: a new style, a moving scene and a lighter version |
 
 Aidan put deck of cards first. **The rest of the order is a suggestion**: the live styles come next because people see them today, and neon is last because it needs the most new code and testing on real phones. Build one at a time, and publish each before starting the next.
@@ -27,7 +27,7 @@ npm run dev      # then open the address below
 node docs/mockups/styles-next.mjs <folder> <style>    # or save pictures. Leave out <folder> only to replace the ones in docs/mockups
 ```
 
-`/docs/mockups/styles-next.html?style=paper&screen=lobby`. Styles: `paper`, `neon`, `pop`. The live ones have been taken out. Screens: `lobby`, `games`, `play`, `win`.
+`/docs/mockups/styles-next.html?style=paper&screen=lobby`. Styles: `paper`, `neon`, `pop`. The live ones have been taken out, except `paper` (Wallpaper), because Neon's picture uses its drawings. Screens: `lobby`, `games`, `play`, `win`.
 
 The mock-up is the source for exact values: colours, shadows and sizes are in the `<style>` block of `styles-next.html`, and the drawings are in `styles-next-art.js`. It isn't the real app. Its HTML is simpler and its classes differ:
 

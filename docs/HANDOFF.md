@@ -12,9 +12,8 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in four styles: Pop art, Pub board game, Deck of cards and Plain.
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in five styles: Pop art, Pub board game, Deck of cards, Wallpaper and Plain. Nothing is half-built.
 - **Also next**: play Spoof and One More Round on real phones (see [Next](#next)).
-- **Waiting for approval**: Wallpaper is built for the launcher and all three games, on the branch `claude/wallpaper`. Aidan approved its look, but hasn't yet approved the finished screens. Don't merge it to `main` until they do. What was chosen while building is in [styles/wallpaper.md](styles/wallpaper.md).
 - **Next to build**: Neon. The order and shared work are in [styles/README.md](styles/README.md).
 
 ## How it fits together
@@ -123,7 +122,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 ## Next
 
 1. **Try Deck of cards on a real phone**: scan the lobby's QR code, and scroll the rules on an older one. Do the same for version 2 of Pub board game.
-2. **Try version 2 of Pop art on a real phone**, an iPhone and an Android if possible: the turning rays, scrolling and the lobby's QR code. Then finish Wallpaper: get Aidan's approval, publish, and try it on a real phone.
+2. **Try version 2 of Pop art on a real phone**, an iPhone and an Android if possible: the turning rays, scrolling and the lobby's QR code. Do the same for Wallpaper, and see how long its pictures take on a slow connection. Then build Neon, from [styles/neon.md](styles/neon.md).
 3. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
 4. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
 

@@ -1,6 +1,6 @@
 # Wallpaper
 
-Status: **look approved and style built on 28 December 2026. Waiting for Aidan's approval of the finished screens, so not live.** Aidan has approved the look of four screens (lobby, game list, a Spoof turn, winner) and the four wallpapers. How the code fits is in [THEMES.md](../THEMES.md#wallpaper).
+Status: **live since 28 December 2026.** Aidan approved the look, then publishing it after seeing pictures of the real game. How the code fits is in [THEMES.md](../THEMES.md#wallpaper).
 
 ![Wallpaper](../mockups/styles-next-b-wallpaper.jpg)
 ![The four wallpapers](../mockups/styles-next-b-wallpapers.jpg)
@@ -65,7 +65,7 @@ The wallpaper belongs to the game, so it can't change with the state. **Proposed
 | Game cards | A strip of that game's wallpaper on the left, with its painting in a round frame |
 | Winner | The game's painting in a large oval frame. The name is on its own framed panel, then the scores |
 
-## Chosen while building, not approved yet
+## Chosen while building
 
 - **Cup icons are dark, not cream.** Cream can't be seen on the white, grey and other pale cups.
 - **No pop-up for a small score or a single pig**, only for a good score or a loss. The other styles with pop-ups do more.

@@ -99,7 +99,7 @@ Approved, built and published on 28 December 2026. Its look is in [styles/cards.
 
 ## Wallpaper
 
-Built on 28 December 2026 and waiting for Aidan's approval, so not live. Its look, and what was chosen while building, is in [styles/wallpaper.md](styles/wallpaper.md).
+Approved, built and published on 28 December 2026. Its look, and what was chosen while building, is in [styles/wallpaper.md](styles/wallpaper.md).
 
 | Part | Where |
 |---|---|
