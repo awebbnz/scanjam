@@ -14,6 +14,7 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 - Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
 - **Also next**: play Spoof and One More Round on real phones (see [Next](#next)).
+- **Proposed**: Pig Racing. Its [rules, odds and mock-ups](games/pig-racing.md) are waiting for the owner to agree them. Don't build it before then.
 - **No style is waiting to be built.** Neon was published before it had been tried on a real phone, so do that first. See [styles/neon.md](styles/neon.md).
 
 ## How it fits together
@@ -85,7 +86,7 @@ Add a part to the kit when a second game needs it, not before. Still inside Hogw
 3. List it in `src/games/index.js`. The full contract is written there.
 4. Run `npm test`. `test/games.test.js` checks it automatically: every part exists, every group size and length works, junk from other phones is ignored, it can always be moved on, and it uses only shared parts.
 5. Add tests for its rules in `test/`, and one full game in `e2e/play.spec.js`.
-6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs, `scripts/simulate-one-more-round.mjs` for choices made in secret, and `scripts/simulate-spoof.mjs` for guesses made in turn.
+6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs, `scripts/simulate-one-more-round.mjs` for choices made in secret, `scripts/simulate-spoof.mjs` for guesses made in turn, and `scripts/simulate-pig-racing.mjs` for prizes worked out from exact odds.
 7. Check its screens at 375x553, 390x664, 390x844 and 486x886 in every style it supports.
 
 **The sample game**, Lone Wolf, is a template and a test. It never reaches the live site. To see it, run `npm run dev` and add `?sample` to the address. It supports only Plain, to exercise a game that lacks the pub's style.
@@ -135,6 +136,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 | Upturned cups in a player's colour and icon, with 0 to 3 coins under them | `src/art/cups.js` | Liar's Dice |
 | Taking turns to guess, each number only once | `src/games/spoof/` (`.numbers`) | Closest Wins |
 | Pigs in six poses and two colours, in every style | `src/art/pigs.js` | Pig Racing |
+| Numbered racing cloths over those pigs, and a race track (mock-up only) | `docs/mockups/pig-racing-art.js`, `pig-racing.css` | Pig Racing |
 | Cards with ten pictures, and a card back | `src/art/pub-cards.js` | Any card game |
 | Secret picks against a clock, with the reveal once everyone's in | `src/games/one-more-round/rules.js` (`picks`, `visible`, `deadline`) | Closest Wins, Most Likely To |
 | Bets with a time limit | `src/games/hogwash/rules.js` (Pork Scratchings) | Pig Racing, Liar's Dice |
@@ -149,7 +151,7 @@ Suggested on 27 December 2026, ranked by how well they fit: one decision per tur
 |---|---|---|---|
 | **1. One More Round** (push your luck) | Everyone secretly picks: stay for one more, or go home with their coins | Everyone decides at once, so nobody waits | Built |
 | **2. Spoof** (traditional pub game) | Everyone hides 0 to 3 coins, then takes turns guessing the total. The exact or closest guess wins | Every guess gives away a clue. Rounds take about a minute | Built |
-| **3. Pig Racing** | Back a pig, then watch the race one move at a time. Switch or double your bet at halfway | Everyone watches the same race | Reuses the pigs and the betting. |
+| **3. Pig Racing** | Back a pig, then watch the race one move at a time. Switch or double your bet at halfway | Everyone watches the same race | Rules and mock-ups [proposed](games/pig-racing.md). Reuses the pigs and the secret choices |
 | **4. Liar's Dice** (traditional) | Roll hidden dice, then take turns raising a bid such as "five 4s", or call the last player a liar | Anyone could be caught next. Players who are out can bet on who's lying | Keep it short, because people get knocked out |
 | **5. Closest Wins** | Everyone guesses a number, such as "how many pubs are in the UK?", then bets on whose guess is closest | You can win without knowing the answer | Needs a good supply of checked questions. Wits & Wagers is a published game like this, so use our own name, wording and art |
 | **6. Most Likely To** | Everyone votes on which friend fits a prompt, and scores for matching the majority | It's about the people in the room | Suits friends better than strangers. Prompts need care |
