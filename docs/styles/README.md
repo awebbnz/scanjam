@@ -2,7 +2,7 @@
 
 What every new style has to cover. Read this with the style's own page. [THEMES.md](../THEMES.md) holds the rules, and this is the work.
 
-Aidan approved the look of all six on 28 December 2026. Deck of cards, Wallpaper and version 2 of Plain, Pub board game and Pop art are live. Neon isn't started.
+Aidan approved the look of all six on 28 December 2026. Deck of cards, Wallpaper and version 2 of Plain, Pub board game and Pop art are live. Neon is built on the branch `claude/neon` and waits for Aidan's word to publish.
 
 | Order | Style | Page | Size of the job |
 |---|---|---|---|
@@ -11,7 +11,7 @@ Aidan approved the look of all six on 28 December 2026. Deck of cards, Wallpaper
 | 3 | Pub board game, version 2 | [version-2.md](version-2.md#pub-board-game) | Live |
 | 4 | Pop art, version 2 | [version-2.md](version-2.md#pop-art) | Live |
 | 5 | Wallpaper | [wallpaper.md](wallpaper.md) | Live |
-| 6 | Neon (HD) | [neon.md](neon.md) | Largest: a new style, a moving scene and a lighter version |
+| 6 | Neon (HD) | [neon.md](neon.md) | Built, not live |
 
 Aidan put deck of cards first. **The rest of the order is a suggestion**: the live styles come next because people see them today, and neon is last because it needs the most new code and testing on real phones. Build one at a time, and publish each before starting the next.
 

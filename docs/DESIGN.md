@@ -50,9 +50,9 @@ The host picks a style in the lobby, and every phone in the pub follows. A guest
 | **Pub board game** | Live | A fine old games table: walnut, tooled leather, engraved brass, medals and ivory cards |
 | **Deck of cards** | Live | Every panel is a playing card on a table of engraved card backs. The winner is a king, both ways up |
 | **Wallpaper** | Live | A room papered in a hand-painted pattern, one for each game, and hung with gilt frames |
-| **Neon** (HD) | Approved, not built | See [styles/](styles/README.md) |
+| **Neon** (HD) | Built, not live | Neon signs lighting a wet steel wall at night, in the rain. Older phones get a still version of the same screens |
 
-In Pop art, a comic splash page pops up for 1.5 seconds on a big moment. In Pub board game, it's a medal on a ribbon, or an engraved plate when points are lost. In Deck of cards, it's a card turning over. In Wallpaper, it's a painting dropping in on a picture wire, hung crooked when points are lost, and only for a good score or a loss. None of them blocks taps, and people who turn off motion on their phone see them without movement. How styles are built is in [THEMES.md](THEMES.md). All artwork is original.
+In Pop art, a comic splash page pops up for 1.5 seconds on a big moment. In Pub board game, it's a medal on a ribbon, or an engraved plate when points are lost. In Deck of cards, it's a card turning over. In Wallpaper, it's a painting dropping in on a picture wire, hung crooked when points are lost, and only for a good score or a loss. In Neon, it's a neon sign that flickers on, with letters out when points are lost. None of them blocks taps, and people who turn off motion on their phone see them without movement. How styles are built is in [THEMES.md](THEMES.md). All artwork is original.
 
 ## Tap or shake
 

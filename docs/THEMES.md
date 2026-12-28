@@ -5,7 +5,7 @@ A style is a look for the whole pub. The host picks one in the lobby and every p
 ## How they layer
 
 1. `src/style.css` is the layout. Every style starts from it. **Plain** adds `src/plain.css`, and its drawings are in `src/art/flat.js`. A style with no drawing of its own gets Plain's pig and cup.
-2. Each other style has one stylesheet, with every rule under `[data-look=id]`. **Pop art** is `src/pop.css`, **Pub board game** is `src/pub.css`, **Deck of cards** is `src/cards.css` and **Wallpaper** is `src/wall.css`.
+2. Each other style has one stylesheet, with every rule under `[data-look=id]`. **Pop art** is `src/pop.css`, **Pub board game** is `src/pub.css`, **Deck of cards** is `src/cards.css`, **Wallpaper** is `src/wall.css` and **Neon** is `src/neon.css`.
 3. Artwork that CSS can't restyle is drawn per style in `src/art/`. `pigSVG()` picks the right pigs.
 4. `src/kit` parts keep the same HTML in every style, so games don't check which style is on.
 
@@ -118,12 +118,24 @@ Approved, built and published on 28 December 2026. Its look, and what was chosen
 - **Loading**: a game's own painting and wallpaper are fetched when it's chosen, so they're ready before the first pop-up.
 - **A new game** needs a wallpaper and a painting: add them in `scripts/paint-wall.js`, then its three colours at the top of `src/wall.css`.
 
-## Coming next
+## Neon
 
-Decided on 28 December 2026: build this too. It isn't in `src/` yet, and has a page to build from. [styles/README.md](styles/README.md) has the order and the work they share.
+Built on 28 December 2026 on the branch `claude/neon`. Not live yet. Its look, and what was chosen while building, is in [styles/neon.md](styles/neon.md).
 
-| Style | Look | Page |
-|---|---|---|
-| **Neon** (HD) | Neon tubes lighting raw metal, hard shadows, wet glass and a wet floor | [neon.md](styles/neon.md) |
+| Part | Where |
+|---|---|
+| All the rules | `src/neon.css` |
+| What stands behind the page, and which version a phone gets | `src/ui/backdrop.js` |
+| The full scene, drawn on the graphics chip | `src/art/neon/scene.js`, 5KB, fetched only when Neon shows |
+| The still version | `src/art/neon/*.webp`, 3 pictures, 109KB in all, made by `node scripts/neon-stills.mjs` |
+| Tubes: pigs, cups, coins, jar, cards, signs | `src/art/tubes.js` |
+| Pop-ups | `litSign()` in `src/ui/splash.js` |
+
+- **Two versions, one layout.** `<html data-scene="full">` says the full scene is showing. A phone can change to the still one at any moment, so never let a size or position depend on it.
+- **Anything that glows lights the wall** through the `LIGHTS` list in `backdrop.js`, and anything made of glass is in `PANELS`. A new part needs an entry there as well as its CSS.
+- **Colour and state**: `--glow`, `--second` and `--top` on `.screen`.
+- **Glow goes on headings and lit words only**, never on small text.
+- **A new game** needs a cover in `src/art/tubes.js`, and its colour as `--own` on its `.game` card in `src/neon.css`.
+- **Pictures**: `scripts/screens.mjs` takes `neon` and `neon-still`. A computer without a graphics chip draws the full scene slowly, so short pop-ups may close before their picture is taken. Use `neon-still` for those.
 
 **HD styles** (decided): a few styles may be too heavy for older phones. They carry an "HD" tag where you pick a style, and the rule against heavy effects doesn't apply to them. The rules on reading, size and colour still do. A style changes every phone in the pub, so an HD style needs a lighter version for any older phone that joins.

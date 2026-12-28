@@ -1,6 +1,6 @@
 # Neon (HD)
 
-Status: **look approved 28 December 2026, not built. Last in the queue (suggested).** Do the shared work in [README.md](README.md) alongside this.
+Status: **look approved and built on 28 December 2026, on the branch `claude/neon`. Not live.** Aidan hasn't said to publish it, and it hasn't run on a real phone. Parts marked Proposed are built as described, but Aidan hasn't approved them.
 
 ![Neon](../mockups/styles-next-c-neon.jpg)
 ![The style picker, with the HD tag](../mockups/styles-next-c-neon-picker.jpg)
@@ -17,6 +17,24 @@ It may be too heavy for older phones, and that's accepted. It carries an "HD" ta
 | Headings | Tilt Neon 400 (`@fontsource/tilt-neon`) |
 | Text | Barlow Condensed 600, 700 for the tag (`@fontsource/barlow-condensed`) |
 | Drawings to move from the mock-up | `tube`, `neonArt`, `tubeFrame`, and the scene in `styles-next-neon.js` |
+
+## Chosen while building
+
+| Choice | Why |
+|---|---|
+| Rain and ripples are light CSS layers over a still picture. The scene isn't redrawn 20 times a second | Far less work for the phone. Only the lobby and the winner's screen move, as proposed |
+| Pop-up pages (`dialog`) use the same scene, with the page behind hidden | One wall everywhere, and no second background to keep in step |
+| The scene is timed over three draws. The faster of the last two counts | One slow draw shouldn't cost a good phone the full scene |
+| The still version shows until the full one is ready | Nobody waits for a blank screen |
+| Up to 12 glass panels, not 10 | The list of game types needs them |
+| Tubes glow with wide, faint lines. Nothing is blurred with a filter | Blurred layers are slow on phones |
+| The title's cable and clips go on phones up to 600px tall | To make room |
+| A losing headline has its first letter out. A losing pop-up has more out | A headline has to be read quickly |
+| The floor's height comes from the buttons, on every screen | Nothing to set by hand |
+
+To force a version, add `?scene=full` or `?scene=still` to the address, or save it as `scanjam.scene` on the phone. "full" is never timed. A phone that was too slow saves `still` there itself, so delete that to have it timed again. The code is in `src/ui/backdrop.js` and `src/art/neon/`, and `node scripts/neon-stills.mjs` makes the three saved pictures again (109KB in all).
+
+The rest of this page is the plan it was built from. Where they differ, the table above is what was built.
 
 ## How the scene works
 

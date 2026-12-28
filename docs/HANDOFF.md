@@ -12,9 +12,9 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in five styles: Pop art, Pub board game, Deck of cards, Wallpaper and Plain. Nothing is half-built.
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in five styles: Pop art, Pub board game, Deck of cards, Wallpaper and Plain.
 - **Also next**: play Spoof and One More Round on real phones (see [Next](#next)).
-- **Next to build**: Neon. The order and shared work are in [styles/README.md](styles/README.md).
+- **Built, not live**: Neon, in all three games, on the branch `claude/neon`. It needs a try on real phones, then Aidan's word to publish. See [styles/neon.md](styles/neon.md).
 
 ## How it fits together
 
@@ -39,7 +39,7 @@ The host's phone runs everything. It holds the room, applies every action and se
 A phone that can run one game can run them all. `src/baseline.js` holds the one list of what's required. The launcher checks it once, before anyone opens or joins a pub, and tells people with an older browser to update.
 
 - **Required**: secure random numbers and encryption, live connections (WebSocket), saved settings, pop-up pages, copying data, and current CSS layout. In practice that means Safari 16.4, Chrome 111 or Firefox 121, or newer.
-- **Optional, always with a fallback**: direct connections (falls back to the relay), motion sensor (tap), staying awake and vibration (nothing happens).
+- **Optional, always with a fallback**: direct connections (falls back to the relay), motion sensor (tap), drawing on the graphics chip with WebGL2 (Neon shows saved pictures), staying awake and vibration (nothing happens).
 - **Not used**: camera, microphone, location, notifications, sound, accounts, or anything that needs an install.
 
 A game can't touch phone features itself. `test/games.test.js` fails if it tries. If a game needs something new, add it to the baseline or give it a fallback in shared code, and record the decision here.
@@ -62,10 +62,10 @@ Built once, and right in every style. Import from `src/kit/index.js`.
 | `howItWorks(steps)` | The steps of a game in its rules: a picture, a title and a line each |
 | `coach(title, text)` | The card that explains what's happening |
 | `clock(ms)` | A bar that runs down |
-| `splash({ lines, note, tone })`, `hideSplash()` | The pop-up for a big moment. Tones: mini, small, good, great, bad, awful. A comic splash page in Pop art, a medal or an engraved plate in Pub board game (none for mini), a card turning over in Deck of cards, a painting on a wire in Wallpaper (none for mini or small), nothing in Plain |
+| `splash({ lines, note, tone })`, `hideSplash()` | The pop-up for a big moment. Tones: mini, small, good, great, bad, awful. A comic splash page in Pop art, a medal or an engraved plate in Pub board game (none for mini), a card turning over in Deck of cards, a painting on a wire in Wallpaper (none for mini or small), a neon sign in Neon, nothing in Plain |
 | `winnerScreen({ ... })` | The end of every game. `note` adds a line under the scores |
 | `iconArt(icon)` | Just a player's icon, or nothing if theirs is their initial |
-| `badge(player)`, `nameOf(players, id)` | A player's piece (a disc, a pawn in Pub board game, a small card in Deck of cards, a comic badge in Pop art, or a painted oval in Wallpaper) and name |
+| `badge(player)`, `nameOf(players, id)` | A player's piece (a disc, a pawn in Pub board game, a small card in Deck of cards, a comic badge in Pop art, a painted oval in Wallpaper, or a lit ring in Neon) and name |
 | `calm.matches` | True when the phone asks for less motion |
 | `remembered(key)` | One small thing to remember on this phone |
 
@@ -118,11 +118,12 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 - The full-width background on real wide phones. It was fixed on 28 December 2026 after bare strips showed at the sides in Chrome on Android, and tested in a browser at 486x886.
 - Version 2 of Pop art on any real phone: whether the turning rays in the lobby and on the winner's screen stay smooth, whether scrolling does, and whether the QR code scans from the screen, which is tilted slightly. A computer reads the code from a picture of the lobby at all four sizes. It has only been drawn by Chrome, so check it in Safari on an iPhone too.
 - Wallpaper on any real phone: whether long pages scroll smoothly over the wallpaper, whether the QR code scans from the screen, and how long the pictures take to arrive on a slow connection. A computer reads the code from a picture of the lobby at all four sizes. It has only been drawn by Chrome, so check it in Safari on an iPhone too.
+- **Neon on any real phone.** This matters most, because how fast it draws can't be judged on a computer without a graphics chip. To find out: how long the full scene takes, whether 100ms is the right limit for changing to the still version, whether the rain stays smooth, battery and heat over an evening, reading it in daylight, and the QR code. It has only been drawn by Chrome, so check it in Safari on an iPhone too. A computer reads the code from a picture of the lobby at all four sizes, in both versions.
 
 ## Next
 
 1. **Try Deck of cards on a real phone**: scan the lobby's QR code, and scroll the rules on an older one. Do the same for version 2 of Pub board game.
-2. **Try version 2 of Pop art on a real phone**, an iPhone and an Android if possible: the turning rays, scrolling and the lobby's QR code. Do the same for Wallpaper, and see how long its pictures take on a slow connection. Then build Neon, from [styles/neon.md](styles/neon.md).
+2. **Try version 2 of Pop art on a real phone**, an iPhone and an Android if possible: the turning rays, scrolling and the lobby's QR code. Do the same for Wallpaper, and see how long its pictures take on a slow connection. Try Neon on an older phone and a newer one, then set `SLOW_MS` in `src/ui/backdrop.js` from what they show.
 3. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
 4. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
 
