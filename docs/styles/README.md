@@ -13,33 +13,15 @@ Aidan approved the look of all six on 28 December 2026. Deck of cards, Wallpaper
 | 5 | Wallpaper | [wallpaper.md](wallpaper.md) | Live |
 | 6 | Neon (HD) | [neon.md](neon.md) | Live |
 
-Aidan put deck of cards first. **The rest of the order is a suggestion**: the live styles come next because people see them today, and neon is last because it needs the most new code and testing on real phones. Build one at a time, and publish each before starting the next.
+Aidan put deck of cards first. The rest were built in the order above. Build one at a time, and publish each before starting the next.
 
 ## What was approved, and what wasn't
 
 Aidan approved the pictures: four screens (lobby, game list, a Spoof turn, winner) of shared parts at 390x844. Each page marks everything else as **Proposed**, meaning it follows from the approved look but nobody has seen it. Mock those up first, inside the real game, and send Aidan the pictures before merging.
 
-## See the mock-ups running
+## The mock-ups
 
-```
-npm i --no-save @fontsource/tilt-neon @fontsource/barlow-condensed @fontsource/goudy-bookletter-1911 @fontsource/eb-garamond
-npm run dev      # then open the address below
-node docs/mockups/styles-next.mjs <folder> <style>    # or save pictures. Leave out <folder> only to replace the ones in docs/mockups
-```
-
-`/docs/mockups/styles-next.html?style=paper&screen=lobby`. Styles: `paper`, `neon`, `pop`. The live ones have been taken out, except `paper` (Wallpaper), because Neon's picture uses its drawings. Screens: `lobby`, `games`, `play`, `win`.
-
-The mock-up is the source for exact values: colours, shadows and sizes are in the `<style>` block of `styles-next.html`, and the drawings are in `styles-next-art.js`. It isn't the real app. Its HTML is simpler and its classes differ:
-
-| Mock-up | Real app |
-|---|---|
-| `.sheet > .face` (two layers) | One element: `.card`, `.game`, `.board`, `.crowd`, `.coach`, `.ranks`, `.guide`, `.notice`. Draw the outer layer with borders, shadows or a pseudo-element. Don't add wrappers to shared HTML unless there's no other way |
-| `.title` | `.sign` (pub name) and `heading()` |
-| `.strip` | `.whosin` (Spoof, One More Round) and `.scores` (Hogwash) |
-| `.length` | `.carousel` |
-| `.btn.second` | `.btn.light` |
-| `.portrait`, `.plaque` | `winnerScreen()` in `src/kit/index.js` |
-| `.invite`, `.qr`, `.people`, `.bar`, `.round`, `.clock`, `.numbers` | The same names |
+All six styles are live, so the code that drew their mock-ups is gone. The approved pictures are still in `docs/mockups`, and each style's own page shows them. Exact values are in the style's stylesheet in `src/`. The old code is in Git at commit `901e435`, in `docs/mockups/styles-next*` and `styles-v2*`.
 
 ## Every part a style must cover
 
@@ -69,20 +51,20 @@ Each of these looks up the style showing with `look()`, so a new style adds one 
 
 ## Small phones
 
-The mock-ups fit 390x844. At smaller sizes they run too tall. `src/pub.css` has the pattern: one block for `max-height: 700px`, one for `600px`. In order, cut decoration, then padding, then heading size. Never cut text below 15px or buttons below 44px.
+A design that fits 390x844 is usually too tall on smaller phones. `src/pub.css` has the pattern: one block for `max-height: 700px`, one for `600px`. In order, cut decoration, then padding, then heading size. Never cut text below 15px or buttons below 44px.
 
 ## Steps
 
 These are for a new style. A version 2 keeps its id and its place in each game, so skip step 3 except for fonts, and compare every screen with the live one.
 
-1. Branch. Run the mock-up and look at the style's four screens.
+1. Branch. Mock up the lobby, game list, a turn and the winner, and get the look agreed.
 2. Save pictures of the live styles with `node scripts/screens.mjs <folder> pop,pub,cards,plain`, to compare with after any change to shared parts.
 3. Add the fonts to `package.json`. Add the entry to `THEMES`, the stylesheet, the import and `.peek`. Leave its id out of each game's `themes` for now.
 4. Launcher screens, then shared play parts, at all three sizes.
 5. Spoof, then One More Round, then Hogwash (it needs the most new art). Add the id to a game's `themes` once that game is finished.
 6. The pop-up and movement, with nothing moving when `calm.matches` or `prefers-reduced-motion` says so.
 7. Send Aidan pictures of every **Proposed** part. Change what comes back.
-8. Update the pages below, delete this style's code from the mock-ups if nothing else uses it, and publish when Aidan says so.
+8. Update the pages below, delete its mock-up code and keep the approved pictures, and publish when Aidan says so.
 
 ## Done when
 

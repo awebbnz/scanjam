@@ -2,7 +2,7 @@
 
 Status: **look approved 28 December 2026.** All three are live. Do the shared work in [README.md](README.md) alongside.
 
-The pictures show shared parts only, at 390x844. Anything marked **Proposed** hasn't been seen, so show Aidan before release. Pop art's values are in `docs/mockups/styles-v2.css`, its drawings in `styles-v2-art.js`, and [README.md](README.md) says how to run them. Plain and Pub board game are in `src/`, so only their pictures are kept here. Each replaces its live style and keeps the same id, so nobody's saved choice is lost.
+The pictures show shared parts only, at 390x844. Anything marked **Proposed** hasn't been seen, so show Aidan before release. All three are live, so their values and drawings are in `src/`, and only their pictures are kept here. Each replaces its live style and keeps the same id, so nobody's saved choice is lost.
 
 ## Pop art
 

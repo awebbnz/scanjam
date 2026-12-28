@@ -16,7 +16,7 @@ It may be too heavy for older phones, and that's accepted. It carries an "HD" ta
 | Stylesheet | `src/neon.css` |
 | Headings | Tilt Neon 400 (`@fontsource/tilt-neon`) |
 | Text | Barlow Condensed 600, 700 for the tag (`@fontsource/barlow-condensed`) |
-| Drawings to move from the mock-up | `tube`, `neonArt`, `tubeFrame`, and the scene in `styles-next-neon.js` |
+| Drawings | `src/art/tubes.js`, and the scene in `src/art/neon/scene.js` |
 
 ## Chosen while building
 
@@ -40,7 +40,7 @@ The rest of this page is the plan it was built from. Where they differ, the tabl
 
 One picture is drawn behind the whole screen by a WebGL2 shader. It reads where the signs, panels and buttons are on the page and treats each neon tube as a real light. That light falls on the steel, shines in the water on it, bends through drops on the glass, and reflects in the wet floor. The words and buttons are ordinary HTML on top.
 
-- `neonScene(screen, tubes, floorY, time)`: `tubes` is up to 16 of `[selector, colour, strength, corner, inset]`. The list for the mock-up is at the bottom of `styles-next.html`.
+- `neonScene(screen, tubes, floorY, time)`: `tubes` is up to 16 of `[selector, colour, strength, corner, inset]`. In the app, the list is `LIGHTS` in `src/ui/backdrop.js`.
 - Up to 10 panels (`.face`, `.btn`) are drawn as framed glass.
 - `floorY` is where the wall meets the floor. The mock-up sets it by hand for each screen. In the app, set it from the top of `.actions`, less about 60px, and at least 70% of the way down.
 - The code is about 6KB when compressed. Load it with `import()` only when Neon is picked.

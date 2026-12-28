@@ -7,7 +7,7 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 | This one | State, how the code fits, shared parts, how to add a game, what's next |
 | [DESIGN.md](DESIGN.md) | Decisions shared by every game: flow, the pub, help, connecting |
 | [THEMES.md](THEMES.md) | The visual styles and how to add one |
-| [styles/](styles/README.md) | One page for each style still to build, and the work they share |
+| [styles/](styles/README.md) | One page for each style, and what a new one has to cover |
 | [games/](games/) | One page per game: rules, odds, decisions |
 
 ## Where things stand
