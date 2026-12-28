@@ -60,13 +60,14 @@ function goStill(remember = false) {
 
 /** Loads the scene, draws it three times and keeps it if this phone is quick enough. The still version shows meanwhile. */
 async function start() {
-  started = true;
+  started = busy = true;
   const wish = asked();
   try {
     if (wish === 'still') return;
     const { startScene } = await import('../art/neon/scene.js');
     const drawn = await startScene(canvas);
-    if (!drawn || !page) return;
+    if (!page) { started = false; return; } // they changed style meanwhile: start again if they come back
+    if (!drawn) return;
     if (wish !== 'full') {
       const { plan } = measure();
       const timed = () => { const from = performance.now(); drawn(plan, true); return performance.now() - from; };
