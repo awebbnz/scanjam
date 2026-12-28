@@ -15,7 +15,6 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 - Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in three styles: Pop art, Pub board game and Plain. Nothing is half-built.
 - **Also next**: play Spoof and One More Round on real phones (see [Next](#next)).
 - **Next to build**: the **deck of cards** style, from [styles/cards.md](styles/cards.md). Six styles are approved: three new, and a version 2 of each live one. The order and shared work are in [styles/README.md](styles/README.md).
-- The build documents and mock-ups may not be on `main` yet. If they aren't, they're on `claude/confident-archimedes-hezuc7`.
 
 ## How it fits together
 
