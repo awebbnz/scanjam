@@ -6,6 +6,7 @@ import { look } from '../ui/look.js';
 import { coinLines, comicHider, comicMoney } from './comic-pieces.js';
 import { GOLD, INK, outline, PAPER, pip, RED } from './court.js';
 import { flatHider, flatMoney } from './flat.js';
+import { paintedCup, paintedMoney } from './gilt.js';
 import { iconShape } from './icons.js';
 import { turnedCup } from './table.js';
 
@@ -25,6 +26,7 @@ const STYLES = {
   pub: { body: turnedCup, coin: brassCoin },
   plain: { body: flatHider, coin: flatMoney },
   cards: { body: courtHider, coin: courtCoin },
+  wall: { body: paintedCup, coin: paintedMoney },
 };
 const LETTERS = { '&': '&amp;', '<': '&lt;' }; // a name can start with anything
 const face = ({ icon, name }) => iconShape(icon) ?? `<text x="12" y="20.5" text-anchor="middle" font-size="24" style="font-family:var(--display)">${LETTERS[name[0]] ?? name[0]}</text>`;

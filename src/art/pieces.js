@@ -11,6 +11,7 @@ import { COURT_DEFS } from './court.js';
 import { courtCoin, courtCup, courtJar, courtPile } from './court-pieces.js';
 import { CUP_DEFS } from './cups.js';
 import { flatCoin, flatJar, flatPile, flatTrophy } from './flat.js';
+import { paintedCoin, paintedJar, paintedPile, paintedTrophy } from './gilt.js';
 import { ENGRAVED_DEFS } from './pub-cards.js';
 import { TURNED_DEFS } from './table.js';
 
@@ -30,6 +31,7 @@ const OWN = {
   pop: { coin: (text) => drawn('coin', '-4 -4 72 74', comicCoin(text)), pile: comicPile, jar: comicJar, cup: comicTrophy },
   plain: { coin: (text) => drawn('coin', '0 0 62 62', flatCoin(text)), pile: flatPile, jar: flatJar, cup: flatTrophy },
   cards: { coin: (text) => drawn('coin', '0 0 62 62', courtCoin(text)), pile: courtPile, jar: courtJar, cup: courtCup },
+  wall: { coin: (text) => drawn('coin', '0 0 62 62', paintedCoin(text)), pile: paintedPile, jar: paintedJar, cup: paintedTrophy },
 };
 const own = () => OWN[look()];
 

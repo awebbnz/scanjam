@@ -7,6 +7,7 @@ import { comicCover } from './comic-pieces.js';
 import { cupAndCoins, pint } from './court-cards.js';
 import { courtPig } from './court-pigs.js';
 import { flatCupAndCoins, flatPig, flatPint } from './flat.js';
+import { papered, portrait, roundel } from './gilt.js';
 import { pigSVG } from './pigs.js';
 import { championMedal, medal } from './table.js';
 
@@ -14,6 +15,7 @@ const COVERS = {
   pop: { hogwash: () => comicCover('hogwash'), 'one-more-round': () => comicCover('one-more-round'), spoof: () => comicCover('spoof') },
   pub: { hogwash: () => medal('hogwash'), 'one-more-round': () => medal('one-more-round'), spoof: () => medal('spoof') },
   cards: { hogwash: () => courtPig('feet', 'pink', 'width="100%"'), 'one-more-round': pint, spoof: cupAndCoins },
+  wall: { hogwash: () => papered('hogwash'), 'one-more-round': () => papered('one-more-round'), spoof: () => papered('spoof') },
   plain: { hogwash: () => flatPig('feet', 'pink', 'width="100%"'), 'one-more-round': flatPint, spoof: flatCupAndCoins },
 };
 export const cover = (game) => {
@@ -21,14 +23,14 @@ export const cover = (game) => {
   return own ? html`<div class="cover">${unsafeHTML(own())}</div>` : game.art();
 };
 
-/** The picture of a style where the host picks one. The pub's is a small medal, so the other styles don't fetch its pigs. */
-export const sampleOf = (style) => html`${unsafeHTML(style === 'pub' ? medal('hogwash') : pigSVG('feet', 'pink', 'width="100%"', style))}`;
+/** The picture of a style where the host picks one. The pub's is a small medal and Wallpaper's a small painting, so the other styles don't fetch their pigs. */
+export const sampleOf = (style) => html`${unsafeHTML(style === 'pub' ? medal('hogwash') : style === 'wall' ? roundel('hogwash') : pigSVG('feet', 'pink', 'width="100%"', style))}`;
 
 const SHOUTS = { hogwash: 'Oink!', 'one-more-round': 'Cheers!', spoof: 'Clink!' };
 /** What the winner of the game that's on gets: the game's own picture, unless the style has something better. */
 export const prize = (art) => {
   const { game } = document.documentElement.dataset;
   if (look() === 'pop') return html`${game === 'hogwash' ? html`<div class="pig">${unsafeHTML(pigSVG('feet'))}</div>` : art}<em class="shout" aria-hidden="true">${SHOUTS[game] ?? 'Hooray!'}</em>`;
-  const won = look() === 'pub' && championMedal(game);
+  const won = look() === 'pub' ? championMedal(game) : look() === 'wall' && portrait(game) ? `<div class="portrait"><img src="${portrait(game)}" alt=""></div>` : null;
   return won ? html`${unsafeHTML(won)}` : art;
 };

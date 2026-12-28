@@ -1,8 +1,9 @@
 // The pop-up when a roll lands: a comic's splash page, with the words in block letters over a burst.
-// In the pub board game look it's a struck medal on a ribbon, or an engraved plate for bad news, and in the deck of cards look a card turns over. Plain has none. It never takes taps, so the game underneath stays usable, and it is
+// In the pub board game look it's a struck medal on a ribbon, or an engraved plate for bad news, in the deck of cards look a card turns over, and in the wallpaper look a framed painting drops in on its wire. Plain has none. It never takes taps, so the game underneath stays usable, and it is
 // hidden from screen readers because the headline already says the same thing.
 import { blast, burst } from '../art/comic.js';
 import { bigCrown, jester } from '../art/court-cards.js';
+import { portrait } from '../art/gilt.js';
 import { look } from './look.js';
 
 const FULL_MS = 1500; // matches .splash in pop.css
@@ -38,11 +39,12 @@ const drawing = (cls, box, art, fit) => {
 
 /** lines: the big words. note: the points underneath. tone: one of TONES. */
 export function splash({ lines, note = '', tone }) {
-  const show = { pop: splashPage, pub: honours, cards: turnedCard }[look()];
+  const show = { pop: splashPage, pub: honours, cards: turnedCard, wall: hungPicture }[look()];
   if (!show) return;
   hideSplash();
   const mini = tone === 'mini';
   if (mini && show === honours) return; // a medal is for a whole roll
+  if (show === hungPicture && (mini || tone === 'small')) return; // and a picture is for a good one, or a disaster
   node = show({ lines, note, tone, mini });
   document.body.append(node);
   timer = setTimeout(hideSplash, mini ? MINI_MS : FULL_MS);
@@ -54,6 +56,16 @@ function honours({ lines, note, tone }) {
   const words = el('h1', '', ...lines.flatMap((text, i) => [...(i ? [el('br', '')] : []), text]), ...(note ? [el('em', '', note)] : []));
   const holder = el('div', `splash hung ${tone}`, el('div', bad ? 'sign red' : 'award', words));
   holder.style.setProperty('--chars', Math.max(6, ...lines.map((l) => l.length)));
+  holder.setAttribute('aria-hidden', 'true');
+  return holder;
+}
+
+/** Wallpaper: the game's painting drops in on a picture wire, with the words on a card in its frame. When points are lost, it hangs crooked. */
+function hungPicture({ lines, note, tone }) {
+  const picture = portrait(document.documentElement.dataset.game), art = el('div', 'art');
+  if (picture) art.style.backgroundImage = `url(${picture})`;
+  const words = el('b', '', ...lines.flatMap((text, i) => [...(i ? [el('br', '')] : []), text]));
+  const holder = el('div', `splash picture ${tone}`, el('div', 'hanging', drawing('wire', '0 0 200 60', '<path d="M12 60 100 6 188 60"/><circle cx="100" cy="6" r="5"/>', 'xMidYMax meet'), el('div', 'frame', art, el('div', 'words', words, ...(note ? [el('em', '', note)] : [])))));
   holder.setAttribute('aria-hidden', 'true');
   return holder;
 }

@@ -7,6 +7,7 @@ import { look } from '../ui/look.js';
 import { comicCard } from './comic-cards.js';
 import { courtPicture } from './court-cards.js';
 import { flatPicture } from './flat.js';
+import { paintedPicture } from './gilt.js';
 
 const PICTURES = {
   sing: ['Singing', '<g stroke="#2b1a12" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M18 70 45 40" stroke-width="9"/><path d="M18 70 45 40" stroke="#7d8791" stroke-width="4.5"/><circle cx="54" cy="31" r="15" fill="#b9c0c4"/><path d="M43 27l20 17M47 20l19 16M42 36l14 10M58 17 45 41M66 24 53 45" stroke-width="1.5"/><path d="M78 50V28l12-4v20" fill="none"/><ellipse cx="74" cy="51" rx="5" ry="4" fill="#a3221f"/><ellipse cx="86" cy="45" rx="5" ry="4" fill="#a3221f"/></g>'],
@@ -29,7 +30,7 @@ export const ENGRAVED_DEFS = TINTS.map((hex) => (dark(hex) < 0.12 ? '' : `<patte
 const engraved = (art) => TINTS.reduce((all, hex) => all.replaceAll(`fill="${hex}"`, dark(hex) < 0.12 ? 'fill="#fffaf0"' : `fill="url(#cut-${hex.slice(1)})"`), art).replaceAll('stroke-width="2.6"', 'stroke-width="2"');
 const ENGRAVED = Object.fromEntries(Object.entries(PICTURES).map(([name, [, art]]) => [name, engraved(art)]));
 export const cardName = (name) => PICTURES[name][0];
-const OWN = { pop: comicCard, cards: courtPicture, plain: flatPicture };
+const OWN = { pop: comicCard, cards: courtPicture, wall: paintedPicture, plain: flatPicture };
 /** Just the picture. */
 export const cardArt = (name) => html`${unsafeHTML(OWN[look()] ? OWN[look()](name) : `<svg viewBox="0 0 100 80" aria-hidden="true">${ENGRAVED[name]}</svg>`)}`;
 
