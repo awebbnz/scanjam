@@ -45,33 +45,13 @@ The host picks a style in the lobby, and every phone in the pub follows. A guest
 
 | Style | State | Look |
 |---|---|---|
-| **Pop art** | Live, the default | Posters built from cut paper: flat bright colour, halftone dots, ink outlines and comic lettering (Bangers, open licence), with white cut edges and light shadows |
+| **Pop art** | Live, the default | A comic page in motion: rays, dots that grow, ink lines, panels with a dotted shadow, and pictures that burst out of them. Comic lettering (Bangers, open licence) |
 | **Plain** | Live | Flat colour, white cards and one large circle behind each screen, with no pop-ups |
 | **Pub board game** | Live | A fine old games table: walnut, tooled leather, engraved brass, medals and ivory cards |
 | **Deck of cards** | Live | Every panel is a playing card on a table of engraved card backs. The winner is a king, both ways up |
 | **Wallpaper**, **Neon** (HD) | Approved, not built | See [styles/](styles/README.md) |
-| **Version 2** of Pop art | Approved, not built | See [version-2.md](styles/version-2.md) |
 
-In Pop art, a poster pops up for 1.5 seconds on a big moment. In Pub board game, it's a medal on a ribbon, or an engraved plate when points are lost. In Deck of cards, it's a card turning over. None of them blocks taps, and people who turn off motion on their phone see them without movement. How styles are built is in [THEMES.md](THEMES.md). All artwork is original.
-
-### Depth: light for now
-
-Chosen on 27 December 2026: **A, light**, with a view to going deeper after testing on real phones. To change it, edit one number, `DEPTH` in `src/ui/paper.js`. Every shadow in the game follows it.
-
-| Option | `DEPTH` | Look |
-|---|---|---|
-| **A: light** (in use) | 0.5 | Close to flat |
-| B: medium | 1 | As drawn in the mock-ups |
-| C: deep | 1.75 | Lifts right off. Check that shadows don't crowd small text |
-
-Saved designs, in `docs/mockups/`:
-
-- `paper-depth.jpg`: A, B and C side by side
-- `paper-screens.jpg` and `paper-pigs.jpg`: every screen and pig, drawn at medium
-- `paper-mockups.mjs`: the source that draws them
-- The same mock-ups are on the "Pop art in cut paper" page of the canvas linked at the top (private)
-
-Pig and poster shadows are faint offset copies, not blur filters, so they stay cheap to animate. Going deeper adds more copies, so test tossing on an older phone after changing it.
+In Pop art, a comic splash page pops up for 1.5 seconds on a big moment. In Pub board game, it's a medal on a ribbon, or an engraved plate when points are lost. In Deck of cards, it's a card turning over. None of them blocks taps, and people who turn off motion on their phone see them without movement. How styles are built is in [THEMES.md](THEMES.md). All artwork is original.
 
 ## Tap or shake
 

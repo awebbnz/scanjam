@@ -3,7 +3,7 @@
 import { html, nothing } from 'lit-html';
 import { badge, iconArt } from '../ui/badges.js';
 import { prize } from '../art/covers.js';
-import { look } from '../ui/paper.js';
+import { look } from '../ui/look.js';
 import { heading, helpButton, kingCard, pubSign } from '../ui/parts.js';
 
 export { badge, heading, iconArt };
@@ -61,7 +61,7 @@ export const countdownChoice = (ms, options) => html`${clock(ms)}<div class="act
   <button class="btn tall ${tone}" @click=${choose}>${label}<small>${note}</small></button>`)}</div>`;
 
 /** The card that says what is going on, in a title and a sentence. */
-export const coach = (title, text) => html`<div class="card coach"><h2>${title}</h2><p>${text}</p></div>`;
+export const coach = (title, text) => html`<div class="card coach ${title.length + text.length > 80 ? 'long' : ''}"><h2>${title}</h2><p>${text}</p></div>`;
 
 /** A bar that runs down over `ms`. The host's phone keeps the real time, through deadline(). */
 export const clock = (ms) => html`<div class="clock" style="animation-duration:${ms}ms"></div>`;
@@ -72,7 +72,7 @@ export const winnerScreen = ({ name, champion = 'Champion', pub, art, winner, or
   const title = winner === me ? 'You win!' : `${nameOf(players, winner)} wins!`;
   return html`<main class="screen pink">
     ${gameBar(name, pub)}
-    ${look() === 'cards' ? kingCard(art, title) : html`<div class="pigs solo">${prize() ?? art}</div>`}
+    ${look() === 'cards' ? kingCard(art, title) : html`<div class="pigs solo">${prize(art)}</div>`}
     <div class="plaque">${look() === 'cards' ? nothing : heading(title, 'huge fit', 'status')}
     <p class="centre">${champion} of ${pub}</p></div>
     <ol class="card ranks">${ranked.map((id, i) => html`<li>

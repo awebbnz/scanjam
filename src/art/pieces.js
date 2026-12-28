@@ -3,12 +3,14 @@
 // Their gradients are shared, so hangPieces() puts one copy on the page for all of them.
 import { html } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
-import { look } from '../ui/paper.js';
+import { look } from '../ui/look.js';
+import { COMIC_DEFS } from './comic.js';
+import { PIG_DEFS } from './comic-pigs.js';
+import { comicCoin, comicJar, comicPile, comicTrophy } from './comic-pieces.js';
 import { COURT_DEFS } from './court.js';
 import { courtCoin, courtCup, courtJar, courtPile } from './court-pieces.js';
 import { CUP_DEFS } from './cups.js';
 import { flatCoin, flatJar, flatPile, flatTrophy } from './flat.js';
-import { paperCoin, paperCup, paperJar, paperPile } from './paper-pieces.js';
 import { ENGRAVED_DEFS } from './pub-cards.js';
 import { TURNED_DEFS } from './table.js';
 
@@ -18,14 +20,14 @@ const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="t
   <linearGradient id="coin-edge">${stops([[0, '#8d6019'], [0.3, '#ffe9a0'], [0.6, '#d3a03d'], [1, '#6b440c']])}</linearGradient>
   <linearGradient id="jar-glass">${stops([[0, '#eafff6', 0.55], [0.2, '#fff', 0.12], [0.8, '#fff', 0.08], [1, '#dffcf0', 0.5]])}</linearGradient>
   <linearGradient id="cup-gold">${stops([[0, '#7d5313'], [0.22, '#fff3bd'], [0.45, '#dfb14f'], [0.78, '#a87824'], [1, '#5e3c09']])}</linearGradient>
-  ${TURNED_DEFS}${CUP_DEFS}${ENGRAVED_DEFS}${COURT_DEFS}</defs></svg>`;
+  ${TURNED_DEFS}${CUP_DEFS}${ENGRAVED_DEFS}${COURT_DEFS}${COMIC_DEFS}${PIG_DEFS}</defs></svg>`;
 export const hangPieces = () => document.body.insertAdjacentHTML('afterbegin', DEFS);
 
 const drawn = (cls, box, art) => html`${unsafeHTML(`<svg class="${cls}" viewBox="${box}" aria-hidden="true">${art}</svg>`)}`;
 
 /** Styles with their own drawings. Every other style uses the varnished ones below. */
 const OWN = {
-  pop: { coin: (text) => drawn('coin', '-4 -4 72 74', paperCoin(text)), pile: paperPile, jar: paperJar, cup: paperCup },
+  pop: { coin: (text) => drawn('coin', '-4 -4 72 74', comicCoin(text)), pile: comicPile, jar: comicJar, cup: comicTrophy },
   plain: { coin: (text) => drawn('coin', '0 0 62 62', flatCoin(text)), pile: flatPile, jar: flatJar, cup: flatTrophy },
   cards: { coin: (text) => drawn('coin', '0 0 62 62', courtCoin(text)), pile: courtPile, jar: courtJar, cup: courtCup },
 };

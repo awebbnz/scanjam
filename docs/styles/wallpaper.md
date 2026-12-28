@@ -15,7 +15,7 @@ A room papered in a hand-painted pattern, hung with gilt frames. Each game has i
 | Text | EB Garamond 600, and 600 italic for small notes (`@fontsource/eb-garamond`) |
 | Drawings to move from the mock-up | `seeded`, `brush`, `leaf`, `paintPig`, `PAPERS`, `wallpaper`, `painting` |
 
-**Don't use `paper` as the id.** The mock-up does, but in the code "paper" already means Pop art's cut paper (`isPaper()`, `src/ui/paper.js`).
+**Don't use `paper` as the id.** The mock-up does, but "paper" meant Pop art's cut paper until version 2, and older notes still say so.
 
 All patterns are our own. Aidan sent photos of traditional wallpapers for direction only. They aren't in the repository, and nothing should be traced from them.
 

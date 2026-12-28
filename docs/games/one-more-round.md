@@ -89,7 +89,7 @@ Lobby and rules, then for each card: **stay or go**, **the reveal**, and one of 
 - **Secrets**: `visible()` removes the deck, and hides what others have picked or called. Nothing says how many cards are left.
 - **Calls** can be changed until everyone still in has picked on the next card. A call that isn't made pays nothing, and costs nothing.
 - **An extra night** is only for the players who are level. It pays the normal amount and has no cab fare.
-- The card pictures are in `src/art/pub-cards.js`. The pawn, coins, jar and cup are in `src/art/pieces.js`. Pop art's versions are in `paper-cards.js` and `paper-pieces.js` beside them.
-- **Styles**: all three. In Pop art the cards have a comic burst behind a cut-paper picture (blue for good news, red for warnings), the board is yellow, and "One more" is blue so it stands apart from the red "Go home".
+- The card pictures are in `src/art/pub-cards.js`. The pawn, coins, jar and cup are in `src/art/pieces.js`. Pop art's versions are in `comic-cards.js` and `comic-pieces.js` beside them.
+- **Styles**: all four. In Pop art the picture bursts out of its card (rays on blue for good news, on red for warnings), the board is yellow, and "One more" is blue so it stands apart from the red "Go home".
 - Themes to keep light: nobody is asked to drink, and the prizes are quizzes, raffles and crisps.
 - Push-your-luck games like this exist (Incan Gold, for one). The names, theme, wording, art and numbers here are ours.

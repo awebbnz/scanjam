@@ -249,7 +249,7 @@ dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom));
 .themes .card { width: 100%; background: #f1ebf2; display: grid; grid-template-columns: 96px 1fr 28px; align-items: center; gap: 14px; text-align: left; }
 .themes p { font-size: 16px; }
 .peek { display: block; border-radius: 12px; padding: 12px 10px 8px; }
-.peek.pop { background: radial-gradient(#00000021 26%, transparent 29%) 0 0 / 9px 9px, #ffe500; }
+.peek.pop { background: repeating-conic-gradient(from 5deg at 40% 45%, #ffb400 0 15deg, #ffe500 15deg 30deg); }
 .tick { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--ink); } [aria-checked=true] > .tick { background: radial-gradient(var(--ink) 42%, transparent 46%); }
 
 /* "Join Sam @ The White Swan" fits two lines at any length. --fit is how many letters wide the lettering is, per em. */
@@ -299,3 +299,10 @@ dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom));
 .how { display: flex; flex-direction: column; gap: 12px; }
 .how li { display: grid; grid-template-columns: 58px 1fr; gap: 14px; align-items: center; } .how li > :first-child { justify-self: center; } .how .jar { width: 50px; }
 .guide .how h2 { font-size: 20px; padding: 0 0 2px; } .how p { line-height: 1.3; }
+
+/* The pop-up when a roll lands. It never takes taps. Each style draws its own. */
+.splash { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; --w: min(100vw, 560px); }
+.splash svg { display: block; overflow: visible; }
+@media (prefers-reduced-motion: no-preference) { .splash { animation: flash 1.5s both; } .splash.mini { animation-duration: .7s; } }
+@keyframes flash { 0% { opacity: 0; } 5%, 82% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes slap { from { transform: scale(2.2); opacity: 0; } }

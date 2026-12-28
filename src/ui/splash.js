@@ -1,20 +1,20 @@
-// The poster that fills the screen when a roll lands: layers of cut paper that pop up one after
-// another. In the pub board game look it's a struck medal on a ribbon, or an engraved plate for bad news, and in the deck of cards look a card turns over. Plain has none. It never takes taps, so the game underneath stays usable, and it is
+// The pop-up when a roll lands: a comic's splash page, with the words in block letters over a burst.
+// In the pub board game look it's a struck medal on a ribbon, or an engraved plate for bad news, and in the deck of cards look a card turns over. Plain has none. It never takes taps, so the game underneath stays usable, and it is
 // hidden from screen readers because the headline already says the same thing.
+import { blast, burst } from '../art/comic.js';
 import { bigCrown, jester } from '../art/court-cards.js';
-import { look, rays, star } from './paper.js';
+import { look } from './look.js';
 
 const FULL_MS = 1500; // matches .splash in pop.css
 const MINI_MS = 700;
-const TONES = { // the sky, its rays, three layers of star from the back, and the lettering
-  small: ['#3cbcf5', '#7fd6fb', '#fff', '#ff94cb', '#ffe500', '#f0242e'],
-  good: ['#ff94cb', '#ffc2e1', '#f0242e', '#ff8a1f', '#ffe500', '#f0242e'],
-  great: ['#ffe500', '#fff', '#3cbcf5', '#ff5fae', '#f0242e', '#ffe500'],
-  bad: ['#f0242e', '#ff6a6d', '#fff', '#fff', '#ffe500', '#f0242e'],
-  awful: ['#222', '#444', '#ffe500', '#f0242e', '#ff5fae', '#ffe500'],
-  mini: ['', '', '#fff', '#fff', '#ffe500', '#f0242e'],
+const TONES = { // the page, its rays and dots, the burst and its edge
+  small: ['#33bdf7', '#7fdcff', '#0a5fc4', '#fff', '#ffe500'],
+  good: ['#ff4fa3', '#ff8cc6', '#8a1180', '#ffe500', '#ff8a00'],
+  great: ['#ffe500', '#ffb400', '#ff6a00', '#33bdf7', '#fff'],
+  bad: ['#f0242e', '#ff5a4d', '#8e0a1c', '#ffe500', '#fff'],
+  awful: ['#2a2a2a', '#4a4a4a', '#000', '#f0242e', '#ffe500'],
+  mini: [null, null, null, '#ffe500', '#ff8a00'],
 };
-const EDGE = 'stroke="#111" stroke-width="6" stroke-linejoin="round"';
 let node = null;
 let timer = null;
 
@@ -30,17 +30,15 @@ const el = (tag, cls, ...inside) => {
   e.append(...inside);
   return e;
 };
-const svg = (cls, viewBox, art, fit) => {
+const drawing = (cls, box, art, fit) => {
   const holder = el('div', cls);
-  holder.innerHTML = `<svg viewBox="${viewBox}" preserveAspectRatio="${fit}">${art}</svg>`;
+  holder.innerHTML = `<svg viewBox="${box}" preserveAspectRatio="${fit}">${art}</svg>`;
   return holder;
 };
-const cutLine = (tag, text) => el(tag, 'cut', ...text.split(' ').flatMap((word, i) => [
-  ...(i ? [' '] : []), el('span', '', ...[...word].map((letter) => el('i', '', letter)))]));
 
 /** lines: the big words. note: the points underneath. tone: one of TONES. */
 export function splash({ lines, note = '', tone }) {
-  const show = { pop: poster, pub: honours, cards: turnedCard }[look()];
+  const show = { pop: splashPage, pub: honours, cards: turnedCard }[look()];
   if (!show) return;
   hideSplash();
   const mini = tone === 'mini';
@@ -74,25 +72,17 @@ function turnedCard({ lines, note, tone, mini }) {
   return holder;
 }
 
-function poster({ lines, note, tone, mini }) {
-  const [sky, ray, back, middle, front, word] = TONES[tone];
-  const layer = (n, points, inner, size, fill, edge) => svg(`layer pop${n}`, '-230 -300 460 600', star(points, inner, 226 * size, 296 * size, fill, 0, 0, edge), 'none');
-  const sheets = () => el('div', 'poster',
-    layer(1, mini ? 9 : 15, 0.68, 1, back, EDGE), ...(mini ? [] : [layer(2, 14, 0.7, 0.85, middle)]),
-    layer(3, mini ? 9 : 13, mini ? 0.66 : 0.76, mini ? 0.8 : 0.71, front),
-    el('div', 'words pop4', ...lines.map((line) => cutLine('b', line))));
-
-  const node = el('div', `splash ${tone}`);
-  node.setAttribute('aria-hidden', 'true');
-  node.style.setProperty('--letters', Math.max(6, ...lines.map((l) => l.length)));
-  node.style.setProperty('--word', word);
-  if (!mini) {
-    node.style.background = sky;
-    node.append(svg('sky', '-500 -500 1000 1000', rays(0, 0, 12, ray, 900), 'xMidYMid slice'));
-  }
-  // A Split rips the poster in two, straight through the word.
-  if (tone === 'bad') node.append(el('div', 'rip top', el('div', '', sheets())), el('div', 'rip bottom', el('div', '', sheets())));
-  else node.append(sheets());
-  if (note) node.append(el('div', 'note pop5', cutLine('em', note)));
-  return node;
+/** Pop art: a burst with the words on it, on a page of its own. "Split!" is torn in two, straight through the word. */
+function splashPage({ lines, note, tone, mini }) {
+  const [page, ray, dot, front, edge] = TONES[tone];
+  const star = (cls, size, points, inner, seed, colours) => drawing(`layer ${cls}`, '-230 -260 460 520', burst(0, 0, 214 * size, 244 * size, points, ...colours, { seed, inner, line: 7, drop: [9, 11] }), 'none');
+  const poster = () => el('div', 'poster', ...(mini ? [] : [star('pop1', 1, 17, 0.74, 8, ['#fff', '#fff'])]), star('pop2', mini ? 1 : 0.86, mini ? 11 : 15, mini ? 0.72 : 0.76, 5, [front, edge]),
+    el('div', 'words pop3', ...lines.map((line) => el('b', '', line)), ...(note ? [el('em', 'pop4', note)] : [])));
+  const holder = el('div', `splash comic ${tone}`);
+  holder.setAttribute('aria-hidden', 'true');
+  holder.style.setProperty('--letters', Math.max(mini ? 5 : 6, ...lines.map((l) => l.length)));
+  if (!mini) holder.append(drawing('sky', '-500 -500 1000 1000', blast(page, ray, dot), 'xMidYMid slice'));
+  if (tone === 'bad') holder.append(el('div', 'rip top', poster()), el('div', 'rip bottom', poster()));
+  else holder.append(poster());
+  return holder;
 }

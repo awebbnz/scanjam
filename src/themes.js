@@ -1,12 +1,12 @@
 // The visual styles. The host picks one for the pub, and every phone follows.
 // To add one, see docs/THEMES.md. Styling hangs off <html data-look="id">.
+import { hangComic } from './art/comic.js';
 import { hangCards } from './art/court.js';
 import { hangPieces } from './art/pieces.js';
 import { hangTable, readyMedal } from './art/table.js';
-import { hangPaper } from './ui/paper.js';
 
 export const THEMES = [
-  { id: 'pop', name: 'Pop art', note: 'Bright cut-paper posters' },
+  { id: 'pop', name: 'Pop art', note: 'A loud, bright comic' },
   { id: 'pub', name: 'Pub board game', note: 'Walnut, leather and brass' },
   { id: 'cards', name: 'Deck of cards', note: 'Red backs and court cards' },
   { id: 'plain', name: 'Plain', note: 'Flat colour, no pop-ups' },
@@ -21,11 +21,12 @@ export const themeFor = (chosen, game) => {
   return !game || game.themes.includes(wanted) ? wanted : game.themes[0];
 };
 
-export const startThemes = () => { hangPaper(); hangPieces(); hangCards(); hangTable(); };
+export const startThemes = () => { hangPieces(); hangCards(); hangTable(); };
 /** Also says which game is on, for a style that marks its panels with the game's letter and suit, or strikes it a medal. */
 export const showTheme = (id, { id: game = '', name = 'A', suit = 'heart' } = {}) => {
   const { dataset, style } = document.documentElement;
   dataset.look = id;
+  if (id === 'pop') hangComic();
   if (id === 'pub') readyMedal();
   dataset.suit = suit;
   dataset.game = game;

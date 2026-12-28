@@ -13,6 +13,7 @@ import * as spoof from '../src/games/spoof/rules.js';
 
 const [folder, styles, wanted = '', sizes = '390x844,390x664,375x553', scale = 1] = process.argv.slice(2);
 if (!folder || !styles) throw new Error('Say where to save the pictures, and which styles.');
+const PORT = Number(process.env.PORT ?? 5211); // give each its own when running two at once
 mkdirSync(folder, { recursive: true });
 
 // ---- people and moments ----
@@ -95,7 +96,7 @@ const pretend = { name: 'pretend', enforce: 'pre', transform(code, id) {
       .replace(/set\(\{ status: status === 'open' \? 'open' : 'offline', routes \}\)/, 'void routes');
   }
 } };
-const server = await createServer({ plugins: [pretend], server: { port: 5211, hmr: false }, optimizeDeps: { entries: ['index.html'] }, logLevel: 'error' });
+const server = await createServer({ plugins: [pretend], server: { port: PORT, hmr: false }, optimizeDeps: { entries: ['index.html'] }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch();
 
@@ -122,7 +123,7 @@ async function phone() {
   const context = await browser.newContext({ deviceScaleFactor: Number(scale), reducedMotion: 'reduce', hasTouch: true });
   const page = await context.newPage();
   page.on('pageerror', (e) => console.log(`${page.now}: ERROR ${e.message}`));
-  await page.goto('http://localhost:5211/icon.svg');
+  await page.goto(`http://localhost:${PORT}/icon.svg`);
   return page;
 }
 
@@ -130,7 +131,7 @@ async function shoot(page, style, size, name) {
   const { hash = 'host', click = [], guest = false, splash, ...saved } = SCREENS[name];
   const [width, height] = size.split('x').map(Number);
   page.now = `${style} ${size} ${name}`;
-  await page.goto('http://localhost:5211/icon.svg'); // the game has to be closed, or it saves over this
+  await page.goto(`http://localhost:${PORT}/icon.svg`); // the game has to be closed, or it saves over this
   await page.setViewportSize({ width, height });
   await page.evaluate(({ look, room: r, guest: g }) => {
     localStorage.clear();
@@ -139,7 +140,7 @@ async function shoot(page, style, size, name) {
     if (g) localStorage.setItem('guest', 'yes');
     if (r.players) put('host', { v: 3, at: Date.now(), room: { ...r, look } });
   }, { look: style, room: saved, guest });
-  await page.goto(`http://localhost:5211/#${hash}`);
+  await page.goto(`http://localhost:${PORT}/#${hash}`);
   await page.waitForSelector('main.screen');
   for (const button of click) await page.getByRole('button', { name: button, exact: true }).click();
   await page.evaluate(() => document.fonts.ready);

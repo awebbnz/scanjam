@@ -14,7 +14,7 @@ A style is a look for the whole pub. The host picks one in the lobby and every p
 1. Add it to `THEMES` with an id, a name and a short note.
 2. Write its stylesheet and import it in `src/main.js`, after `style.css`. Restyle these shared parts: `.screen` and its colours (yellow, green, lilac, tomato, pink, white), `.btn`, `.card`, `.game`, `.bar`, `.scores`, `.coach`, `.clock`, `.ranks`, `.people`, `.dot`, `.swatches`, `.sign`, `.style`, `.splash`, `dialog`, `.whosin`, `.pubcard`. `.crowd` (the lobby's players) and `.plaque` (the winner's name) are there to draw a panel around, if the style wants one.
 3. Give it a `.peek.id` background for the style picker. The picker's sample picture is `sampleOf()` in `src/art/covers.js`.
-4. If it needs its own pigs, add them in `src/art/`. `look()` in `src/ui/paper.js` is the style now showing. Pop art pictures are lists of flat shapes given to `cutPaper()` in `src/ui/paper.js`, which adds the outline, white edge and shadows. `STYLED` in `src/art/pigs.js` lists the styles with their own pigs, and `splash()` lists those with a pop-up. `isPaper()` means "is it Pop art". A style's own player pieces go in `PIECES` in `src/ui/badges.js`, its coins, jar, cup and card pictures in `OWN` in `src/art/pieces.js` and `src/art/pub-cards.js`, and its game covers in `src/art/covers.js`. Anything left out falls back to the pub's drawings, or the game's own cover.
+4. If it needs its own pigs, add them in `src/art/`. `look()` in `src/ui/look.js` is the style now showing. `STYLED` in `src/art/pigs.js` lists the styles with their own pigs, and `splash()` lists those with a pop-up. A style's own player pieces go in `PIECES` in `src/ui/badges.js`, its coins, jar, cup and card pictures in `OWN` in `src/art/pieces.js` and `src/art/pub-cards.js`, and its game covers in `src/art/covers.js`. Anything left out falls back to the pub's drawings, or the game's own cover.
 5. Add its id to `themes` in each game that supports it, best first.
 6. Fonts must be open licence and served from the site itself.
 
@@ -24,11 +24,34 @@ A style is a look for the whole pub. The host picks one in the lobby and every p
 - Text is at least 15px and readable against its background. Buttons are at least 44px.
 - The QR code stays dark on white with a clear margin. Check that it still scans.
 - No movement when the phone asks for less motion.
-- No blur filters or large images on anything that moves. Pop art uses faint offset copies for shadows.
+- No blur filters or large images on anything that moves. Pop art's shadows are solid, and its turning rays are a small square blown up.
 - Every screen fits at 375x553 without sideways scrolling.
 - The background reaches both edges at any width. Larger phones can be over 480px wide. The column of content stops at 480px, and `--side` in `src/style.css` is the space left on each side. Use it, not 20px, for anything that has to reach the edge.
 
-`node scripts/screens.mjs <folder> <styles>` photographs every screen at all three sizes in about 20 seconds a style, and lists text that's cut or too small, small buttons and screens that are too tall. Run it before and after a change to shared parts, and compare.
+`node scripts/screens.mjs <folder> <styles>` photographs every screen at three sizes in about 20 seconds a style, and lists text that's cut or too small, small buttons and screens that are too tall. Run it before and after a change to shared parts, and compare. For the wide phone, add `'' 486x886`. To run two at once, give each its own `PORT`.
+
+## Pop art
+
+Version 2, built on 28 December 2026 and waiting for approval. The approved picture of its look is [styles-v2-pop.jpg](mockups/styles-v2-pop.jpg).
+
+| Part | Where |
+|---|---|
+| All the rules | `src/pop.css` |
+| Rays, dots, ink lines, slabs, bursts, block letters | `src/art/comic.js`. `hangComic()` hands them to the stylesheet the first time the style shows |
+| Bold outline, white edge and solid shadow on a picture | `inked()` in `src/art/comic.js`. It takes a list of `[shape, detail, shade]`, from back to front |
+| Pigs | `src/art/comic-pigs.js` |
+| Badges, coins, jar, cup, trophy, game covers | `src/art/comic-pieces.js` |
+| The ten card pictures | `src/art/comic-cards.js` |
+| Pop-ups | `splashPage()` in `src/ui/splash.js` |
+
+- **Nothing to download**: the artwork is drawn on the phone from code. Saved as images, the five backgrounds came to about 790KB, and drawn they cost nothing to fetch.
+- **Colour and state**: each state sets `--dots`, `--rays` and `--slab` (the slanted block behind the buttons). Menus are yellow on red, your turn is blue on yellow, someone else's is pink on white, lost is red on yellow, and the winner is pink on blue.
+- **The page is busy, so words never sit on it bare.** They go in a panel, a white caption box, or on a black strip when they're near the buttons.
+- **Panels** (`.card`, `.game`, `.board`, `.crowd`, `.guide`) are drawn by `::after`, and their dotted shadow by `::before`. Set `--paper` to change what's inside.
+- **Long reads** (rules, the list of styles) get a calm yellow page: even dots, no rays or ink lines.
+- **Movement**: the rays turn in the lobby and for the winner only. Titles slam in, and a chosen number bursts. All of it stops when the phone asks for less motion.
+- **Titles** shrink to fit their longest word, using `--long` from `heading()`.
+- **A new game** needs a scene and a cover: add its colours to the `panel-` list in `hangComic()`, its picture to `COVERS` in `comic-pieces.js` and `covers.js`, and the word the winner's picture shouts to `SHOUTS`.
 
 ## Pub board game
 
@@ -81,7 +104,6 @@ Decided on 28 December 2026: build all of these. None is in `src/` yet. Each has
 | Style | Look | Page |
 |---|---|---|
 | **Wallpaper** | Our own painted wallpapers, one for each game, gilt frames and painted ovals | [wallpaper.md](styles/wallpaper.md) |
-| **Version 2** of Pop art | A comic in motion | [version-2.md](styles/version-2.md) |
 | **Neon** (HD) | Neon tubes lighting raw metal, hard shadows, wet glass and a wet floor | [neon.md](styles/neon.md) |
 
 **HD styles** (decided): a few styles may be too heavy for older phones. They carry an "HD" tag where you pick a style, and the rule against heavy effects doesn't apply to them. The rules on reading, size and colour still do. A style changes every phone in the pub, so an HD style needs a lighter version for any older phone that joins.

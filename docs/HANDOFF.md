@@ -13,8 +13,9 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 ## Where things stand
 
 - Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in four styles: Pop art, Pub board game, Deck of cards and Plain. Nothing is half-built.
+- **Waiting for approval**: version 2 of Pop art is finished on the `claude/pop-art-v2` branch, with tests passing. It isn't live. Aidan has approved the look of four screens and hasn't seen the rest.
 - **Also next**: play Spoof and One More Round on real phones (see [Next](#next)).
-- **Next to build**: version 2 of Pop art, from [styles/version-2.md](styles/version-2.md#pop-art), then two new styles. The order and shared work are in [styles/README.md](styles/README.md).
+- **Next to build**: Wallpaper, from [styles/wallpaper.md](styles/wallpaper.md), then Neon. The order and shared work are in [styles/README.md](styles/README.md).
 
 ## How it fits together
 
@@ -62,10 +63,10 @@ Built once, and right in every style. Import from `src/kit/index.js`.
 | `howItWorks(steps)` | The steps of a game in its rules: a picture, a title and a line each |
 | `coach(title, text)` | The card that explains what's happening |
 | `clock(ms)` | A bar that runs down |
-| `splash({ lines, note, tone })`, `hideSplash()` | The pop-up poster. Tones: mini, small, good, great, bad, awful. A poster in Pop art, a medal or an engraved plate in Pub board game (none for mini), a card turning over in Deck of cards, nothing in Plain |
+| `splash({ lines, note, tone })`, `hideSplash()` | The pop-up for a big moment. Tones: mini, small, good, great, bad, awful. A comic splash page in Pop art, a medal or an engraved plate in Pub board game (none for mini), a card turning over in Deck of cards, nothing in Plain |
 | `winnerScreen({ ... })` | The end of every game. `note` adds a line under the scores |
 | `iconArt(icon)` | Just a player's icon, or nothing if theirs is their initial |
-| `badge(player)`, `nameOf(players, id)` | A player's piece (a disc, a pawn in Pub board game, or a small card in Deck of cards) and name |
+| `badge(player)`, `nameOf(players, id)` | A player's piece (a disc, a pawn in Pub board game, or a small card in Deck of cards, a comic badge in Pop art) and name |
 | `calm.matches` | True when the phone asks for less motion |
 | `remembered(key)` | One small thing to remember on this phone |
 
@@ -98,6 +99,7 @@ Add a part to the kit when a second game needs it, not before. Still inside Hogw
 - **Unchanged means the same object**: when an action does nothing, return the same state. A new object is sent to every phone.
 - **`waitingOn()`** drives the "has dropped out" message. Leave out anyone a deadline already covers.
 - **Shared styles load first.** A game's `style.css` loads after `pop.css` and `pub.css`, so moving a rule from it to `style.css` can change which one wins. Compare screens before and after.
+- **Colour names are classes.** `.white`, `.yellow` and the rest paint a whole screen's background, so never use one on anything smaller, such as a pop-up.
 - **Late joiners** aren't in `order`. Their screen must still draw.
 - If the saved room's shape changes, raise `v` in `store('host', ...)` in `main.js` and where it's read.
 
@@ -115,12 +117,12 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 - Version 2 of Pub board game on any real phone: smoothness, whether the QR code scans from the screen, and how the tinted leather looks on an older one. A computer reads the code from a picture of the lobby at all four sizes.
 - Deck of cards on a real, older phone: whether the rules scroll smoothly, and whether the QR code scans from the screen. A computer reads the code from a picture of the lobby at all three sizes.
 - The full-width background on real wide phones. It was fixed on 28 December 2026 after bare strips showed at the sides in Chrome on Android, and tested in a browser at 486x886.
-- Paper depth is set to light. Going deeper waits for a test on real phones (see DESIGN.md).
+- Version 2 of Pop art on any real phone: whether the turning rays in the lobby and on the winner's screen stay smooth, whether scrolling does, and whether the QR code scans from the screen, which is tilted slightly. A computer reads the code from a picture of the lobby at all four sizes. It has only been drawn by Chrome, so check it in Safari on an iPhone too.
 
 ## Next
 
 1. **Try Deck of cards on a real phone**: scan the lobby's QR code, and scroll the rules on an older one. Do the same for version 2 of Pub board game.
-2. **Build version 2 of Pop art**, from [styles/version-2.md](styles/version-2.md#pop-art).
+2. **Get Aidan's approval for version 2 of Pop art**, then publish it from `claude/pop-art-v2` and try it on a real phone. After that, Wallpaper.
 3. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
 4. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
 

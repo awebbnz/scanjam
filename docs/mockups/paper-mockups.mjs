@@ -2,7 +2,7 @@ import {createRequire} from 'module';import fs from 'fs';
 // Writes the cut-paper mock-ups as artboards for the design canvas, one file per screen:
 //   node docs/mockups/paper-mockups.mjs <empty folder>
 // M is the depth: T3() near the end draws light (.5), medium (1) and deep (1.75) side by side.
-// The game's own version of this look is src/ui/paper.js, src/games/hogwash/paper-pigs.js and src/pop.css.
+// This was version 1 of Pop art. The game now draws version 2, from src/art/comic.js and src/pop.css.
 const out=`${process.argv[2]}/`;
 const qrcode=createRequire(import.meta.url)('qrcode-generator');
 const INK='#111111',Y='#ffe500',B='#3cbcf5',K='#ff94cb',R='#f0242e',P='#ff5fae',W='#ffffff',O='#ff8a1f';

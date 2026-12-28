@@ -2,12 +2,10 @@ import { html, nothing, svg } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
 import qrcode from 'qrcode-generator';
 import { badge } from './badges.js';
-import { isPaper } from './paper.js';
 
-/** A heading. In the pop art look its letters are cut out one by one. */
-export const heading = (text, cls = '', role = nothing) => (isPaper()
-  ? html`<h1 class="cut ${cls}" role=${role} aria-label=${text} style="--long:${Math.max(...text.split(' ').map((w) => w.length))}">${text.split(' ').map((word, i) => html`${i ? ' ' : ''}<span>${[...word].map((letter) => html`<i>${letter}</i>`)}</span>`)}</h1>`
-  : html`<h1 class=${cls} role=${role}>${text}</h1>`);
+const longest = (text) => `--long:${Math.max(...text.split(' ').map((word) => word.length))}`;
+/** A heading. --long is the letters in its longest word, for a style that sizes its lettering to fit. */
+export const heading = (text, cls = '', role = nothing) => html`<h1 class=${cls} role=${role} style=${longest(text)}>${text}</h1>`;
 
 /** Deck of cards: the winner as a king, drawn both ways up. The copy is out of reach of screen readers. */
 export const kingCard = (art, title) => html`<div class="king" style="--chars:${Math.max(8, title.length)}">
@@ -34,7 +32,7 @@ export function qr(text) {
 }
 
 /** The pub's name, hung up like a sign. */
-export const pubSign = (pub, tone = '', role = nothing) => html`<div class="sign ${tone}"><h1 role=${role}>${pub}</h1></div>`;
+export const pubSign = (pub, tone = '', role = nothing) => html`<div class="sign ${tone}"><h1 role=${role} style=${longest(pub)}>${pub}</h1></div>`;
 
 export const people = (players, me, onTap) => html`<ul class="people">${players.map((p) => {
   const face = html`${badge(p)}<span>${p.id === me ? 'You' : p.name}</span>

@@ -1,6 +1,6 @@
 # Version 2 of the three live styles
 
-Status: **look approved 28 December 2026.** Plain and Pub board game are live. Pop art is next. Do the shared work in [README.md](README.md) alongside.
+Status: **look approved 28 December 2026.** Plain and Pub board game are live. Pop art is built and waiting for approval. Do the shared work in [README.md](README.md) alongside.
 
 The pictures show shared parts only, at 390x844. Anything marked **Proposed** hasn't been seen, so show Aidan before release. Pop art's values are in `docs/mockups/styles-v2.css`, its drawings in `styles-v2-art.js`, and [README.md](README.md) says how to run them. Plain and Pub board game are in `src/`, so only their pictures are kept here. Each replaces its live style and keeps the same id, so nobody's saved choice is lost.
 
@@ -8,7 +8,9 @@ The pictures show shared parts only, at 390x844. Anything marked **Proposed** ha
 
 ![Pop art, version 2](../mockups/styles-v2-pop.jpg)
 
-A comic page in motion, where today's is flat posters.
+A comic page in motion, where version 1 was flat posters.
+
+Status: **built, not live.** Everything marked Proposed below is in the real game now, for Aidan to approve from pictures. How it's made is in [THEMES.md](../THEMES.md#pop-art).
 
 | Part | Now | Version 2 |
 |---|---|---|
@@ -36,9 +38,14 @@ A comic page in motion, where today's is flat posters.
 - **One More Round** (Proposed): card pictures burst out of their panels, on blue for good news and red for warnings.
 - **Spoof** (Proposed): cups as in the game list, in each player's colour. Coins fly out with short motion lines when the cups lift.
 - **Movement** (Proposed): rays turn slowly on the lobby and winner only, titles slam in once, the burst pops when you choose a number. None when less motion is asked for.
-- **Replaces** the cut paper in `src/ui/paper.js`, Pop art's drawings and the `DEPTH` setting. All Pop art's drawings change: pigs, cards, coins, cups and posters. This is the largest rebuild of the three.
+- **Replaced** the cut paper in `src/ui/paper.js` (its pictures are still in `docs/mockups/paper-*.jpg`), Pop art's drawings and the `DEPTH` setting. All Pop art's drawings change: pigs, cards, coins, cups and posters. This is the largest rebuild of the three.
 - **Trade-off**: it's louder. A long list or the rules need a calmer page: plain dots, no speed lines.
-- The backdrop is about 300KB of SVG as text, made on the phone. Save it as an image for the real thing.
+- **Changed while building**:
+  - The backdrop is still drawn on the phone, not saved as an image. Five images came to about 790KB to download. The drawing was rewritten, so each is about 50 to 80KB of text made on the phone, against 300KB in the mock-up.
+  - The speech balloon becomes a rounded box when there's a lot to say.
+  - Loose words sit in white caption boxes or on black strips, because the page is too busy to read over.
+  - "One more" and "Roll again" are blue, so the two choices look different.
+  - In the lobby and in Hogwash's scores, five players fit on one row.
 
 ## Pub board game
 

@@ -396,7 +396,6 @@ test('the host picks the style for every phone, and pop art splashes each roll',
   await mia.getByRole('button', { name: 'Toss the first pig' }).click();
   await expect(host.getByText(/has one pig to go/)).toBeVisible();
   await expect(splash(host)).toHaveCount(0);
-  await expect(host.locator('.cut')).toHaveCount(0); // plain headings, not cut-out letters
 });
 
 test('the join form stays put when the pub is found, however long the names are', async ({ browser }) => {
@@ -476,7 +475,7 @@ test('icons show on every phone, and an old browser is told', async ({ browser }
   await mia.getByLabel('Your name').fill('Mia');
   await mia.getByRole('radio', { name: 'Crown' }).click();
   await mia.getByRole('button', { name: 'Go in' }).click();
-  await expect(host.locator('.people .dot svg')).toHaveCount(1);
+  await expect(host.locator('.people .dot svg svg')).toHaveCount(1);
 
   await old.addInitScript(() => { delete window.structuredClone; });
   await old.goto('/');
