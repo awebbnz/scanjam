@@ -13,7 +13,6 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 ## Where things stand
 
 - Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in four styles: Pop art, Pub board game, Deck of cards and Plain. Nothing is half-built.
-- **Waiting for approval**: version 2 of Pop art is finished on the `claude/pop-art-v2` branch, with tests passing. It isn't live. Aidan has approved the look of four screens and hasn't seen the rest.
 - **Also next**: play Spoof and One More Round on real phones (see [Next](#next)).
 - **Next to build**: Wallpaper, from [styles/wallpaper.md](styles/wallpaper.md), then Neon. The order and shared work are in [styles/README.md](styles/README.md).
 
@@ -122,7 +121,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 ## Next
 
 1. **Try Deck of cards on a real phone**: scan the lobby's QR code, and scroll the rules on an older one. Do the same for version 2 of Pub board game.
-2. **Get Aidan's approval for version 2 of Pop art**, then publish it from `claude/pop-art-v2` and try it on a real phone. After that, Wallpaper.
+2. **Try version 2 of Pop art on a real phone**, an iPhone and an Android if possible: the turning rays, scrolling and the lobby's QR code. Then build Wallpaper, from [styles/wallpaper.md](styles/wallpaper.md).
 3. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
 4. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
 

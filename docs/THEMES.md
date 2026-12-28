@@ -32,7 +32,7 @@ A style is a look for the whole pub. The host picks one in the lobby and every p
 
 ## Pop art
 
-Version 2, built on 28 December 2026 and waiting for approval. The approved picture of its look is [styles-v2-pop.jpg](mockups/styles-v2-pop.jpg).
+Version 2, approved, built and published on 28 December 2026. The approved picture of its look is [styles-v2-pop.jpg](mockups/styles-v2-pop.jpg).
 
 | Part | Where |
 |---|---|
