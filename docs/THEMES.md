@@ -29,6 +29,21 @@ A style is a look for the whole pub. The host picks one in the lobby and every p
 
 ## Next: Pub board game
 
-Requested on 27 December 2026, to be built with the next game. The brief so far is a traditional pub board game that looks like real materials. Ideas to show in mock-ups first, not yet agreed: a varnished wood table, a printed board with a worn edge, brass and enamel signs, card tiles and wooden counters.
+Requested on 27 December 2026. Mocked up on 28 December, awaiting approval, not built. See `docs/mockups/one-more-round-1.jpg` to `-3.jpg`. The source, with every colour, piece and card, is `one-more-round-mockups.mjs` in the same folder.
 
-Mock-ups come first, as they did for the paper look. The user approves the look before it's built.
+| Part | Material |
+|---|---|
+| Background | A varnished wood table, lit from above |
+| Main panel | A board in green leather with gold tooling, in a wooden frame |
+| Titles and small controls | Engraved brass plates and buttons, with screws |
+| Main buttons | Domed enamel signs: green to go on, red to stop, blue for second choices |
+| Cards and notes | Thick printed card stock |
+| Players | Turned wooden pawns in the player's colour, with their icon |
+| Big moments | A painted pub sign on chains, dropping in |
+| Lettering | Bevan for headings, Bitter for text. Both have open licences |
+
+When building it:
+
+- The mock-ups draw wood and leather with live SVG noise filters. **Don't ship those**: they're slow on phones. Render each texture once to a small image that tiles, and keep it off anything that moves.
+- Colours keep their meaning, but this style can't fill the screen with one colour. Say whose move it is in words, and light the pieces of whoever is still to pick.
+- Pop Pub Pigs doesn't have to support it. If it does, it needs its own pigs.

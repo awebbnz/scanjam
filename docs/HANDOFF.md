@@ -1,6 +1,6 @@
 # Handoff
 
-For anyone, or any new session, picking this up. Last updated 27 December 2026.
+For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 | Document | What it holds |
 |---|---|
@@ -13,7 +13,7 @@ For anyone, or any new session, picking this up. Last updated 27 December 2026.
 
 - Live at https://awebbnz.github.io/scanjam/ with one game, **Pop Pub Pigs**, and two styles, Pop art and Plain.
 - The launcher, style picker, shared kit and phone check are ready for a second game. A small sample game proves it (see below).
-- **Next**: design **One More Round** (see the end), then build it along with the Pub board game style.
+- **Next**: build **One More Round** and the Pub board game style, once the design is approved. Both are designed, with mock-ups, and neither is built.
 
 ## How it fits together
 
@@ -103,17 +103,29 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 
 ## Next game: One More Round
 
-Suggested as the second game, and the reason for this groundwork. Nothing is designed yet, so start with a one-page design and mock-ups.
+Designed on 28 December 2026 in [games/one-more-round.md](games/one-more-round.md), in the Pub board game style ([THEMES.md](THEMES.md)). Awaiting approval. The plan is to build it in the next session.
 
-- Everyone secretly picks: stay for one more, or go home.
-- The pot grows each round. People who go home split what's there. Those who stay carry on.
-- Each round can bring trouble. If the same trouble turns up twice, everyone still in the pub loses what they had that night.
-- Several nights make a game. The most points wins.
+1. Check for feedback on the design and the mock-ups. Change the page first, then build.
+2. Settle the three open balance points on its page. Rerun `node scripts/simulate-one-more-round.mjs`.
+3. Build the style for the launcher, so the lobby and menus work in it.
+4. Build the game: rules and tests, then screens.
+5. Check it on small phones and on a slower phone, because this style has more texture than the others.
 
-Everyone plays at once, so nobody waits. The sample game already shows secret picks and rounds on a timer.
+## Games to consider
 
-To settle: the number of nights for each length, the kinds and odds of trouble, how leftovers carry over, a way back for people behind, and game types. Its length can't clash with "Lock-in", which is already the long game.
+Suggested on 27 December 2026, ranked by how well they fit: one decision per turn, secrets kept on each phone, and a big shared reveal. How fun they are is untested until people play. Only One More Round has been designed.
 
-This push-your-luck style exists in published games, such as Incan Gold. Use our own name, theme, wording, art and numbers.
+| Game | How it works | What keeps everyone involved | Notes |
+|---|---|---|---|
+| **1. One More Round** (push your luck) | Everyone secretly picks: stay for one more, or go home with their coins | Everyone decides at once, so nobody waits | Designed. Next to build |
+| **2. Spoof** (traditional pub game) | Everyone hides 0 to 3 coins, then takes turns guessing the total. The exact or closest guess wins | Every guess gives away a clue. Rounds take about a minute | Suggested third. Probably the quickest to build. Can reuse the coin art |
+| **3. Pig Racing** | Back a pig, then watch the race one move at a time. Switch or double your bet at halfway | Everyone watches the same race | Reuses the pigs and the betting. |
+| **4. Liar's Dice** (traditional) | Roll hidden dice, then take turns raising a bid such as "five 4s", or call the last player a liar | Anyone could be caught next. Players who are out can bet on who's lying | Keep it short, because people get knocked out |
+| **5. Closest Wins** | Everyone guesses a number, such as "how many pubs are in the UK?", then bets on whose guess is closest | You can win without knowing the answer | Needs a good supply of checked questions. Wits & Wagers is a published game like this, so use our own name, wording and art |
+| **6. Most Likely To** | Everyone votes on which friend fits a prompt, and scores for matching the majority | It's about the people in the room | Suits friends better than strangers. Prompts need care |
 
-After it: Spoof, the pub guessing game with hidden coins, is the suggested third game.
+Avoid:
+
+- **Fastest-finger or reaction games**: phones connect at different speeds, especially through the relay, so results would feel unfair.
+- **Drawing or writing games**: more typing, longer waits, slower rounds.
+- **Long elimination games**: people who are out drift off, unless they can still bet.
