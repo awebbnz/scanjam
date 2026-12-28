@@ -14,7 +14,8 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 - Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in four styles: Pop art, Pub board game, Deck of cards and Plain. Nothing is half-built.
 - **Also next**: play Spoof and One More Round on real phones (see [Next](#next)).
-- **Next to build**: version 2 of Pub board game, from [styles/version-2.md](styles/version-2.md#pub-board-game). After it come version 2 of Pop art and two new styles. The order and shared work are in [styles/README.md](styles/README.md).
+- **Waiting for Aidan**: version 2 of Pub board game is built on `claude/pub-board-game-v2`, but isn't live. Aidan approved the look of four screens and still has to see the rest (see [version-2.md](styles/version-2.md#pub-board-game)).
+- **Next to build**: version 2 of Pop art, from [styles/version-2.md](styles/version-2.md#pop-art), then two new styles. The order and shared work are in [styles/README.md](styles/README.md).
 
 ## How it fits together
 
@@ -62,7 +63,7 @@ Built once, and right in every style. Import from `src/kit/index.js`.
 | `howItWorks(steps)` | The steps of a game in its rules: a picture, a title and a line each |
 | `coach(title, text)` | The card that explains what's happening |
 | `clock(ms)` | A bar that runs down |
-| `splash({ lines, note, tone })`, `hideSplash()` | The pop-up poster. Tones: mini, small, good, great, bad, awful. A poster in Pop art, a hanging sign in Pub board game (none for mini), a card turning over in Deck of cards, nothing in Plain |
+| `splash({ lines, note, tone })`, `hideSplash()` | The pop-up poster. Tones: mini, small, good, great, bad, awful. A poster in Pop art, a medal or an engraved plate in Pub board game (none for mini), a card turning over in Deck of cards, nothing in Plain |
 | `winnerScreen({ ... })` | The end of every game. `note` adds a line under the scores |
 | `iconArt(icon)` | Just a player's icon, or nothing if theirs is their initial |
 | `badge(player)`, `nameOf(players, id)` | A player's piece (a disc, a pawn in Pub board game, or a small card in Deck of cards) and name |
@@ -112,14 +113,16 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 - Connections between different networks over a long evening. The free relays promise no uptime.
 - Spoof with real people: the time limits, how fast the cups lift, and whether it feels like more than luck.
 - One More Round with real people: whether 15 seconds is enough to pick, 5 is enough to read the reveal, and the calls get used.
-- Pub board game on a real, older phone. In a test browser slowed six times it kept to 60 frames a second, but that isn't a phone.
+- Version 2 of Pub board game on any real phone: smoothness, whether the QR code scans from the screen, and how the tinted leather looks on an older one. A computer reads the code from a picture of the lobby at all four sizes.
 - Deck of cards on a real, older phone: whether the rules scroll smoothly, and whether the QR code scans from the screen. A computer reads the code from a picture of the lobby at all three sizes.
 - The full-width background on real wide phones. It was fixed on 28 December 2026 after bare strips showed at the sides in Chrome on Android, and tested in a browser at 486x886.
 - Paper depth is set to light. Going deeper waits for a test on real phones (see DESIGN.md).
 
 ## Next
 
-1. **Try Deck of cards on a real phone**: scan the lobby's QR code, and scroll the rules on an older one. Then build version 2 of Pub board game, from [styles/version-2.md](styles/version-2.md#pub-board-game).
+1. **Try Deck of cards on a real phone**: scan the lobby's QR code, and scroll the rules on an older one. Do the same for version 2 of Pub board game.
+   - Once that version is live, remove the mock-up code for it and for Plain: `.pub` and `.plain` in `styles-v2.css`, their drawings in `styles-v2-art.js` (`flatArt` and `flatPiece` for Plain), and their uses in `styles-next.html` and `styles-next.mjs`. Check the other mock-ups still draw.
+   - Then build version 2 of Pop art.
 2. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
 3. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
 
@@ -131,7 +134,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 | Upturned cups in a player's colour and icon, with 0 to 3 coins under them | `src/art/cups.js` | Liar's Dice |
 | Taking turns to guess, each number only once | `src/games/spoof/` (`.numbers`) | Closest Wins |
 | Pigs in six poses and two colours, in every style | `src/art/pigs.js` | Pig Racing |
-| Printed cards with ten pictures, and a card back | `src/art/pub-cards.js` | Any card game |
+| Cards with ten pictures, and a card back | `src/art/pub-cards.js` | Any card game |
 | Secret picks against a clock, with the reveal once everyone's in | `src/games/one-more-round/rules.js` (`picks`, `visible`, `deadline`) | Closest Wins, Most Likely To |
 | Bets with a time limit | `src/games/hogwash/rules.js` (Pork Scratchings) | Pig Racing, Liar's Dice |
 

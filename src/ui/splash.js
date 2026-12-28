@@ -1,5 +1,5 @@
 // The poster that fills the screen when a roll lands: layers of cut paper that pop up one after
-// another. In the pub board game look it's a painted sign on chains, and in the deck of cards look a card turns over. Plain has none. It never takes taps, so the game underneath stays usable, and it is
+// another. In the pub board game look it's a struck medal on a ribbon, or an engraved plate for bad news, and in the deck of cards look a card turns over. Plain has none. It never takes taps, so the game underneath stays usable, and it is
 // hidden from screen readers because the headline already says the same thing.
 import { bigCrown, jester } from '../art/court-cards.js';
 import { look, rays, star } from './paper.js';
@@ -40,20 +40,22 @@ const cutLine = (tag, text) => el(tag, 'cut', ...text.split(' ').flatMap((word, 
 
 /** lines: the big words. note: the points underneath. tone: one of TONES. */
 export function splash({ lines, note = '', tone }) {
-  const show = { pop: poster, pub: sign, cards: turnedCard }[look()];
+  const show = { pop: poster, pub: honours, cards: turnedCard }[look()];
   if (!show) return;
   hideSplash();
   const mini = tone === 'mini';
-  if (mini && show === sign) return; // a sign is for a whole roll
+  if (mini && show === honours) return; // a medal is for a whole roll
   node = show({ lines, note, tone, mini });
   document.body.append(node);
   timer = setTimeout(hideSplash, mini ? MINI_MS : FULL_MS);
 }
 
-/** Pub board game: a painted sign that drops in on its chains. */
-function sign({ lines, note, tone }) {
-  const board = el('div', `sign ${tone === 'bad' || tone === 'awful' ? 'red' : ''}`, el('h1', '', ...lines.flatMap((text, i) => [...(i ? [el('br', '')] : []), text]), ...(note ? [el('em', '', note)] : [])));
-  const holder = el('div', `splash hung ${tone}`, board);
+/** Pub board game: good news is a struck medal that drops in on its ribbon. Bad news is an engraved plate. */
+function honours({ lines, note, tone }) {
+  const bad = tone === 'bad' || tone === 'awful';
+  const words = el('h1', '', ...lines.flatMap((text, i) => [...(i ? [el('br', '')] : []), text]), ...(note ? [el('em', '', note)] : []));
+  const holder = el('div', `splash hung ${tone}`, el('div', bad ? 'sign red' : 'award', words));
+  holder.style.setProperty('--chars', Math.max(6, ...lines.map((l) => l.length)));
   holder.setAttribute('aria-hidden', 'true');
   return holder;
 }

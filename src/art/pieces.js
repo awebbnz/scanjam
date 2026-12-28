@@ -1,7 +1,7 @@
-// Pieces for a pub table: a wooden pawn, coins, a tip jar and a cup. They're lit from the top left.
+// Pieces for a pub table: coins, a tip jar and a cup. They're lit from the top left.
 // A style can have its own instead: see OWN.
 // Their gradients are shared, so hangPieces() puts one copy on the page for all of them.
-import { html, svg } from 'lit-html';
+import { html } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { look } from '../ui/paper.js';
 import { COURT_DEFS } from './court.js';
@@ -9,25 +9,17 @@ import { courtCoin, courtCup, courtJar, courtPile } from './court-pieces.js';
 import { CUP_DEFS } from './cups.js';
 import { flatCoin, flatJar, flatPile, flatTrophy } from './flat.js';
 import { paperCoin, paperCup, paperJar, paperPile } from './paper-pieces.js';
-import { VARNISH } from './wood-pigs.js';
+import { ENGRAVED_DEFS } from './pub-cards.js';
+import { TURNED_DEFS } from './table.js';
 
 const stops = (list) => list.map(([at, colour, opacity = 1]) => `<stop offset="${at}" stop-color="${colour}" stop-opacity="${opacity}"/>`).join('');
 const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <radialGradient id="pawn-head" cx=".34" cy=".26" r=".85">${stops([[0, '#fff', 0.85], [0.25, '#fff', 0.18], [0.62, '#000', 0.05], [1, '#160400', 0.62]])}</radialGradient>
-  <linearGradient id="pawn-body">${stops([[0, '#160400', 0.28], [0.25, '#fff', 0.5], [0.48, '#fff', 0], [1, '#160400', 0.62]])}</linearGradient>
   <radialGradient id="coin-face" cx=".35" cy=".28" r=".9">${stops([[0, '#fff3bd'], [0.4, '#dfb14f'], [1, '#7d5313']])}</radialGradient>
   <linearGradient id="coin-edge">${stops([[0, '#8d6019'], [0.3, '#ffe9a0'], [0.6, '#d3a03d'], [1, '#6b440c']])}</linearGradient>
   <linearGradient id="jar-glass">${stops([[0, '#eafff6', 0.55], [0.2, '#fff', 0.12], [0.8, '#fff', 0.08], [1, '#dffcf0', 0.5]])}</linearGradient>
   <linearGradient id="cup-gold">${stops([[0, '#7d5313'], [0.22, '#fff3bd'], [0.45, '#dfb14f'], [0.78, '#a87824'], [1, '#5e3c09']])}</linearGradient>
-  ${VARNISH}${CUP_DEFS}${COURT_DEFS}</defs></svg>`;
+  ${TURNED_DEFS}${CUP_DEFS}${ENGRAVED_DEFS}${COURT_DEFS}</defs></svg>`;
 export const hangPieces = () => document.body.insertAdjacentHTML('afterbegin', DEFS);
-
-const BODY = 'M22 36c2 14-2 21-13 28-3 2-4 5-4 8 0 5 11 8 25 8s25-3 25-8c0-3-1-6-4-8-11-7-15-14-13-28z';
-/** face is what's painted on its head, drawn in a 60 by 82 box. */
-export const pawn = (hex, face) => html`<svg class="piece" viewBox="0 0 64 82" aria-hidden="true">
-  <ellipse cx="35" cy="75" rx="29" ry="7" fill="#0c0300" opacity=".5"/>
-  ${[hex, 'url(#pawn-body)'].map((fill) => svg`<path d=${BODY} fill=${fill}/><ellipse cx="30" cy="38" rx="15" ry="4.5" fill=${fill}/>`)}
-  ${[hex, 'url(#pawn-head)'].map((fill) => svg`<circle cx="30" cy="20" r="18" fill=${fill}/>`)}${face}</svg>`;
 
 const drawn = (cls, box, art) => html`${unsafeHTML(`<svg class="${cls}" viewBox="${box}" aria-hidden="true">${art}</svg>`)}`;
 

@@ -1,6 +1,6 @@
 # Version 2 of the three live styles
 
-Status: **look approved 28 December 2026.** Plain is live. Suggested order for the rest: Pub board game, Pop art. Each is its own job. Do the shared work in [README.md](README.md) alongside.
+Status: **look approved 28 December 2026.** Plain is live. Pub board game is built and waiting for approval. Pop art is next. Do the shared work in [README.md](README.md) alongside.
 
 The pictures show shared parts only, at 390x844. Anything marked **Proposed** hasn't been seen, so show Aidan before release. The values are in `docs/mockups/styles-v2.css`, the drawings in `styles-v2-art.js`, and [README.md](README.md) says how to run them. Each replaces its live style and keeps the same id, so nobody's saved choice is lost.
 
@@ -44,9 +44,11 @@ A comic page in motion, where today's is flat posters.
 
 ![Pub board game, version 2](../mockups/styles-v2-pub.jpg)
 
-A fine old games table, where today's is a pub table with enamel signs.
+A fine old games table, where version 1 was a pub table with enamel signs.
 
-| Part | Now | Version 2 |
+Status: **built, waiting for approval.** It isn't live. How it's made is in [THEMES.md](../THEMES.md#pub-board-game). Everything marked Proposed below is built, and Aidan still has to approve it.
+
+| Part | Version 1 | Version 2 |
 |---|---|---|
 | Table | Varnished planks | Burr walnut, mirrored down the middle, with inlaid banding round the edge |
 | Leather | Green everywhere | Grained and padded, tooled in gold. Its colour follows the screen: oxblood for menus, green for your turn, navy for the winner |
@@ -62,19 +64,19 @@ A fine old games table, where today's is a pub table with enamel signs.
 | Menus | Oxblood `#1a0405`, `#4a1013`, `#7a2224`, `#a8413c`. The lobby's is green | `#7d1a20` | Approved |
 | Your turn | Green `#03130e`, `#0d3529`, `#1d5a47`, `#3c806a` | `#0f5c45` | Approved |
 | Winner | Navy `#040b16`, `#10243d`, `#21436a`, `#44699a` | `#7d1a20` | Approved |
-| Someone else's turn | Tan `#140a04`, `#3a2110`, `#6b4222`, `#9a6a3c` | `#1c3452` | Proposed |
+| Someone else's turn | Tan `#140a04`, `#3a2110`, `#85552c`, `#9a6a3c` | `#1c3452` | Proposed |
 | Lost | Black `#060505`, `#191513`, `#2f2825`, `#544843` | `#7d1a20` | Proposed |
 
-- **Drawings to move**: `walnut`, `leather`, `brushed`, `medal` (to scripts, saved as images), and `tooling`, `engineTurned`, `banding`, `turnedPawn`, `photoCorner` (small, stay as code).
+- **Changed while building**: the tan is lighter than first planned (`#85552c`, not `#6b4222`), because it was too close to the walnut.
 - Gold for words is `#f0d08a`, cream `#f7ead0`, ink `#2a1508`, oxblood ink `#7a1f1c`.
 - **Pop-up** (Proposed): the sign on chains becomes a struck medal on a ribbon, or an engraved plate for lost points.
 - **Hogwash** (Proposed): cast pigs on the leather, one polished brass and one dark bronze, so the two still differ.
 - **One More Round** (Proposed): ivory cards with engraved pictures, on the leather. Mats are leather discs.
 - **Spoof** (Proposed): turned cups in the player's colour with a brass rim, and brass coins. Coins must stand out from the leather.
-- **Movement**: as now. The sign drops and pieces lie down.
-- Textures should be saved by `scripts/textures.mjs`. In the mock-up: walnut 127KB, each leather 72KB, brass 7KB, medals 25KB each and 105KB for the winner's. A grey leather tinted by CSS would need only one.
+- **Movement**: as in version 1. The medal or plate drops in, and pieces lie down.
+- One grey leather, tinted by the stylesheet, does all five colours.
 - **Trade-off**: darker and more formal. Cinzel has no true lower case, only small capitals, so it's kept to titles.
-- The inlaid border takes about 12px from each side. Drop it at 375 wide.
+- The inlaid border takes about 12px from each side. It's dropped under 380 wide or 701 tall.
 
 ## Plain
 

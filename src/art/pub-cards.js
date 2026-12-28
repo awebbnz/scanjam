@@ -1,4 +1,5 @@
-// Printed cards for a pub table: good news in green, the landlord's warnings in red. Drawn in a 100 by 80
+// Printed cards for a pub table: good news in green, the landlord's warnings in red. The pictures are
+// drawn here in flat colour, then engraved: a pale tint under fine cut lines, closer where it's darker. Drawn in a 100 by 80
 // box, and sized by --w. A style can have its own pictures instead: see OWN. The layout is in src/style.css (.pubcard), and works in every style.
 import { html, nothing } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
@@ -19,10 +20,18 @@ const PICTURES = {
   crisps: ['Free crisps', '<g stroke="#2b1a12" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M28 6h44l4 6-3 5c5 14 5 34 0 48l3 6-4 6H28l-4-6 3-6c-5-14-5-34 0-48l-3-5z" fill="#2f6697"/><path d="M25 17h50M25 65h50" stroke-width="1.5"/><ellipse cx="50" cy="41" rx="17" ry="13" fill="#eec04f"/><path d="M40 37c5 5 14 6 20 3" fill="none" stroke-width="2"/></g>'],
   board: ['Darts champ', '<g stroke="#2b1a12" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="46" cy="42" r="34" fill="#2b1a12"/><path d="M46 42 73.0 42.0A27 27 0 0 1 71.7 50.3z" fill="#f6ead0" stroke="none"/><path d="M46 42 67.8 57.9A27 27 0 0 1 61.9 63.8z" fill="#f6ead0" stroke="none"/><path d="M46 42 54.3 67.7A27 27 0 0 1 46.0 69.0z" fill="#f6ead0" stroke="none"/><path d="M46 42 37.7 67.7A27 27 0 0 1 30.1 63.8z" fill="#f6ead0" stroke="none"/><path d="M46 42 24.2 57.9A27 27 0 0 1 20.3 50.3z" fill="#f6ead0" stroke="none"/><path d="M46 42 19.0 42.0A27 27 0 0 1 20.3 33.7z" fill="#f6ead0" stroke="none"/><path d="M46 42 24.2 26.1A27 27 0 0 1 30.1 20.2z" fill="#f6ead0" stroke="none"/><path d="M46 42 37.7 16.3A27 27 0 0 1 46.0 15.0z" fill="#f6ead0" stroke="none"/><path d="M46 42 54.3 16.3A27 27 0 0 1 61.9 20.2z" fill="#f6ead0" stroke="none"/><path d="M46 42 67.8 26.1A27 27 0 0 1 71.7 33.7z" fill="#f6ead0" stroke="none"/><circle cx="46" cy="42" r="27" fill="none" stroke="#2f8a68" stroke-width="3"/><circle cx="46" cy="42" r="6" fill="#a3221f"/><path d="M47 41 68 22" stroke="#c4962f" stroke-width="5"/><path d="m68 22 5-14 6 6 9-1-5 9-13 3z" fill="#a3221f"/></g>'],
 };
+const TINTS = [...new Set(Object.values(PICTURES).flatMap(([, art]) => [...art.matchAll(/fill="(#[0-9a-f]{6})"/g)].map(([, hex]) => hex)))].filter((hex) => hex !== '#2b1a12');
+const part = (hex, i) => parseInt(hex.slice(i, i + 2), 16);
+const dark = (hex) => 1 - (part(hex, 1) * 0.3 + part(hex, 3) * 0.59 + part(hex, 5) * 0.11) / 255;
+const pale = (hex) => `rgb(${[[1, 253], [3, 245], [5, 226]].map(([i, paper]) => Math.round(part(hex, i) * 0.55 + paper * 0.45)).join()})`;
+/** The cut lines, one pattern for each colour. hangPieces() puts one copy on the page. */
+export const ENGRAVED_DEFS = TINTS.map((hex) => (dark(hex) < 0.12 ? '' : `<pattern id="cut-${hex.slice(1)}" width="12" height="2.600" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><rect width="12" height="2.600" fill="${pale(hex)}"/><path d="M0 1.300Q3 .500 6 1.300T12 1.300" fill="none" stroke="#2b1a12" stroke-width="${(0.25 + dark(hex) * 0.95).toFixed(2)}"/></pattern>`)).join('');
+const engraved = (art) => TINTS.reduce((all, hex) => all.replaceAll(`fill="${hex}"`, dark(hex) < 0.12 ? 'fill="#fffaf0"' : `fill="url(#cut-${hex.slice(1)})"`), art).replaceAll('stroke-width="2.6"', 'stroke-width="2"');
+const ENGRAVED = Object.fromEntries(Object.entries(PICTURES).map(([name, [, art]]) => [name, engraved(art)]));
 export const cardName = (name) => PICTURES[name][0];
 const OWN = { pop: paperCard, cards: courtPicture, plain: flatPicture };
 /** Just the picture. */
-export const cardArt = (name) => html`${unsafeHTML(OWN[look()] ? OWN[look()](name) : `<svg viewBox="0 0 100 80" aria-hidden="true">${PICTURES[name][1]}</svg>`)}`;
+export const cardArt = (name) => html`${unsafeHTML(OWN[look()] ? OWN[look()](name) : `<svg viewBox="0 0 100 80" aria-hidden="true">${ENGRAVED[name]}</svg>`)}`;
 
 /** A card. `plus` is what a good one pays, and null makes it a warning. */
 export const pubCard = (name, plus = null, cls = '') => html`<div class="pubcard ${plus === null ? 'warning' : ''} ${cls}">

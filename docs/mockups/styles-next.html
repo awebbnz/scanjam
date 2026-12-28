@@ -159,7 +159,7 @@ const SCREENS = {
     neon: () => `<div class="portrait">${neonArt('pig')}</div><h1>Mia wins!</h1><p class="champ">Champion of The White Swan</p>`,
   })(), sheet('ranks', PEOPLE.slice(0, 4).map((p, i) => `<li>${i + 1} ${piece(p)}<span style="text-align:left">${p.name}</span><b>${[104, 87, 66, 41][i]}</b></li>`).join('')), '<div class="grow"></div>', `<div class="actions">${button('Play again')}${button('Back to games', true)}</div>`),
   pick: () => main('', bar('The White Swan', true), sheet('title', '<h1>Style</h1>'), `<div class="picks">${[
-    ['Pop art', 'Bright cut-paper posters', 'radial-gradient(circle, #0003 28%, transparent 30%) 0 0 / 9px 9px, #ffe500'], ['Pub board game', 'Wood, brass and printed cards', 'url(/src/art/textures/wood.webp) 0 0 / 130px'], ['Plain', 'Flat colour, no pop-ups', '#1fb573'],
+    ['Pop art', 'Bright cut-paper posters', 'radial-gradient(circle, #0003 28%, transparent 30%) 0 0 / 9px 9px, #ffe500'], ['Pub board game', 'Wood, brass and printed cards', 'url(/src/art/textures/walnut.webp) 0 0 / 130px'], ['Plain', 'Flat colour, no pop-ups', '#1fb573'],
     ['Deck of cards', 'Red backs and court cards', `${cardBack('red')} 0 0 / 50px`], ['Wallpaper', 'Painted leaves and gilt frames', `${url(wallpaper('willow'))} 0 0 / 180px`], ['Neon', 'Wet steel. For newer phones', 'radial-gradient(circle at 30% 20%, #ff3f8ecc, transparent 55%), radial-gradient(circle at 90% 90%, #25c8ffaa, transparent 55%), #0a0d10', 'HD'],
   ].map(([name, note, back, tag], i) => sheet(`pick ${i === 5 ? 'chosen' : ''}`, `<i class="peek" style='background:${back}'></i><div><h2>${name}${tag ? `<em class="hd">${tag}</em>` : ''}</h2><p>${note}</p></div>`)).join('')}</div>`, '<div class="grow"></div>', button('Done')),
   wall: () => main(''),

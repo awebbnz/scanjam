@@ -423,7 +423,7 @@ test('the join form stays put when the pub is found, however long the names are'
   }
 });
 
-for (const [style, look, popup] of [['Pub board game', 'pub', '.splash .sign'], ['Deck of cards', 'cards', '.splash.turned']]) test(`Hogwash in ${style} announces each roll without blocking the next`, async ({ browser }) => {
+for (const [style, look, popup] of [['Pub board game', 'pub', '.splash :is(.award, .sign)'], ['Deck of cards', 'cards', '.splash.turned']]) test(`Hogwash in ${style} announces each roll without blocking the next`, async ({ browser }) => {
   const [host, mia] = await Promise.all([phone(browser), phone(browser)]);
   const link = await openRoom(host);
   await join(mia, link, 'Mia');

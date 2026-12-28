@@ -2,6 +2,7 @@
 // folder, and nowhere else, so shared parts are built once and look right in every style.
 import { html, nothing } from 'lit-html';
 import { badge, iconArt } from '../ui/badges.js';
+import { prize } from '../art/covers.js';
 import { look } from '../ui/paper.js';
 import { heading, helpButton, kingCard, pubSign } from '../ui/parts.js';
 
@@ -71,7 +72,7 @@ export const winnerScreen = ({ name, champion = 'Champion', pub, art, winner, or
   const title = winner === me ? 'You win!' : `${nameOf(players, winner)} wins!`;
   return html`<main class="screen pink">
     ${gameBar(name, pub)}
-    ${look() === 'cards' ? kingCard(art, title) : html`<div class="pigs solo">${art}</div>`}
+    ${look() === 'cards' ? kingCard(art, title) : html`<div class="pigs solo">${prize() ?? art}</div>`}
     <div class="plaque">${look() === 'cards' ? nothing : heading(title, 'huge fit', 'status')}
     <p class="centre">${champion} of ${pub}</p></div>
     <ol class="card ranks">${ranked.map((id, i) => html`<li>

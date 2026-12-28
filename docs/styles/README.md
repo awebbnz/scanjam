@@ -2,13 +2,13 @@
 
 What every new style has to cover. Read this with the style's own page. [THEMES.md](../THEMES.md) holds the rules, and this is the work.
 
-Aidan approved the look of all six on 28 December 2026. Deck of cards and version 2 of Plain are live. The rest aren't started.
+Aidan approved the look of all six on 28 December 2026. Deck of cards and version 2 of Plain are live. Version 2 of Pub board game is built and waiting for approval. The rest aren't started.
 
 | Order | Style | Page | Size of the job |
 |---|---|---|---|
 | 1 | Deck of cards | [cards.md](cards.md) | Live |
 | 2 | Plain, version 2 | [version-2.md](version-2.md#plain) | Live |
-| 3 | Pub board game, version 2 | [version-2.md](version-2.md#pub-board-game) | Medium: new materials on the same parts |
+| 3 | Pub board game, version 2 | [version-2.md](version-2.md#pub-board-game) | Built, waiting for approval |
 | 4 | Pop art, version 2 | [version-2.md](version-2.md#pop-art) | Large: every drawing changes |
 | 5 | Wallpaper | [wallpaper.md](wallpaper.md) | Large: a new style, and painted images |
 | 6 | Neon (HD) | [neon.md](neon.md) | Largest: a new style, a moving scene and a lighter version |
@@ -22,7 +22,7 @@ Aidan approved the pictures: four screens (lobby, game list, a Spoof turn, winne
 ## See the mock-ups running
 
 ```
-npm i --no-save @fontsource/cinzel @fontsource/alegreya-sans @fontsource/tilt-neon @fontsource/barlow-condensed @fontsource/goudy-bookletter-1911 @fontsource/eb-garamond
+npm i --no-save @fontsource/tilt-neon @fontsource/barlow-condensed @fontsource/goudy-bookletter-1911 @fontsource/eb-garamond
 npm run dev      # then open the address below
 node docs/mockups/styles-next.mjs <folder> <style>    # or save pictures. Leave out <folder> only to replace the ones in docs/mockups
 ```

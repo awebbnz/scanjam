@@ -1,8 +1,9 @@
 import '@fontsource/lilita-one/latin-400.css';
 import '@fontsource-variable/nunito/wght.css';
 import '@fontsource/bangers/latin-400.css';
-import '@fontsource/bevan/latin-400.css';
-import '@fontsource/bitter/latin-700.css';
+import '@fontsource/cinzel/latin-700.css';
+import '@fontsource/cinzel/latin-800.css';
+import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/abril-fatface/latin-400.css';
 import '@fontsource-variable/source-serif-4/wght.css';
 import './style.css';
@@ -14,7 +15,7 @@ import { html, nothing, render } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { games } from './games/index.js';
 import { pigSVG } from './art/pigs.js';
-import { cover } from './art/covers.js';
+import { cover, sampleOf } from './art/covers.js';
 import { missing } from './baseline.js';
 import { LENGTHS } from './lengths.js';
 import { HostRoom } from './net/host-room.js';
@@ -285,7 +286,7 @@ const themeDialog = () => {
     <div class="themes" role="radiogroup" aria-label="Style">${THEMES.map((t) => html`
       <button class="card" role="radio" aria-checked=${app.room.look === t.id ? 'true' : 'false'}
         @click=${() => { store('look', t.id); command('setLook', t.id); }}>
-        <span class="peek ${t.id}">${unsafeHTML(pigSVG('feet', 'pink', 'width="100%"', t.id))}</span>
+        <span class="peek ${t.id}">${sampleOf(t.id)}</span>
         <span><h2>${t.name}</h2><p>${t.note}</p></span><i class="tick" aria-hidden="true"></i></button>`)}</div>
     <div class="grow"></div>
     <div class="actions"><button class="btn" @click=${close}>Done</button></div>

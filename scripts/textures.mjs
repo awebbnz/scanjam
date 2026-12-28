@@ -1,33 +1,32 @@
-// Renders the wood, leather and card stock of the pub board game style to small images that tile.
-// They're saved in src/art/textures, so phones never run the noise filters. Only needed again if a
-// material changes. Run: node scripts/textures.mjs
+// Paints the walnut, leather, brass, medals and pigs of the pub board game style, and saves them as small
+// images in src/art/textures. The painting is in paint-pub.js. Only needed again if a material changes.
+// Run: node scripts/textures.mjs [names]
 import { writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
+import { createServer } from 'vite';
 
-const noise = (id, frequency, octaves, seed, matrix) => `<filter id="${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${frequency}" numOctaves="${octaves}" seed="${seed}" stitchTiles="stitch"/><feColorMatrix values="${matrix}"/></filter>`;
-const plank = (x) => `<path d="M${x} 0V520" stroke="#1d0a04" stroke-width="2.5" opacity=".75"/><path d="M${x + 2} 0V520" stroke="#d99a60" opacity=".3"/>`;
-const speckle = (frequency, strength) => [160, 160, `<defs>${noise('n', frequency, 3, 4, `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${1.8 * strength} 0 0 0 ${-0.62 * strength}`)}</defs><rect width="160" height="160" filter="url(#n)"/>`, 0.5];
-
-const TEXTURES = { // width, height, drawing, quality
-  wood: [260, 520, `<defs>${noise('f', '.09 .004', 4, 7, '0 0 0 0 .13  0 0 0 0 .05  0 0 0 0 .02  2.4 0 0 0 -.92')}${noise('s', '.5 .012', 2, 3, '0 0 0 0 1  0 0 0 0 .7  0 0 0 0 .42  1.5 0 0 0 -.82')}</defs>
-    <rect width="260" height="520" fill="#613319"/><rect width="260" height="520" filter="url(#f)"/><rect width="260" height="520" filter="url(#s)" opacity=".5"/>${plank(129)}${plank(257)}`, 0.6],
-  leather: speckle(0.55, 0.3),
-  stock: speckle(0.9, 0.13),
+const WINNER = 'CHAMPION';
+const IMAGES = { // what to paint, what with, and the quality
+  walnut: ['walnut', [], 0.72], leather: ['leather', [], 0.6], brass: ['brushed', [], 0.8], pigs: ['pigs', [], 0.8],
+  'medal-hogwash': ['medal', ['pig', 108], 0.85], 'medal-one-more-round': ['medal', ['pint', 108], 0.85], 'medal-spoof': ['medal', ['cup', 108], 0.85],
+  'champion-hogwash': ['medal', ['pig', 232, ['HOGWASH', WINNER]], 0.8], 'champion-one-more-round': ['medal', ['pint', 232, ['ONE MORE ROUND', WINNER]], 0.8], 'champion-spoof': ['medal', ['cup', 232, ['SPOOF', WINNER]], 0.8],
+  'medal-blank': ['medal', ['blank', 232], 0.8],
 };
+const only = process.argv[2]?.split(',');
 
+const server = await createServer({ server: { port: 5212 }, logLevel: 'error' });
+await server.listen();
 const browser = await chromium.launch();
-const page = await browser.newPage();
-for (const [name, [width, height, art, quality]] of Object.entries(TEXTURES)) {
-  const url = await page.evaluate(async ([w, h, svg, q]) => {
-    const image = new Image();
-    image.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${svg}</svg>`)}`;
-    await image.decode();
-    const canvas = Object.assign(document.createElement('canvas'), { width: w * 1.5, height: h * 1.5 });
-    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/webp', q);
-  }, [width, height, art, quality]);
+await Promise.all(Object.entries(IMAGES).filter(([name]) => !only || only.includes(name)).map(async ([name, [paint, using, quality]]) => {
+  const own = await browser.newPage();
+  await own.goto('http://localhost:5212/scripts/paint-pub.js');
+  const url = await own.evaluate(async ([how, more, q]) => {
+    document.fonts.add(await new FontFace('Cinzel', 'url(/node_modules/@fontsource/cinzel/files/cinzel-latin-800-normal.woff2)', { weight: '800' }).load());
+    return (await import('/scripts/paint-pub.js'))[how](...more).toDataURL('image/webp', q);
+  }, [paint, using, quality]);
   const bytes = Buffer.from(url.split(',')[1], 'base64');
   writeFileSync(`src/art/textures/${name}.webp`, bytes);
   console.log(name, `${Math.round(bytes.length / 1024)} KB`);
-}
+}));
 await browser.close();
+await server.close();
