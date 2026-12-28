@@ -14,7 +14,7 @@ A style is a look for the whole pub. The host picks one in the lobby and every p
 1. Add it to `THEMES` with an id, a name and a short note.
 2. Write its stylesheet and import it in `src/main.js`, after `style.css`. Restyle these shared parts: `.screen` and its colours (yellow, green, lilac, tomato, pink, white), `.btn`, `.card`, `.game`, `.bar`, `.scores`, `.coach`, `.clock`, `.ranks`, `.people`, `.dot`, `.swatches`, `.sign`, `.style`, `.splash`, `dialog`, `.whosin`, `.pubcard`. `.crowd` (the lobby's players) and `.plaque` (the winner's name) are there to draw a panel around, if the style wants one.
 3. Give it a `.peek.id` background for the style picker. The picker's sample pig is drawn in `themeDialog` in `src/main.js`.
-4. If it needs its own pigs, add them in `src/art/`. `look()` in `src/ui/paper.js` is the style now showing. `isPaper()` means "is it Pop art", and `pigSVG`, `heading` and the pop-up posters use it. A style's own player pieces go in `PIECES` in `src/ui/badges.js`.
+4. If it needs its own pigs, add them in `src/art/`. `look()` in `src/ui/paper.js` is the style now showing. `STYLED` in `src/art/pigs.js` lists the styles with their own pigs, and `splash()` lists those with a pop-up. `isPaper()` means "is it Pop art". A style's own player pieces go in `PIECES` in `src/ui/badges.js`.
 5. Add its id to `themes` in each game that supports it, best first.
 6. Fonts must be open licence and served from the site itself.
 
@@ -44,4 +44,4 @@ Approved and built on 28 December 2026, in `src/pub.css`. The mock-ups are `docs
 
 - **Textures** are three small images that tile, in `src/art/textures` (about 80 KB in all). `node scripts/textures.mjs` makes them again if a material changes. Never use live noise filters for these: they're slow on phones.
 - **Colour and state**: the table is always wood, so say whose move it is in words. The pieces of whoever is still to pick are lit.
-- **Hogwash** doesn't support it, so it's played in Pop art there. It would need its own pigs.
+- **Hogwash** has its own carved and varnished pigs here, in `src/art/wood-pigs.js`. They sit on the leather mat, scores are on brass, and each roll drops in a painted sign (red when points are lost). The first pig of a roll gets no sign.

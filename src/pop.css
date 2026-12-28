@@ -39,7 +39,7 @@
   /* Lettering, cut out with ink and a white edge. .cut headings are cut letter by letter. */
   h1, h2, h3, .btn, .sub, .big { letter-spacing: .04em; }
   h1, .big, .game h2 { color: var(--yellow); text-shadow: var(--letter-rim); filter: var(--lift-1); }
-  h1.title { line-height: 1.12; }
+  h1.title { line-height: 1.12; } .join { --fit: 2; }
   .yellow h1, .white h1 { color: var(--red); }
   .cut { filter: none; font-size: min(var(--size, 46px), calc(min(100vw, 430px) * 1.5 / var(--long, 1))); }
   .cut > span { display: inline-block; white-space: nowrap; }

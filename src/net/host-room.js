@@ -145,7 +145,6 @@ export class HostRoom {
     return {
       t: 'info',
       pub: this.data.pub,
-      look: this.data.look,
       host: this.player(this.data.hostId).name,
       taken: this.data.players.map((p) => p.colour),
       full: this.data.players.length >= MAX_PLAYERS,

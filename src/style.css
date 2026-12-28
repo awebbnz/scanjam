@@ -225,6 +225,7 @@ dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom));
 @keyframes land { from { transform: scale(1.12, .86); } }
 @keyframes hop { to { transform: translateY(-26px); } }
 
+@media (max-height: 700px) { .screen .join { --most: 34px; } }
 /* Short phones: the code goes beside the QR code, so the players stay in view. */
 .invite > div:last-child { display: flex; flex-direction: column; align-items: center; gap: inherit; }
 @media (max-height: 700px) {
@@ -248,6 +249,10 @@ dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom));
 .peek { display: block; border-radius: 12px; padding: 12px 10px 8px; }
 .peek.pop { background: radial-gradient(#00000021 26%, transparent 29%) 0 0 / 9px 9px, #ffe500; } .peek.plain { background: #ffd13b; }
 .tick { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--ink); } [aria-checked=true] > .tick { background: radial-gradient(var(--ink) 42%, transparent 46%); }
+
+/* "Join Sam @ The White Swan" fits two lines at any length. --fit is how many letters wide the lettering is, per em. */
+.join { --most: 46px; --fit: 1.9; height: calc(var(--most) * 2.15); display: flex; flex-direction: column; justify-content: center; white-space: nowrap;
+  font-size: min(var(--most), calc((min(100vw, 430px) - 40px) * var(--fit) / var(--chars, 1))); }
 
 /* Wrappers that only some styles draw around */
 .crowd, .plaque { display: contents; }

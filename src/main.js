@@ -205,6 +205,9 @@ const codeScreen = () => html`<main class="screen yellow">
     <button class="btn" ?disabled=${!isCode(app.form.code)}>Find the pub</button>
   </form></main>`;
 
+// Always two lines, however long the names are, so the form below stays put when they arrive.
+const joinTitle = ({ host: name, pub }) => html`<h1 class="title join" style="--chars:${Math.max(name.length + 5, pub.length + 2)}">Join ${name} <span>@ ${pub}</span></h1>`;
+
 const profileScreen = () => {
   const guest = app.role === 'guest';
   const taken = guest ? app.info?.taken ?? [] : [];
@@ -224,7 +227,7 @@ const profileScreen = () => {
   const waiting = guest && (!app.info || app.joining || app.status !== 'open');
   return html`<main class="screen yellow">
     ${topBar(guest ? `Code ${app.code}` : 'New pub', backButton('Back', goHome))}
-    ${guest && app.info ? html`<h1 class="title">Join ${app.info.host} <span>@ ${app.info.pub}</span></h1>` : heading(guest ? 'Finding the pub…' : 'Open your pub', 'title')}
+    ${guest && app.info ? joinTitle(app.info) : heading(guest ? 'Finding the pub…' : 'Open your pub', guest ? 'title join' : 'title')}
     <form @submit=${submitProfile}>
       <label for="name">Your name</label>
       <input id="name" maxlength="12" autocomplete="given-name" .value=${app.form.name}
@@ -277,7 +280,7 @@ const themeDialog = () => {
     <div class="themes" role="radiogroup" aria-label="Style">${THEMES.map((t) => html`
       <button class="card" role="radio" aria-checked=${app.room.look === t.id ? 'true' : 'false'}
         @click=${() => { store('look', t.id); command('setLook', t.id); }}>
-        <span class="peek ${t.id}">${unsafeHTML(pigSVG('feet', 'pink', 'width="100%"', t.id === 'pop'))}</span>
+        <span class="peek ${t.id}">${unsafeHTML(pigSVG('feet', 'pink', 'width="100%"', t.id))}</span>
         <span><h2>${t.name}</h2><p>${t.note}</p></span><i class="tick" aria-hidden="true"></i></button>`)}</div>
     <div class="grow"></div>
     <div class="actions"><button class="btn" @click=${close}>Done</button></div>
@@ -316,7 +319,8 @@ const pickScreen = (players, isHost) => {
   const several = list.length > 1;
   const choose = (game) => () => command('showModes', game.id);
   const about = (game) => html`${game.art()}<h2>${game.name}</h2><p>${game.blurb}</p>
-    <ul class="tags"><li>${game.min}–${game.max} players</li>${game.tags.map((t) => html`<li>${t}</li>`)}</ul>`;
+    <ul class="tags"><li>${game.min}–${game.max} players</li>${game.tags.map((t) => html`<li>${t}</li>`)}
+    ${game.themes.includes(app.room.look) ? nothing : html`<li>${themeName(game.themes[0])} style</li>`}</ul>`;
   // One game gets a poster. Several become a list of cards, each one a button.
   const card = (game) => {
     const short = online < game.min;
@@ -345,7 +349,7 @@ const modesScreen = (players, isHost) => {
   return html`<main class="screen yellow">
     ${topBar(app.room.pub, isHost ? backButton('Back to games', () => command('showGames')) : backButton('Leave the pub', leaveRoom))}
     ${heading(isHost ? 'Which game type?' : game.name)}
-    ${game.themes.includes(app.room.look) ? nothing : html`<p>This one is played in ${themeName(game.themes[0])}.</p>`}
+    ${game.themes.includes(app.room.look) ? nothing : html`<p class="card note">${game.name} doesn’t come in ${themeName(app.room.look)}, so every phone changes to ${themeName(game.themes[0])} for this game. Your pub’s style comes back afterwards.</p>`}
     <ul class="modes">${game.modes.map((m) => html`<li>${isHost
       ? html`<button class="card" @click=${() => command('showRules', m.id)}>${card(m)}</button>`
       : html`<div class="card">${card(m)}</div>`}</li>`)}</ul>
@@ -440,9 +444,10 @@ function draw() {
   const now = [app.view, app.room?.screen, app.room?.game?.state.phase, app.room?.game?.state.turn].join();
   if (now !== lastScreen) scrollTo(0, 0);
   lastScreen = now;
-  // The host chooses the look for the whole pub. Outside one, use this phone's last choice.
+  // The host chooses the look for the whole pub. Outside one, use this phone's last choice. That
+  // includes the join form: restyling it when the pub is found would move it under someone's finger.
   const inGame = app.room && ['modes', 'rules', 'game'].includes(app.room.screen) && games[app.room.choice?.game];
-  showTheme(themeFor(app.room?.look ?? app.info?.look ?? load('look'), inGame));
+  showTheme(themeFor(app.room?.look ?? load('look'), inGame));
   render(html`${screen()}${connectionNotice()}`, document.getElementById('app'));
   const bg = document.querySelector('main.screen');
   if (bg) {

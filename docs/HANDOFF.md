@@ -11,8 +11,7 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Hogwash** in Pop art and Plain.
-- **One More Round** and the Pub board game style are built and tested automatically. They go live when they reach `main`.
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash** in all three styles, and **One More Round** in Pub board game and Plain.
 - **Next**: play One More Round on real phones, with real people (see the end of this page).
 
 ## How it fits together
@@ -59,7 +58,7 @@ Built once, and right in every style. Import from `src/kit/index.js`.
 | `heading(text, class)` | Big lettering |
 | `coach(title, text)` | The card that explains what's happening |
 | `clock(ms)` | A bar that runs down |
-| `splash({ lines, note, tone })`, `hideSplash()` | The pop-up poster. Tones: mini, small, good, great, bad, awful. Shows in Pop art only |
+| `splash({ lines, note, tone })`, `hideSplash()` | The pop-up poster. Tones: mini, small, good, great, bad, awful. A poster in Pop art, a hanging sign in Pub board game (none for mini), nothing in Plain |
 | `winnerScreen({ ... })` | The end of every game. `note` adds a line under the scores |
 | `badge(player)`, `nameOf(players, id)` | A player's piece (a disc, or a pawn in Pub board game) and name |
 | `calm.matches` | True when the phone asks for less motion |

@@ -1,5 +1,6 @@
-import { isPaper } from '../ui/paper.js';
+import { look } from '../ui/paper.js';
 import { paperPig } from './paper-pigs.js';
+import { woodPig } from './wood-pigs.js';
 
 // Pig artwork. One pig, drawn once, then posed. Every pose sits on y=150 in a 200x160 box.
 const INK = '#2a1230';
@@ -34,8 +35,10 @@ export const PIG_COLOURS = {
   peach: { base: '#ffc19a', dark: '#f28a4e' },
 };
 
-export function pigSVG(pose, colour = 'pink', attrs = 'width="100%"', paper = isPaper()) {
-  if (paper) return paperPig(pose, colour, attrs);
+const STYLED = { pop: paperPig, pub: woodPig }; // every other style uses the plain pig below
+
+export function pigSVG(pose, colour = 'pink', attrs = 'width="100%"', style = look()) {
+  if (STYLED[style]) return STYLED[style](pose, colour, attrs);
   const c = PIG_COLOURS[colour];
   const art = {
     sideSpot: () => flank(c, true),

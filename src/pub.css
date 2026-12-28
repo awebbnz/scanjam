@@ -97,6 +97,22 @@
   .pubcard.back { background: repeating-linear-gradient(45deg, #ecc97880 0 1.5px, transparent 1.5px 9px), repeating-linear-gradient(-45deg, #ecc97880 0 1.5px, transparent 1.5px 9px), #6d1c1b; box-shadow: 0 1px 0 #cdb88c, 0 3px 0 #b8a176, 0 5px 0 #e6d5b0, 0 7px 0 #b8a176, 0 9px 0 #9c8559, 0 14px 14px #0008; }
   .back i { box-shadow: 0 0 0 3px #6d1c1b, 0 0 0 5px var(--gold); }
 
+  /* Hogwash: scores on brass, pigs on a leather mat, bets on beer mats */
+  .scores li { background: var(--brass); color: #34210a; border-radius: 6px; box-shadow: var(--brass-edge); } .scores b { font-size: 21px; }
+  .scores .active { background: var(--sheet); color: var(--red); box-shadow: 0 0 0 3px var(--gold), 0 0 14px 4px #ffe9a080; }
+  .headline { text-shadow: 0 1px 2px #000000b3; } .huge { font-size: min(68px, 10vh); }
+  main > .pigs:not(.solo) { flex: 1 1 auto; border-radius: 14px; margin: 5px; padding: 14px 6px; background: var(--hide), radial-gradient(120% 90% at 50% 12%, #23604f, var(--leather) 55%, #0e3028);
+    outline: 2px solid #f6d88fb3; outline-offset: -9px; box-shadow: 0 0 0 5px #3a1c0e, 0 0 0 6px #8a5a34, 0 3px 0 6px #1f0d06, 0 12px 16px 4px #0000007a, inset 0 2px 8px #0000008c; }
+  main > .pigs:not(.solo) .pig { width: min(150px, 44%, 20vh); } .pigs.solo .pig { width: min(150px, 18vh); }
+  .choices button { background: var(--stock), #fffaf0; color: var(--ink); border-radius: 8px; box-shadow: inset 0 0 0 2px var(--leather), 0 2px 0 #9c8559, 0 3px 6px #0006; } .choices b { color: var(--leather); font-size: 17px; }
+  .choices .none { background: #e8d6b0; } .bet .options input:checked + span { background: #ecc873; }
+  .pot b { font-size: 30px; color: var(--red); } .results .won { background: #ecc873; }
+  .combos li { background: var(--leather); color: var(--cream); border-radius: 8px; } .combos b { color: var(--gold); font-size: 22px; } .combos .split, .combos .pile { background: #8f1d1a; } .combos :is(.split, .pile) b { font-size: 18px; }
+  .guide tbody th { font-size: 17px; } .guide td { font-size: 22px; } .guide h3 { font-size: 17px; }
+  .splash.hung { display: grid; place-items: center; align-content: start; padding-top: 27vh; } .hung > .sign { position: relative; inset: auto; max-width: 88vw; margin: 0; }
+  .hung .sign h1 { font-size: 44px; } .hung .sign em { display: block; font-style: normal; font-size: 34px; color: #fff6e2; padding-top: 4px; } .hung .sign::before, .hung .sign::after { top: -60vh; height: calc(60vh + 2px); }
+  .screen > .join { --most: 31px; --fit: 1.42; line-height: 1.1; font-size: min(var(--most), calc((min(100vw, 430px) - 40px) * var(--fit) / var(--chars, 1))); } .screen > .note { rotate: none; text-shadow: none; }
+
   /* Forms and small things */
   input:not([type=radio]) { background: var(--sheet); color: var(--ink); border-radius: 10px; box-shadow: inset 0 2px 5px #0006, 0 1px 0 #ffdca059; font-size: 27px; } input.long:not([type=radio]) { font-size: 20px; } input.code:not([type=radio]) { font-size: 38px; }
   .swatches i { box-shadow: inset 0 2px 2px #fff9, inset 0 -3px 4px #0005, 0 2px 4px #0009; color: #2b1a12; }
@@ -111,6 +127,7 @@
 @media (max-height: 700px) {
   [data-look=pub] {
     h1 { font-size: 27px; } .title { font-size: 26px; } .btn { font-size: 21px; min-height: 56px; } .btn.tall { min-height: 68px; font-size: 22px; } .pair .btn { font-size: 19px; }
+    .screen > .join { --most: 26px; } .scores b { font-size: 18px; } main > .pigs:not(.solo) { padding: 10px 6px; } main > .pigs:not(.solo) .pig { width: min(130px, 42%, 16vh); } .pot b { font-size: 26px; } .mid { font-size: 25px; } .huge { font-size: 46px; } .sub { font-size: 18px; } .choices button { min-height: 46px; }
     .whosin .pawn { height: 44px; } .people li .pawn { height: 42px; } .invite { padding: 10px 14px; } .invite .qr { width: 124px; } .tickets:not(.many) .pawn { width: auto; height: 42px; } .board { padding: 14px; } .crowd { padding: 14px; gap: 6px; } .invite b { font-size: 29px; }
     .sign { margin-top: 18px; padding: 5px; } .sign h1 { font-size: 22px; padding: 7px 16px; } .sign.red h1 { font-size: 36px; } .bar span { font-size: 16px; padding-block: 7px 8px; }
     .whosin + .sign { margin-top: 2px; } .whosin + .sign::before, .whosin + .sign::after { display: none; } .cup { width: 14vh; } .pigs.solo { padding: 0; } .guide h1 { font-size: 26px; } .carousel button { height: 52px; }
@@ -119,6 +136,6 @@
 }
 @media (max-height: 600px) { [data-look=pub] { .whosin .pawn { height: 34px; } .board { padding: 14px; } .mat { border-radius: 14px; box-shadow: inset 0 0 0 4px #fdf3dc, inset 0 0 0 6px var(--mat), 0 2px 0 #9c8559; } .sign.red h1 { font-size: 30px; } .sign { margin-top: 8px; } .people li .pawn { height: 38px; } .btn { min-height: 50px; } } }
 @media (prefers-reduced-motion: no-preference) {
-  [data-look=pub] .sign.red { animation: drop-in .45s cubic-bezier(.3, 1.4, .5, 1); }
+  [data-look=pub] .hung .sign, [data-look=pub] .sign.red { animation: drop-in .45s cubic-bezier(.3, 1.4, .5, 1); }
 }
 @keyframes drop-in { from { transform: translateY(-60vh); } }

@@ -1,7 +1,7 @@
 // The poster that fills the screen when a roll lands: layers of cut paper that pop up one after
-// another. Pop art look only. It never takes taps, so the game underneath stays usable, and it is
+// another. In the pub board game look it's a painted sign on chains. Plain has neither. It never takes taps, so the game underneath stays usable, and it is
 // hidden from screen readers because the headline already says the same thing.
-import { isPaper, rays, star } from './paper.js';
+import { look, rays, star } from './paper.js';
 
 const FULL_MS = 1500; // matches .splash in pop.css
 const MINI_MS = 700;
@@ -39,17 +39,33 @@ const cutLine = (tag, text) => el(tag, 'cut', ...text.split(' ').flatMap((word, 
 
 /** lines: the big words. note: the points underneath. tone: one of TONES. */
 export function splash({ lines, note = '', tone }) {
-  if (!isPaper()) return;
+  const show = { pop: poster, pub: sign }[look()];
+  if (!show) return;
   hideSplash();
   const mini = tone === 'mini';
+  if (mini && show === sign) return; // a sign is for a whole roll
+  node = show({ lines, note, tone, mini });
+  document.body.append(node);
+  timer = setTimeout(hideSplash, mini ? MINI_MS : FULL_MS);
+}
+
+/** Pub board game: a painted sign that drops in on its chains. */
+function sign({ lines, note, tone }) {
+  const board = el('div', `sign ${tone === 'bad' || tone === 'awful' ? 'red' : ''}`, el('h1', '', ...lines.flatMap((text, i) => [...(i ? [el('br', '')] : []), text]), ...(note ? [el('em', '', note)] : [])));
+  const holder = el('div', `splash hung ${tone}`, board);
+  holder.setAttribute('aria-hidden', 'true');
+  return holder;
+}
+
+function poster({ lines, note, tone, mini }) {
   const [sky, ray, back, middle, front, word] = TONES[tone];
   const layer = (n, points, inner, size, fill, edge) => svg(`layer pop${n}`, '-230 -300 460 600', star(points, inner, 226 * size, 296 * size, fill, 0, 0, edge), 'none');
-  const poster = () => el('div', 'poster',
+  const sheets = () => el('div', 'poster',
     layer(1, mini ? 9 : 15, 0.68, 1, back, EDGE), ...(mini ? [] : [layer(2, 14, 0.7, 0.85, middle)]),
     layer(3, mini ? 9 : 13, mini ? 0.66 : 0.76, mini ? 0.8 : 0.71, front),
     el('div', 'words pop4', ...lines.map((line) => cutLine('b', line))));
 
-  node = el('div', `splash ${tone}`);
+  const node = el('div', `splash ${tone}`);
   node.setAttribute('aria-hidden', 'true');
   node.style.setProperty('--letters', Math.max(6, ...lines.map((l) => l.length)));
   node.style.setProperty('--word', word);
@@ -58,9 +74,8 @@ export function splash({ lines, note = '', tone }) {
     node.append(svg('sky', '-500 -500 1000 1000', rays(0, 0, 12, ray, 900), 'xMidYMid slice'));
   }
   // A Split rips the poster in two, straight through the word.
-  if (tone === 'bad') node.append(el('div', 'rip top', el('div', '', poster())), el('div', 'rip bottom', el('div', '', poster())));
-  else node.append(poster());
+  if (tone === 'bad') node.append(el('div', 'rip top', el('div', '', sheets())), el('div', 'rip bottom', el('div', '', sheets())));
+  else node.append(sheets());
   if (note) node.append(el('div', 'note pop5', cutLine('em', note)));
-  document.body.append(node);
-  timer = setTimeout(hideSplash, mini ? MINI_MS : FULL_MS);
+  return node;
 }

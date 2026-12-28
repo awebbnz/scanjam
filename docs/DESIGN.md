@@ -41,7 +41,7 @@ The pub handles everything that isn't the game itself, so no game asks for any o
 
 ## Styles
 
-The host picks a style in the lobby, and every phone in the pub follows. The choice is remembered on the host's phone. A game lists the styles it has artwork for. If the pub's style isn't one of them, that game uses its own first style and says so, and the pub's style returns afterwards.
+The host picks a style in the lobby, and every phone in the pub follows. A guest's phone changes when they go in, not while they fill in the join form. The choice is remembered on the host's phone. A game lists the styles it has artwork for. If the pub's style isn't one of them, that game uses its own first style, and the pub's style returns afterwards. Its card in the game list names the style, and the next screen says why every phone changed. Hogwash comes in all three. One More Round has no Pop art.
 
 | Style | State | Look |
 |---|---|---|
@@ -49,7 +49,7 @@ The host picks a style in the lobby, and every phone in the pub follows. The cho
 | **Plain** | Live | The original bold, flat look, with no pop-ups |
 | **Pub board game** | Built | A traditional board game on a pub table: wood, leather, brass, enamel signs and printed cards |
 
-In Pop art, a poster pops up for 1.5 seconds on a big moment. Posters never block taps, and people who turn off motion on their phone see them without movement. How styles are built is in [THEMES.md](THEMES.md). All artwork is original.
+In Pop art, a poster pops up for 1.5 seconds on a big moment. In Pub board game, it's a painted sign on chains. Neither blocks taps, and people who turn off motion on their phone see them without movement. How styles are built is in [THEMES.md](THEMES.md). All artwork is original.
 
 ### Depth: light for now
 

@@ -399,6 +399,47 @@ test('the host picks the style for every phone, and pop art splashes each roll',
   await expect(host.locator('.cut')).toHaveCount(0); // plain headings, not cut-out letters
 });
 
+test('the join form stays put when the pub is found, however long the names are', async ({ browser }) => {
+  const host = await phone(browser);
+  const link = await openRoom(host, 'Wwwwwwwwwwww', 'The Wandering Woolly Mam');
+  for (const look of ['pop', 'pub', 'plain']) for (const viewport of [{ width: 375, height: 553 }, { width: 390, height: 844 }]) {
+    const page = await phone(browser, { viewport });
+    await page.addInitScript((id) => {
+      localStorage.setItem('scanjam.look', JSON.stringify(id));
+      window.tops = new Set();
+      const watch = () => {
+        const icon = document.querySelector('input[name=icon]');
+        if (icon) window.tops.add(Math.round(icon.getBoundingClientRect().top + scrollY));
+        requestAnimationFrame(watch);
+      };
+      watch();
+    }, look);
+    await page.goto(link);
+    await expect(page.getByRole('heading', { name: /^Join Wwww/ })).toBeVisible({ timeout: 15_000 });
+    await page.evaluate(() => document.fonts.ready);
+    const seen = await page.evaluate(() => ({ tops: [...window.tops], fits: Math.max(...['h1.join', 'h1.join span'].map((q) => { const r = document.createRange(); r.selectNodeContents(document.querySelector(q)); return r.getBoundingClientRect().right; })) <= innerWidth }));
+    expect(seen, `${look} at ${viewport.height}`).toEqual({ tops: [expect.any(Number)], fits: true });
+    await page.context().close();
+  }
+});
+
+test('Hogwash is played in the pub board game style, with signs for each roll', async ({ browser }) => {
+  const [host, mia] = await Promise.all([phone(browser), phone(browser)]);
+  const link = await openRoom(host);
+  await join(mia, link, 'Mia');
+  await expect(host.locator('.people')).toContainText('You');
+  await host.getByRole('button', { name: 'Style' }).click();
+  await host.getByRole('radio', { name: 'Pub board game' }).click();
+  await host.getByRole('button', { name: 'Done' }).click();
+  await startHogwash(host);
+  await expect.poll(() => mia.evaluate(() => document.documentElement.dataset.look)).toBe('pub');
+  await host.getByRole('button', { name: 'Toss the first pig' }).click();
+  await host.getByRole('button', { name: 'Toss the second pig' }).click(); // the sign doesn't block it
+  await expect(mia.locator('.splash .sign')).toBeVisible();
+  await expect(mia.locator('.splash')).toHaveCount(0);
+  for (const p of [host, mia]) { expect(await noSideScroll(p)).toBe(true); expect(p.errors).toEqual([]); }
+});
+
 test('several games share the launcher, and one runs in its own style', async ({ browser }) => {
   const [host, mia, tom] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
   const link = await openRoom(host, 'Sam', 'The White Swan', '/?sample');

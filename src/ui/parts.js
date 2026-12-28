@@ -33,7 +33,7 @@ export function qr(text) {
 export const pubSign = (pub, tone = '', role = nothing) => html`<div class="sign ${tone}"><h1 role=${role}>${pub}</h1></div>`;
 
 export const people = (players, me, onTap) => html`<ul class="people">${players.map((p) => {
-  const face = html`${badge(p)}<span>${p.name}${p.id === me ? ' (you)' : ''}</span>
+  const face = html`${badge(p)}<span>${p.id === me ? 'You' : p.name}</span>
     ${p.online ? nothing : html`<small>offline</small>`}`;
   return html`<li class=${p.online ? '' : 'away'}>${onTap && p.id !== me
     ? html`<button aria-label="Remove ${p.name}" @click=${() => onTap(p)}>${face}</button>` : face}</li>`;
