@@ -9,11 +9,15 @@ import '@fontsource-variable/source-serif-4/wght.css';
 import '@fontsource/goudy-bookletter-1911/latin-400.css';
 import '@fontsource/eb-garamond/latin-600.css';
 import '@fontsource/eb-garamond/latin-600-italic.css';
+import '@fontsource/tilt-neon/latin-400.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-700.css';
 import './style.css';
 import './pop.css';
 import './pub.css';
 import './cards.css';
 import './wall.css';
+import './neon.css';
 import './plain.css';
 import { html, nothing, render } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
@@ -26,6 +30,7 @@ import { HostRoom } from './net/host-room.js';
 import { guestTransport, hostTransport, isCode, newCode } from './net/transport.js';
 import { cleanIcon, cleanName, cleanPub, COLOURS, ICONS, MAX_PLAYERS } from './profile.js';
 import { DEFAULT_THEME, showTheme, startThemes, themeFor, themeName, THEMES } from './themes.js';
+import { lightPage } from './ui/backdrop.js';
 import { iconArt } from './ui/badges.js';
 import { backButton, carousel, heading, people, pubSign, qr, topBar, tossPicker } from './ui/parts.js';
 import { hideSplash } from './ui/splash.js';
@@ -291,7 +296,7 @@ const themeDialog = () => {
       <button class="card" role="radio" aria-checked=${app.room.look === t.id ? 'true' : 'false'}
         @click=${() => { store('look', t.id); command('setLook', t.id); }}>
         <span class="peek ${t.id}">${sampleOf(t.id)}</span>
-        <span><h2>${t.name}</h2><p>${t.note}</p></span><i class="tick" aria-hidden="true"></i></button>`)}</div>
+        <span><h2>${t.name}${t.hd ? html` <em class="hd" role="img" aria-label="for newer phones">HD</em>` : nothing}</h2><p>${t.note}</p></span><i class="tick" aria-hidden="true"></i></button>`)}</div>
     <div class="grow"></div>
     <div class="actions"><button class="btn" @click=${close}>Done</button></div>
   </dialog>`;
@@ -465,10 +470,11 @@ function draw() {
   render(html`${screen()}${connectionNotice()}`, document.getElementById('app'));
   const bg = document.querySelector('main.screen');
   if (bg) {
-    const colour = getComputedStyle(bg).backgroundColor;
+    const css = getComputedStyle(bg), colour = css.getPropertyValue('--behind') || css.backgroundColor; // --behind: this style puts its own picture behind a clear page
     document.body.style.background = colour;
     document.querySelector('meta[name=theme-color]').content = colour;
   }
+  lightPage();
   keepAwake();
 }
 

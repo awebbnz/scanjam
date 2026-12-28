@@ -1,5 +1,5 @@
 // The pop-up when a roll lands: a comic's splash page, with the words in block letters over a burst.
-// In the pub board game look it's a struck medal on a ribbon, or an engraved plate for bad news, in the deck of cards look a card turns over, and in the wallpaper look a framed painting drops in on its wire. Plain has none. It never takes taps, so the game underneath stays usable, and it is
+// In the pub board game look it's a struck medal on a ribbon, or an engraved plate for bad news, in the deck of cards look a card turns over, in the wallpaper look a framed painting drops in on its wire, and in the neon look a sign flickers on. Plain has none. It never takes taps, so the game underneath stays usable, and it is
 // hidden from screen readers because the headline already says the same thing.
 import { blast, burst } from '../art/comic.js';
 import { bigCrown, jester } from '../art/court-cards.js';
@@ -39,7 +39,7 @@ const drawing = (cls, box, art, fit) => {
 
 /** lines: the big words. note: the points underneath. tone: one of TONES. */
 export function splash({ lines, note = '', tone }) {
-  const show = { pop: splashPage, pub: honours, cards: turnedCard, wall: hungPicture }[look()];
+  const show = { pop: splashPage, pub: honours, cards: turnedCard, wall: hungPicture, neon: litSign }[look()];
   if (!show) return;
   hideSplash();
   const mini = tone === 'mini';
@@ -66,6 +66,16 @@ function hungPicture({ lines, note, tone }) {
   if (picture) art.style.backgroundImage = `url(${picture})`;
   const words = el('b', '', ...lines.flatMap((text, i) => [...(i ? [el('br', '')] : []), text]));
   const holder = el('div', `splash picture ${tone}`, el('div', 'hanging', drawing('wire', '0 0 200 60', '<path d="M12 60 100 6 188 60"/><circle cx="100" cy="6" r="5"/>', 'xMidYMax meet'), el('div', 'frame', art, el('div', 'words', words, ...(note ? [el('em', '', note)] : [])))));
+  holder.setAttribute('aria-hidden', 'true');
+  return holder;
+}
+
+/** Neon: a sign over the darkened page flickers twice, then stays on. When points are lost, half the letters are out. */
+function litSign({ lines, note, tone, mini }) {
+  const bad = tone === 'bad' || tone === 'awful';
+  const words = lines.map((text) => el('b', '', ...[...text].map((letter, i) => el('i', bad && i % 2 ? 'out' : '', letter))));
+  const holder = el('div', `splash lit ${tone}`, el('div', 'tubes', ...words, ...(note ? [el('em', '', note)] : [])));
+  holder.style.setProperty('--chars', Math.max(mini ? 5 : 6, ...lines.map((l) => l.length)));
   holder.setAttribute('aria-hidden', 'true');
   return holder;
 }

@@ -8,7 +8,7 @@ export const oneMoreRound = {
   tags: ['3 ways to play'],
   colour: 'var(--lilac)',
   suit: 'club',
-  themes: ['pub', 'pop', 'plain', 'cards', 'wall'],
+  themes: ['pub', 'pop', 'plain', 'cards', 'wall', 'neon'],
   min: 2,
   max: 8,
   modes, settings, tag,

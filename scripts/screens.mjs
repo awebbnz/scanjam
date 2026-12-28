@@ -4,6 +4,7 @@
 // Run: node scripts/screens.mjs <folder> <styles> [screens] [sizes] [scale]
 //   node scripts/screens.mjs /tmp/after pop,pub,plain
 //   node scripts/screens.mjs /tmp/cards cards spoof,lobby 390x844 2
+// Neon has two versions. Ask for neon (the full scene) or neon-still. This computer draws the full one slowly, so allow a few seconds a picture.
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { createServer } from 'vite';
@@ -98,7 +99,7 @@ const pretend = { name: 'pretend', enforce: 'pre', transform(code, id) {
 } };
 const server = await createServer({ plugins: [pretend], server: { port: PORT, hmr: false }, optimizeDeps: { entries: ['index.html'] }, logLevel: 'error' });
 await server.listen();
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: styles.includes('neon') ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [] }); // Neon needs graphics, drawn in software
 
 /** What a machine can check, as a list of complaints. */
 const audit = () => {
@@ -133,24 +134,26 @@ async function shoot(page, style, size, name) {
   page.now = `${style} ${size} ${name}`;
   await page.goto(`http://localhost:${PORT}/icon.svg`); // the game has to be closed, or it saves over this
   await page.setViewportSize({ width, height });
-  await page.evaluate(({ look, room: r, guest: g }) => {
+  await page.evaluate(({ look, scene, room: r, guest: g }) => {
     localStorage.clear();
     const put = (key, value) => localStorage.setItem(`scanjam.${key}`, JSON.stringify(value));
-    put('look', look); put('profile', { name: 'Sam', colour: 0, icon: 5 }); put('pub', 'The White Swan');
+    put('look', look); localStorage.setItem('scanjam.scene', scene); put('profile', { name: 'Sam', colour: 0, icon: 5 }); put('pub', 'The White Swan');
     if (g) localStorage.setItem('guest', 'yes');
     if (r.players) put('host', { v: 3, at: Date.now(), room: { ...r, look } });
-  }, { look: style, room: saved, guest });
+  }, { look: style.replace('-still', ''), scene: style === 'neon' ? 'full' : 'still', room: saved, guest });
   await page.goto(`http://localhost:${PORT}/#${hash}`);
   await page.waitForSelector('main.screen');
   for (const button of click) await page.getByRole('button', { name: button, exact: true }).click();
   await page.evaluate(() => document.fonts.ready);
   if (splash) await page.evaluate(async (s) => { (await import('/src/ui/splash.js')).splash(s); }, splash);
   await page.waitForTimeout(splash ? 60 : 80);
+  const settled = async () => { if (style.startsWith('neon')) { await page.waitForTimeout(60); await page.waitForSelector('.backdrop:not([data-stale])', { state: 'attached', timeout: 60000 }); await page.waitForTimeout(60); } }; // the wall is lit just after the page changes
+  await settled();
   const { found, over } = await page.evaluate(audit);
   // A tall screen is saved whole, with its first page as people see it.
   await page.screenshot({ path: `${folder}/${name}.${style}.${size}.png` });
   if (over > 60) await page.evaluate(() => { const d = document.querySelector('dialog[open]'); if (d) d.style.height = `${d.scrollHeight}px`; });
-  if (over > 60) { await page.setViewportSize({ width, height: height + over }); await page.screenshot({ path: `${folder}/${name}.${style}.${size}.whole.png` }); }
+  if (over > 60) { await page.setViewportSize({ width, height: height + over }); await settled(); await page.screenshot({ path: `${folder}/${name}.${style}.${size}.whole.png` }); }
   if (found.length || over > 0) console.log(`${style} ${size} ${name}:${over > 0 ? ` ${over}px too tall` : ''}${[...new Set(found)].map((f) => `\n    ${f}`).join('')}`);
 }
 

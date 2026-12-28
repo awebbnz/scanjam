@@ -10,12 +10,14 @@ import { flatCupAndCoins, flatPig, flatPint } from './flat.js';
 import { papered, portrait, roundel } from './gilt.js';
 import { pigSVG } from './pigs.js';
 import { championMedal, medal } from './table.js';
+import { sign } from './tubes.js';
 
 const COVERS = {
   pop: { hogwash: () => comicCover('hogwash'), 'one-more-round': () => comicCover('one-more-round'), spoof: () => comicCover('spoof') },
   pub: { hogwash: () => medal('hogwash'), 'one-more-round': () => medal('one-more-round'), spoof: () => medal('spoof') },
   cards: { hogwash: () => courtPig('feet', 'pink', 'width="100%"'), 'one-more-round': pint, spoof: cupAndCoins },
   wall: { hogwash: () => papered('hogwash'), 'one-more-round': () => papered('one-more-round'), spoof: () => papered('spoof') },
+  neon: { hogwash: () => sign('hogwash'), 'one-more-round': () => sign('one-more-round'), spoof: () => sign('spoof') },
   plain: { hogwash: () => flatPig('feet', 'pink', 'width="100%"'), 'one-more-round': flatPint, spoof: flatCupAndCoins },
 };
 export const cover = (game) => {
@@ -31,6 +33,6 @@ const SHOUTS = { hogwash: 'Oink!', 'one-more-round': 'Cheers!', spoof: 'Clink!' 
 export const prize = (art) => {
   const { game } = document.documentElement.dataset;
   if (look() === 'pop') return html`${game === 'hogwash' ? html`<div class="pig">${unsafeHTML(pigSVG('feet'))}</div>` : art}<em class="shout" aria-hidden="true">${SHOUTS[game] ?? 'Hooray!'}</em>`;
-  const won = look() === 'pub' ? championMedal(game) : look() === 'wall' && portrait(game) ? `<div class="portrait"><img src="${portrait(game)}" alt=""></div>` : null;
+  const won = look() === 'pub' ? championMedal(game) : look() === 'wall' && portrait(game) ? `<div class="portrait"><img src="${portrait(game)}" alt=""></div>` : look() === 'neon' && sign(game) ? `<div class="portrait">${sign(game)}</div>` : null;
   return won ? html`${unsafeHTML(won)}` : art;
 };

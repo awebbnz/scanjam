@@ -8,7 +8,7 @@ export const spoof = {
   tags: [],
   colour: '#ffa65c',
   suit: 'diamond',
-  themes: ['pop', 'pub', 'plain', 'cards', 'wall'],
+  themes: ['pop', 'pub', 'plain', 'cards', 'wall', 'neon'],
   min: 2,
   max: 8,
   modes, settings, tag,

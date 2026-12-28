@@ -7,7 +7,7 @@ export const hogwash = {
   blurb: 'Score how two pigs land. Stop before they wipe you out.',
   tags: ['4 ways to play'],
   shakes: true,
-  themes: ['pop', 'pub', 'plain', 'cards', 'wall'],
+  themes: ['pop', 'pub', 'plain', 'cards', 'wall', 'neon'],
   colour: 'var(--green)',
   suit: 'heart',
   min: MIN_PLAYERS,

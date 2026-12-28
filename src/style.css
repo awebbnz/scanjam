@@ -248,6 +248,8 @@ dialog .actions { flex: none; bottom: calc(-20px - env(safe-area-inset-bottom));
 .themes { display: flex; flex-direction: column; gap: 16px; }
 .themes .card { width: 100%; background: #f1ebf2; display: grid; grid-template-columns: 96px 1fr 28px; align-items: center; gap: 14px; text-align: left; }
 .themes p { font-size: 16px; }
+/* A style that's heavy on the phone */
+.hd { display: inline-block; vertical-align: .14em; margin-left: 6px; font: 700 15px/1 'Barlow Condensed', sans-serif; letter-spacing: .08em; padding: 3px 6px 3px 7px; border-radius: 4px; background: #ffc23d; color: #14100a; box-shadow: 0 0 0 1px #14100a40; text-shadow: none; }
 .peek { display: block; border-radius: 12px; padding: 12px 10px 8px; }
 .peek.pop { background: repeating-conic-gradient(from 5deg at 40% 45%, #ffb400 0 15deg, #ffe500 15deg 30deg); }
 .tick { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--ink); } [aria-checked=true] > .tick { background: radial-gradient(var(--ink) 42%, transparent 46%); }

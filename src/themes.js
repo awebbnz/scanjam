@@ -11,6 +11,7 @@ export const THEMES = [
   { id: 'pub', name: 'Pub board game', note: 'Walnut, leather and brass' },
   { id: 'cards', name: 'Deck of cards', note: 'Red backs and court cards' },
   { id: 'wall', name: 'Wallpaper', note: 'Painted leaves and gilt frames' },
+  { id: 'neon', name: 'Neon', note: 'Wet steel. For newer phones', hd: true }, // hd: heavy, so it's tagged where you pick one. Older phones get a still version
   { id: 'plain', name: 'Plain', note: 'Flat colour, no pop-ups' },
 ];
 export const DEFAULT_THEME = 'pop';

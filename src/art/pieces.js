@@ -14,6 +14,7 @@ import { flatCoin, flatJar, flatPile, flatTrophy } from './flat.js';
 import { paintedCoin, paintedJar, paintedPile, paintedTrophy } from './gilt.js';
 import { ENGRAVED_DEFS } from './pub-cards.js';
 import { TURNED_DEFS } from './table.js';
+import { tubeCoin, tubeJar, tubePile, tubeTrophy } from './tubes.js';
 
 const stops = (list) => list.map(([at, colour, opacity = 1]) => `<stop offset="${at}" stop-color="${colour}" stop-opacity="${opacity}"/>`).join('');
 const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -32,6 +33,7 @@ const OWN = {
   plain: { coin: (text) => drawn('coin', '0 0 62 62', flatCoin(text)), pile: flatPile, jar: flatJar, cup: flatTrophy },
   cards: { coin: (text) => drawn('coin', '0 0 62 62', courtCoin(text)), pile: courtPile, jar: courtJar, cup: courtCup },
   wall: { coin: (text) => drawn('coin', '0 0 62 62', paintedCoin(text)), pile: paintedPile, jar: paintedJar, cup: paintedTrophy },
+  neon: { coin: (text) => drawn('coin', '0 0 62 62', tubeCoin(text)), pile: tubePile, jar: tubeJar, cup: tubeTrophy },
 };
 const own = () => OWN[look()];
 

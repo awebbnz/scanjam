@@ -9,6 +9,7 @@ import { flatHider, flatMoney } from './flat.js';
 import { paintedCup, paintedMoney } from './gilt.js';
 import { iconShape } from './icons.js';
 import { turnedCup } from './table.js';
+import { tubeCup, tubeMoney } from './tubes.js';
 
 /** Shared by every cup, so hangPieces() puts one copy on the page. */
 export const CUP_DEFS = `<radialGradient id="cup-coin" cx=".34" cy=".26" r=".9"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffdc73"/><stop offset="1" stop-color="#c98a1c"/></radialGradient>`;
@@ -27,6 +28,7 @@ const STYLES = {
   plain: { body: flatHider, coin: flatMoney },
   cards: { body: courtHider, coin: courtCoin },
   wall: { body: paintedCup, coin: paintedMoney },
+  neon: { body: tubeCup, coin: tubeMoney },
 };
 const LETTERS = { '&': '&amp;', '<': '&lt;' }; // a name can start with anything
 const face = ({ icon, name }) => iconShape(icon) ?? `<text x="12" y="20.5" text-anchor="middle" font-size="24" style="font-family:var(--display)">${LETTERS[name[0]] ?? name[0]}</text>`;
@@ -37,7 +39,7 @@ const NONE = '<ellipse cx="50" cy="82" rx="26" ry="9" fill="none" stroke="curren
 export function cup(player, coins = null) {
   const s = STYLES[look()] ?? STYLES.plain;
   const at = coins === null ? 'translate(-8 -10) scale(1.16)' : 'translate(4 -12) rotate(10 50 50) scale(.68)';
-  return html`${unsafeHTML(`<svg class="hider" viewBox="-4 -6 108 110" aria-hidden="true"><g class="${coins === null ? '' : 'lid'}" transform="${at}">${s.body(player.hex, face(player))}</g>${
+  return html`${unsafeHTML(`<svg class="hider" style="--who:${player.hex}" viewBox="-4 -6 108 110" aria-hidden="true"><g class="${coins === null ? '' : 'lid'}" transform="${at}">${s.body(player.hex, face(player))}</g>${
     coins === null ? '' : coins ? PLACES[coins].map((x) => (s.trail?.(x, 78, 13) ?? '') + s.coin(x, 78, 13)).join('') : NONE}</svg>`)}`;
 }
 /** Just the coins, for choosing how many to hide. */
