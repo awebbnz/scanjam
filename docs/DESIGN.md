@@ -1,4 +1,4 @@
-# ScanJam design document
+# Scan ’N Jam design document
 
 Status: **locked 27 December 2026**. Mock-ups: https://claude.ai/artifact/9MepSXgu7JcxCRLoy9bjSJ (private link)
 
@@ -62,6 +62,7 @@ Each player chooses on their own phone, at the start of a turn or under **?**. T
 
 - One shake is three firm jolts within a second. The phone must then be still for 0.4 seconds before another counts, so one long shake can't roll twice.
 - iPhones ask for motion access after a tap, and may ask again on later visits. If it's refused, or there is no sensor, the game says so and tapping carries on.
+- Motion access is only asked for when it does something useful, such as shaking to roll. The home screen moves with the phone in pop art, but never asks: a phone that doesn't share its tilt gets a slow drift.
 
 ## Help for new players
 

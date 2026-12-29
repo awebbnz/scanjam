@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#ffd13b">
     <meta name="description" content="Phones out, pub’s open, pigs on the loose. Party games for everyone in the room. Scan a QR code and play.">
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
-    <title>ScanJam</title>
+    <title>Scan ’N Jam</title>
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><pattern id="halftone" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="5.5" cy="5.5" r="2.9" fill="#000" opacity=".28"/></pattern></svg>
@@ -15,10 +15,10 @@
       // For browsers too old to even read the game. Plain old code on purpose.
       window.addEventListener('error', function () {
         var app = document.getElementById('app');
-        if (!app.children.length) app.innerHTML = '<p style="padding:40px 24px;font:20px sans-serif;text-align:center">ScanJam couldn’t start. Reload the page, or open it in the latest Chrome or Safari.</p>';
+        if (!app.children.length) app.innerHTML = '<p style="padding:40px 24px;font:20px sans-serif;text-align:center">Scan ’N Jam couldn’t start. Reload the page, or open it in the latest Chrome or Safari.</p>';
       }, true);
     </script>
-    <noscript>ScanJam needs JavaScript switched on.</noscript>
+    <noscript>Scan ’N Jam needs JavaScript switched on.</noscript>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

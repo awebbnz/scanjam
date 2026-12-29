@@ -23,6 +23,7 @@ import { html, nothing, render } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { games } from './games/index.js';
 import { pigSVG } from './art/pigs.js';
+import { comicLogo, FULL_JAM } from './art/comic-logo.js';
 import { cover, sampleOf } from './art/covers.js';
 import { missing } from './baseline.js';
 import { LENGTHS } from './lengths.js';
@@ -32,11 +33,13 @@ import { cleanIcon, cleanName, cleanPub, COLOURS, ICONS, MAX_PLAYERS } from './p
 import { DEFAULT_THEME, showTheme, startThemes, themeFor, themeName, THEMES } from './themes.js';
 import { lightPage } from './ui/backdrop.js';
 import { iconArt } from './ui/badges.js';
+import { look } from './ui/look.js';
 import { backButton, carousel, heading, people, pubSign, qr, topBar, tossPicker } from './ui/parts.js';
 import { hideSplash } from './ui/splash.js';
 import { shakeControl } from './ui/shake.js';
+import { swayPage } from './ui/sway.js';
 
-const NAME = 'ScanJam';
+const NAME = 'Scan ’N Jam';
 const PUB_IDEAS = [
   'The Thirsty Trotter', 'The Muddy Snout', 'The Crooked Tail', 'The Snug Sty', 'The Flying Pig',
   'The Truffle Arms', 'The Whole Hog', 'The Dizzy Sow', 'The Lucky Rasher', 'The Pig & Puddle',
@@ -196,11 +199,28 @@ const picker = (where) => tossPicker(shake, chooseToss, where);
 // ---- screens ----
 const pigArt = (pose, cls = '') => html`<div class="pig ${cls}">${unsafeHTML(pigSVG(pose))}</div>`;
 
+// A surprise for anyone who taps the pig: the first tap covers it, and every tap fills more of the name. It's clean again next time they're home.
+const pourJam = ({ currentTarget: pig }) => {
+  const stage = pig.parentElement, taps = Number(stage.dataset.taps ?? 0) + 1;
+  stage.dataset.taps = taps;
+  stage.style.setProperty('--full', taps / FULL_JAM);
+  pig.disabled = taps >= FULL_JAM;
+};
+// Pop art's name and pig are one picture in layers that move. Every other style has its own pig over the name.
+const movingLogo = () => {
+  const { squares, ...front } = comicLogo(NAME);
+  return html`<div class="behind" aria-hidden="true"><i class="rays"></i><div data-layer="squares">${unsafeHTML(squares)}</div></div>
+    <div class="grow"></div><h1 class="unseen">${NAME}</h1>
+    <div class="stage">${Object.entries(front).map(([name, art]) => html`<div data-layer=${name} aria-hidden="true">${unsafeHTML(art)}</div>`)}
+      <button class="poke" aria-label="Pour jam on the pig" @click=${pourJam}></button></div>`;
+};
+
 const homeScreen = () => {
   const saved = savedRoom();
-  return html`<main class="screen yellow">
-    <div class="grow"></div>${pigArt('feet', 'hero')}
-    ${heading(NAME, 'logo')}<p class="centre lead">Phones out, pub’s open, pigs on the loose.</p>
+  const moving = look() === 'pop';
+  return html`<main class="screen yellow ${moving ? 'home' : ''}">
+    ${moving ? movingLogo() : html`<div class="grow"></div>${pigArt('feet', 'hero')}${heading(NAME, 'logo')}`}
+    <p class="centre lead">Phones out, pub’s open, pigs on the loose.</p>
     <div class="grow"></div>
     ${saved ? html`<button class="btn" @click=${() => openRoom(saved)}>Back to ${saved.pub}</button>` : nothing}
     <button class="btn ${saved ? 'light' : ''}" @click=${() => { setHash('new'); set({ view: 'profile', role: 'host' }); }}>Open a pub</button>
@@ -479,6 +499,7 @@ function draw() {
     document.querySelector('meta[name=theme-color]').content = colour;
   }
   lightPage();
+  swayPage();
   keepAwake();
 }
 

@@ -6,15 +6,20 @@ const COLOURS = {
   peach: { base: '#ffa733', dark: '#f0640a', shade: '#d94a00', snout: '#ffd08a' },
 };
 const BODY = 'M37 60C42 38 66 27 100 27C140 25 169 37 174 62C177 80 171 94 160 101L158 127H142L139 108C122 112 98 112 83 108L80 127H64L61 101C52 97 47 92 43 85C34 87 23 85 18 79C16 74 16 66 18 61C24 55 32 56 37 60Z';
+const EAR = 'M55 45C48 30 55 20 64 17C74 26 77 38 70 50C65 51 59 49 55 45Z';
 const line = (d, wide = 3.5, colour = INK) => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${wide}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const fill = (d, colour, more = '') => `<path d="${d}" fill="${colour}" ${more}/>`;
 const EYE = `${line('M44 53Q48 48 53 52')}<ellipse cx="46" cy="62" rx="6" ry="7" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="44" cy="63" r="3.200" fill="${INK}"/>`;
+const MARKS = line('M23 68V74M29 67V73M27 81C34 83 39 81 42 77M83 108C80 100 80 94 82 88M139 108C143 100 144 94 143 88'); // nostrils, mouth and the tops of the legs
 const SQUINT = line('M38 58L47 63 38 68', 4);
+
+/** The standing pig's parts, for art that goes on top of it (comic-logo.js). It stands 23 lower than these are drawn. */
+export const STANDING = { body: BODY, ear: `<path d="${EAR}"/>`, marks: MARKS, eye: EYE, earColour: COLOURS.pink.dark };
 
 const standing = (c, face, shine) => [
   [line('M174 60C187 58 192 45 183 42C174 41 176 55 190 54', 5, c.dark), '', null],
-  [fill(BODY, c.base), `${shine ? fill('M72 38C96 30 132 32 152 42C134 38 98 38 76 46Z', '#fff') : ''}${line('M23 68V74M29 67V73M27 81C34 83 39 81 42 77M83 108C80 100 80 94 82 88M139 108C143 100 144 94 143 88')}${fill('M62 118H80V127H64ZM141 118H159L158 127H142Z', INK)}`],
-  [fill('M55 45C48 30 55 20 64 17C74 26 77 38 70 50C65 51 59 49 55 45Z', c.dark), face, null],
+  [fill(BODY, c.base), `${shine ? fill('M72 38C96 30 132 32 152 42C134 38 98 38 76 46Z', '#fff') : ''}${MARKS}${fill('M62 118H80V127H64ZM141 118H159L158 127H142Z', INK)}`],
+  [fill(EAR, c.dark), face, null],
 ];
 const lying = (c, spot) => [
   [line('M178 106C192 104 197 90 188 87C179 86 181 101 195 99', 5, c.dark), '', null],
