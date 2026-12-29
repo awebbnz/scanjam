@@ -12,9 +12,9 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
-- **Also next**: play Spoof and One More Round on real phones (see [Next](#next)).
-- **Hot to Trot** is built in all six styles, to rules the owner agreed on 28 December 2026. See [its page](games/hot-to-trot.md). It's on the branch `claude/pig-racing` until the owner says to publish it.
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round**, **Spoof** and **Hot to Trot**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
+- **Also next**: play Hot to Trot, Spoof and One More Round on real phones (see [Next](#next)).
+- **Hot to Trot** was published on 28 December 2026, before it had been tried on a real phone. See [its page](games/hot-to-trot.md).
 - **No style is waiting to be built.** Neon was published before it had been tried on a real phone, so do that first. See [styles/neon.md](styles/neon.md).
 
 ## How it fits together
