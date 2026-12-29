@@ -52,6 +52,7 @@ Version 2, approved, built and published on 28 December 2026. The approved pictu
 - **Panels** (`.card`, `.game`, `.board`, `.crowd`, `.guide`) are drawn by `::after`, and their dotted shadow by `::before`. Set `--paper` to change what's inside.
 - **Long reads** (rules, the list of styles) get a calm yellow page: even dots, no rays or ink lines.
 - **Home**: the name is one picture with its pig, and the squares behind only look like a QR code. They can't be scanned, on purpose. Jam is purple, because red looked like a wound.
+- **Tap the pig** and jam runs down over it into a big puddle, which takes about seven seconds. Aidan asked for this on 29 December 2026, in place of a pig that already had jam on its face. Every tap, the first included, also runs the jam further down the name, which is full after six. Nothing on the screen says so: it's a surprise. The pig is clean again next time the home screen opens. With less motion the jam fades in instead.
 - **Home moves for a 3D effect**: as the phone tilts, the layers slide past each other and the picture turns up to 15 degrees. Aidan chose this from three, at the strongest setting, on 29 December 2026. Android phones follow the tilt. iPhones would need a tap and a pop-up first, so they drift slowly instead.
 - **Movement**: the rays turn on the home screen, in the lobby and for the winner only. Titles slam in, and a chosen number bursts. All of it stops when the phone asks for less motion.
 - **Titles** shrink to fit their longest word, using `--long` from `heading()`.

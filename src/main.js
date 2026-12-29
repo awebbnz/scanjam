@@ -23,7 +23,7 @@ import { html, nothing, render } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { games } from './games/index.js';
 import { pigSVG } from './art/pigs.js';
-import { comicLogo } from './art/comic-logo.js';
+import { comicLogo, FULL_JAM } from './art/comic-logo.js';
 import { cover, sampleOf } from './art/covers.js';
 import { missing } from './baseline.js';
 import { LENGTHS } from './lengths.js';
@@ -199,12 +199,20 @@ const picker = (where) => tossPicker(shake, chooseToss, where);
 // ---- screens ----
 const pigArt = (pose, cls = '') => html`<div class="pig ${cls}">${unsafeHTML(pigSVG(pose))}</div>`;
 
+// A surprise for anyone who taps the pig: the first tap covers it, and every tap fills more of the name. It's clean again next time they're home.
+const pourJam = ({ currentTarget: pig }) => {
+  const stage = pig.parentElement, taps = Number(stage.dataset.taps ?? 0) + 1;
+  stage.dataset.taps = taps;
+  stage.style.setProperty('--full', taps / FULL_JAM);
+  pig.disabled = taps >= FULL_JAM;
+};
 // Pop art's name and pig are one picture in layers that move. Every other style has its own pig over the name.
 const movingLogo = () => {
   const { squares, ...front } = comicLogo(NAME);
   return html`<div class="behind" aria-hidden="true"><i class="rays"></i><div data-layer="squares">${unsafeHTML(squares)}</div></div>
     <div class="grow"></div><h1 class="unseen">${NAME}</h1>
-    <div class="stage" aria-hidden="true">${Object.entries(front).map(([name, art]) => html`<div data-layer=${name}>${unsafeHTML(art)}</div>`)}</div>`;
+    <div class="stage">${Object.entries(front).map(([name, art]) => html`<div data-layer=${name} aria-hidden="true">${unsafeHTML(art)}</div>`)}
+      <button class="poke" aria-label="Pour jam on the pig" @click=${pourJam}></button></div>`;
 };
 
 const homeScreen = () => {

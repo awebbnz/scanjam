@@ -80,9 +80,10 @@ function start(screen) {
     next = requestAnimationFrame(frame);
   };
 
-  // The rays turn round the middle of the burst, wherever this screen puts it.
+  // The rays turn round the middle of the burst, wherever this screen puts it. The pig's button needs the picture's size too.
   const size = new ResizeObserver(() => {
     const at = stage.getBoundingClientRect(), scale = Math.min(at.width / 390, at.height / 480);
+    screen.style.setProperty('--unit', `${scale.toFixed(4)}px`);
     screen.style.setProperty('--mid', `${(at.top - screen.getBoundingClientRect().top + at.height / 2 - 60 * scale).toFixed(1)}px`);
   });
   size.observe(stage);

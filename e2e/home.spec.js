@@ -31,3 +31,23 @@ test('the home screen drifts by itself without a sensor, and keeps still for any
   await tilt(still, 20);
   expect(await turned(still, 'pig')).toBe(0);
 });
+
+test('tapping the pig covers it in jam and fills the name, and it is clean again next time', async ({ browser }) => {
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const page = await (await browser.newContext({ reducedMotion })).newPage();
+    await page.goto('/');
+    const jam = page.getByRole('button', { name: 'Pour jam on the pig' }), seen = () => page.locator('.jam-puddle').evaluate((el) => { const css = getComputedStyle(el); return Number(css.opacity) * (css.transform === 'none' ? 1 : new DOMMatrix(css.transform).a); });
+    expect(await seen()).toBe(0);
+    await jam.click();
+    await expect.poll(seen, { timeout: 12_000 }).toBe(1);
+    const full = () => page.locator('.jam-fill').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+    await expect.poll(full).toBeCloseTo(41 / 6, 1); // each tap fills a bit more of the name
+    for (let i = 0; i < 5; i++) await jam.click();
+    await expect.poll(full).toBeCloseTo(41, 1);
+    await expect(jam).toBeDisabled();
+    await page.getByRole('button', { name: 'Join a pub' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(jam).toBeEnabled();
+    expect(await seen()).toBe(0);
+  }
+});
