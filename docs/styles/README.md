@@ -30,7 +30,7 @@ All six styles are live, so the code that drew their mock-ups is gone. The appro
 - **Shared play**: `.bar`, `.whosin`, `.board`, `.coach`, `.clock`, `.btn` (plain, light, red, tall, disabled, pressed), `.actions`, `.ranks`, `.crowd`, `.plaque`, `.sign`, `.splash`, keyboard focus.
 - **Hogwash**: `.scores`, `.pigs`, `.headline`, `.bet`, `.choices`, `.pot`, `.combos`, `.results`.
 - **One More Round**: `.pubcard` (front, warning, back), `.spaces`, `.stash`, `.tickets`, `.mats`, `.mat`, `.deal`, `.fan`.
-- **Pig Racing**: `.lanes`, `.run` and its marks, `.racer`, `.hop`, `.place`, `.backers`, and three buttons side by side.
+- **Hot to Trot**: `.lanes`, `.run` and its marks, `.racer`, `.hop`, `.place`, `.backers`, and three buttons side by side.
 - **Spoof**: `.numbers` (free, `.said`, `.cant`, chosen), `.hides`, `.reads`, `.cups`, `.readit`, `.sofar`.
 
 `src/pub.css` and `src/cards.css` cover all of these. Use them as the checklist, rule by rule.

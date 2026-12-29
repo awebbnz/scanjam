@@ -3,13 +3,13 @@
 import cardSheet from './wallpapers/cards.webp';
 import coverHogwash from './wallpapers/cover-hogwash.webp';
 import coverRound from './wallpapers/cover-one-more-round.webp';
-import coverRacing from './wallpapers/cover-pig-racing.webp';
+import coverRacing from './wallpapers/cover-hot-to-trot.webp';
 import coverSpoof from './wallpapers/cover-spoof.webp';
 import pieceSheet from './wallpapers/pieces.webp';
 import pigSheet from './wallpapers/pigs.webp';
 import portraitHogwash from './wallpapers/portrait-hogwash.webp';
 import portraitRound from './wallpapers/portrait-one-more-round.webp';
-import portraitRacing from './wallpapers/portrait-pig-racing.webp';
+import portraitRacing from './wallpapers/portrait-hot-to-trot.webp';
 import portraitSpoof from './wallpapers/portrait-spoof.webp';
 import stripRacing from './wallpapers/strip-clover.webp';
 import stripHogwash from './wallpapers/strip-oak.webp';
@@ -17,7 +17,7 @@ import stripRound from './wallpapers/strip-hops.webp';
 import stripSpoof from './wallpapers/strip-honesty.webp';
 
 // ---- paintings ----
-const PAINTINGS = { hogwash: [coverHogwash, portraitHogwash, stripHogwash], 'one-more-round': [coverRound, portraitRound, stripRound], spoof: [coverSpoof, portraitSpoof, stripSpoof], 'pig-racing': [coverRacing, portraitRacing, stripRacing] };
+const PAINTINGS = { hogwash: [coverHogwash, portraitHogwash, stripHogwash], 'one-more-round': [coverRound, portraitRound, stripRound], spoof: [coverSpoof, portraitSpoof, stripSpoof], 'hot-to-trot': [coverRacing, portraitRacing, stripRacing] };
 /** A game's painting in a round frame. */
 export const roundel = (game) => `<img class="roundel" src="${PAINTINGS[game][0]}" alt="">`;
 /** The same on a strip of the game's own wallpaper, for its card in the list. */

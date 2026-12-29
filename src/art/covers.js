@@ -14,12 +14,12 @@ import { championMedal, medal } from './table.js';
 import { sign } from './tubes.js';
 
 const COVERS = {
-  pop: { hogwash: () => comicCover('hogwash'), 'one-more-round': () => comicCover('one-more-round'), spoof: () => comicCover('spoof'), 'pig-racing': () => comicCover('pig-racing') },
-  pub: { hogwash: () => medal('hogwash'), 'one-more-round': () => medal('one-more-round'), spoof: () => medal('spoof'), 'pig-racing': () => medal('pig-racing') },
-  cards: { hogwash: () => courtPig('feet', 'pink', 'width="100%"'), 'one-more-round': pint, spoof: cupAndCoins, 'pig-racing': raceCover },
-  wall: { hogwash: () => papered('hogwash'), 'one-more-round': () => papered('one-more-round'), spoof: () => papered('spoof'), 'pig-racing': () => papered('pig-racing') },
-  neon: { hogwash: () => sign('hogwash'), 'one-more-round': () => sign('one-more-round'), spoof: () => sign('spoof'), 'pig-racing': () => sign('pig-racing') },
-  plain: { hogwash: () => flatPig('feet', 'pink', 'width="100%"'), 'one-more-round': flatPint, spoof: flatCupAndCoins, 'pig-racing': raceCover },
+  pop: { hogwash: () => comicCover('hogwash'), 'one-more-round': () => comicCover('one-more-round'), spoof: () => comicCover('spoof'), 'hot-to-trot': () => comicCover('hot-to-trot') },
+  pub: { hogwash: () => medal('hogwash'), 'one-more-round': () => medal('one-more-round'), spoof: () => medal('spoof'), 'hot-to-trot': () => medal('hot-to-trot') },
+  cards: { hogwash: () => courtPig('feet', 'pink', 'width="100%"'), 'one-more-round': pint, spoof: cupAndCoins, 'hot-to-trot': raceCover },
+  wall: { hogwash: () => papered('hogwash'), 'one-more-round': () => papered('one-more-round'), spoof: () => papered('spoof'), 'hot-to-trot': () => papered('hot-to-trot') },
+  neon: { hogwash: () => sign('hogwash'), 'one-more-round': () => sign('one-more-round'), spoof: () => sign('spoof'), 'hot-to-trot': () => sign('hot-to-trot') },
+  plain: { hogwash: () => flatPig('feet', 'pink', 'width="100%"'), 'one-more-round': flatPint, spoof: flatCupAndCoins, 'hot-to-trot': raceCover },
 };
 export const cover = (game) => {
   const own = COVERS[look()]?.[game.id];
@@ -29,7 +29,7 @@ export const cover = (game) => {
 /** The picture of a style where the host picks one. The pub's is a small medal and Wallpaper's a small painting, so the other styles don't fetch their pigs. */
 export const sampleOf = (style) => html`${unsafeHTML(style === 'pub' ? medal('hogwash') : style === 'wall' ? roundel('hogwash') : pigSVG('feet', 'pink', 'width="100%"', style))}`;
 
-const SHOUTS = { hogwash: 'Oink!', 'one-more-round': 'Cheers!', spoof: 'Clink!', 'pig-racing': 'Snort!' };
+const SHOUTS = { hogwash: 'Oink!', 'one-more-round': 'Cheers!', spoof: 'Clink!', 'hot-to-trot': 'Snort!' };
 /** What the winner of the game that's on gets: the game's own picture, unless the style has something better. */
 export const prize = (art) => {
   const { game } = document.documentElement.dataset;

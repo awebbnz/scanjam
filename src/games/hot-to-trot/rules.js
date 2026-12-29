@@ -1,5 +1,5 @@
-// Pig Racing: back a pig, watch it race, then at halfway stick, double your prize or switch pigs.
-// Pure functions. The rules, and why the numbers are what they are: docs/games/pig-racing.md
+// Hot to Trot: back a pig, watch it race, then at halfway stick, double your prize or switch pigs.
+// Pure functions. The rules, and why the numbers are what they are: docs/games/hot-to-trot.md
 //
 // The state:
 //   race, races       which one this is, and how many there are

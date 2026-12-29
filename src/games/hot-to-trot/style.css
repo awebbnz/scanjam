@@ -1,4 +1,4 @@
-/* Pig Racing's layout. Each style's own stylesheet adds its look, through these colours:
+/* Hot to Trot's layout. Each style's own stylesheet adds its look, through these colours:
    --turf is the track, --rail its edges, and --mark the outline round your pig. --pig is how wide a pig is, and the track is as long as what's left. */
 .pigrace { --pig: 62px; --turf: #ffffff24; --line: currentColor; --rail: 2px solid color-mix(in srgb, currentColor 45%, transparent); }
 .pigrace .board { gap: 7px; text-align: left; }

@@ -42,7 +42,7 @@ const SIGNS = {
   'one-more-round': () => all([['M58 48L69 130H131L142 48', CYAN], ['M80 66L83 112M100 66V112M120 66L117 112', '#ffa52e'], ['M54 44C46 30 60 20 70 25C74 11 94 9 100 19C110 8 130 12 130 25C146 20 154 34 146 45C140 54 132 48 126 50C120 60 110 52 104 50C96 56 90 50 84 50C74 58 58 54 54 44Z', '#fff1d0']]),
   spoof: () => all([['M75 10Q76 2 84 2H116Q124 2 125 10L135 78M75 10L65 78', GREEN], [RIM, GREEN]], 5, 'translate(-14 20)') + [[139, 94], [160, 110], [132, 121]].map(([x, y]) => tube(ring(x, y, 11), AMBER, 4)).join(''),
   // The pig from Hogwash's sign, facing the other way with a racing cloth and a number
-  'pig-racing': () => all(standing('M45 60v3')(ORANGE, PINK), 5, 'translate(200 0) scale(-1 1)') + all([['M70 32C90 27 108 27 124 31C129 50 129 70 126 88C108 92 88 92 71 88C67 70 67 50 70 32Z', AMBER, 4], ['M89 51L99 43V76M89 76H109', '#fff1d0', 4]]),
+  'hot-to-trot': () => all(standing('M45 60v3')(ORANGE, PINK), 5, 'translate(200 0) scale(-1 1)') + all([['M70 32C90 27 108 27 124 31C129 50 129 70 126 88C108 92 88 92 71 88C67 70 67 50 70 32Z', AMBER, 4], ['M89 51L99 43V76M89 76H109', '#fff1d0', 4]]),
 };
 export const sign = (game) => (SIGNS[game] ? `<svg viewBox="0 0 200 140" style="overflow:visible" aria-hidden="true">${SIGNS[game]()}</svg>` : null);
 

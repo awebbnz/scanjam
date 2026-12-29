@@ -1,13 +1,13 @@
 <!doctype html>
-<!-- Every moment of Pig Racing, drawn by the real game with made-up races. Nothing here can be played.
-     To look: npm run dev, then /docs/mockups/pig-racing-mockups.html?screen=half&look=pop&players=5
+<!-- Every moment of Hot to Trot, drawn by the real game with made-up races. Nothing here can be played.
+     To look: npm run dev, then /docs/mockups/hot-to-trot-mockups.html?screen=half&look=pop&players=5
      screen: back, backed, race, half, switch, chosen, run, finish, away, level, decider, over, guide, card.
      look: pop, pub, cards, wall, neon, plain. players: 2 to 8.
-     To save the pictures and check every size: node docs/mockups/pig-racing-mockups.mjs -->
+     To save the pictures and check every size: node docs/mockups/hot-to-trot-mockups.mjs -->
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pig Racing, moment by moment</title>
+<title>Hot to Trot, moment by moment</title>
 </head>
 <body>
 <div id="app"></div>
@@ -34,8 +34,8 @@ import '/src/neon.css';
 import '/src/plain.css';
 import { html, render } from 'lit-html';
 import { cover } from '/src/art/covers.js';
-import { pigRacing } from '/src/games/pig-racing/index.js';
-import { leadIn, MOVE_MS, pricesFrom, settings, skip } from '/src/games/pig-racing/rules.js';
+import { hotToTrot } from '/src/games/hot-to-trot/index.js';
+import { leadIn, MOVE_MS, pricesFrom, settings, skip } from '/src/games/hot-to-trot/rules.js';
 import { COLOURS } from '/src/profile.js';
 import { showTheme, startThemes } from '/src/themes.js';
 import { hideSplash } from '/src/ui/splash.js';
@@ -59,7 +59,7 @@ const PEOPLE = [['Mia', 1, 2, 47, 2, 'stick'], ['Sam', 0, 5, 31, 1, 'double'], [
 /** The state at each moment, and how many moves have been shown. me is p1. */
 function moment(screen, count) {
   const ids = PEOPLE.slice(0, count).map((_, i) => `p${i}`), coins = PEOPLE.slice(0, count).map((p) => p[3]), low = Math.min(...coins);
-  const base = { ...pigRacing.create(ids, { mode: 'classic', length: 'medium' }), race: 3, beat: 7, starts: START, prices: pricesFrom(START), scores: Object.fromEntries(ids.map((id, i) => [id, coins[i]])), free: ids.filter((_, i) => coins[i] === low) };
+  const base = { ...hotToTrot.create(ids, { mode: 'classic', length: 'medium' }), race: 3, beat: 7, starts: START, prices: pricesFrom(START), scores: Object.fromEntries(ids.map((id, i) => [id, coins[i]])), free: ids.filter((_, i) => coins[i] === low) };
   const some = (list, value) => Object.fromEntries(ids.map((id, i) => [id, list.includes(id) ? value(i) : null]));
   if (screen === 'back') return [{ ...base, picks: some(['p0', 'p2'], (i) => PEOPLE[i][4]) }, 0];
   if (screen === 'backed') return [{ ...base, picks: some(ids.slice(0, count > 2 ? 3 : 2), (i) => PEOPLE[i][4]) }, 0];
@@ -83,14 +83,14 @@ function moment(screen, count) {
 
 window.show = async (screen, look, count) => {
   hideSplash?.();
-  showTheme(look, screen === 'card' ? undefined : pigRacing);
+  showTheme(look, screen === 'card' ? undefined : hotToTrot);
   const app = document.getElementById('app'), players = PEOPLE.slice(0, count).map(([name, colour, icon], i) => ({ id: `p${i}`, name, colour, icon, hex: COLOURS[colour][1] }));
-  if (screen === 'guide') render(html`<main class="screen white">${pigRacing.guide('classic', settings('classic', 'medium'))}</main>`, app);
-  else if (screen === 'card') render(html`<main class="screen yellow"><div class="games several"><button class="game" data-suit=${pigRacing.suit} data-letter="P" style="--card:${pigRacing.colour}">${cover(pigRacing)}<h2>${pigRacing.name}</h2><p>${pigRacing.blurb}</p><ul class="tags"><li>2–8 players</li></ul></button></div></main>`, app);
+  if (screen === 'guide') render(html`<main class="screen white">${hotToTrot.guide('classic', settings('classic', 'medium'))}</main>`, app);
+  else if (screen === 'card') render(html`<main class="screen yellow"><div class="games several"><button class="game" data-suit=${hotToTrot.suit} data-letter="H" style="--card:${hotToTrot.colour}">${cover(hotToTrot)}<h2>${hotToTrot.name}</h2><p>${hotToTrot.blurb}</p><ul class="tags"><li>2–8 players</li></ul></button></div></main>`, app);
   else {
     const [state, upTo] = moment(screen, count);
     let now = { ...state, phase: 'backing', beat: state.beat - 1 };
-    const draw = () => render(pigRacing.view({ state: now, me: 'p1', pub: 'The White Swan', players, isHost: true, act() {}, command() {}, redraw: draw, openGuide() {} }), app);
+    const draw = () => render(hotToTrot.view({ state: now, me: 'p1', pub: 'The White Swan', players, isHost: true, act() {}, command() {}, redraw: draw, openGuide() {} }), app);
     moves = [];
     draw();
     now = state;

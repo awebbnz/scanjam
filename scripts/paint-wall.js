@@ -128,7 +128,7 @@ function coin(c, r, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); const
 
 const W = 390, H = 560;
 const PAPERS = {
-  // Pig Racing: clover, rosettes and pigs in racing cloths, on straw.
+  // Hot to Trot: clover, rosettes and pigs in racing cloths, on straw.
   clover: { ground: '#ecd6a2', draw(add) {
     const r = seeded(83), P = { dark: '#5a7a3a', mid: '#7a9850', light: '#a9bd74', glow: '#e6ecb8' }, Q = { dark: '#7c8a45', mid: '#9ca75c', light: '#c3c883', glow: '#f1efc4' };
     vines(add, r, [[78, 28, 0.5], [272, 30, 3.4]], ['#7a7a3c', '#b9b56a'], (x, y, a, i) => { const p = r() < 0.6 ? P : Q; add(x, y, (c, q) => (i % 4 === 1 ? blossom(c, q, 1) : clover(c, q, a, 0.95 + q() * 0.25, p))); });

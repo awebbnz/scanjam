@@ -10,7 +10,7 @@ import { mkdirSync } from 'node:fs';
 import { createServer } from 'vite';
 import * as hog from '../src/games/hogwash/rules.js';
 import * as omr from '../src/games/one-more-round/rules.js';
-import * as pigRace from '../src/games/pig-racing/rules.js';
+import * as pigRace from '../src/games/hot-to-trot/rules.js';
 import * as spoof from '../src/games/spoof/rules.js';
 
 const [folder, styles, wanted = '', sizes = '390x844,390x664,375x553', scale = 1] = process.argv.slice(2);
@@ -39,7 +39,7 @@ const pigs = play('hogwash', hog, 'classic'), bets = play('hogwash', hog, 'scrat
 const roll = (a, b, touching) => { const s = hog.scoreRoll(a, b, touching); return { ...s, pigs: [a, b], touching, times: 1 }; };
 const night = play('one-more-round', omr, 'classic'), alone = play('one-more-round', omr, 'sneak');
 const cups = play('spoof', spoof, 'classic');
-const races = play('pig-racing', pigRace, 'classic');
+const races = play('hot-to-trot', pigRace, 'classic');
 /** A race as far as its halfway stop, its finish or an extra race, with everyone on a pig in turn. */
 const raced = (steps, players = FIVE, more = {}) => (g) => {
   const random = luck(11), done = players === FIVE ? FIVE_SCORES : EIGHT_SCORES;
@@ -60,7 +60,7 @@ const SCREENS = {
   lobby: room('lobby'), 'lobby-guest': { ...room('lobby'), guest: true }, 'lobby-two': room('lobby', { players: FIVE.slice(0, 2) }), 'lobby-eight': room('lobby', { players: EIGHT, pub: LONG_PUB }),
   styles: { ...room('lobby'), click: ['Style'] }, games: room('pick'), 'games-guest': { ...room('pick'), guest: true },
   'modes-hogwash': room('modes', { game: 'hogwash' }), 'modes-round': room('modes', { game: 'one-more-round' }),
-  'rules-hogwash': room('rules', { game: 'hogwash', mode: 'scratchings' }), 'rules-round': room('rules', { game: 'one-more-round', mode: 'sneak' }), 'rules-pigs': room('rules', { game: 'pig-racing', mode: 'classic' }), 'rules-spoof': room('rules', { game: 'spoof', mode: 'classic' }),
+  'rules-hogwash': room('rules', { game: 'hogwash', mode: 'scratchings' }), 'rules-round': room('rules', { game: 'one-more-round', mode: 'sneak' }), 'rules-pigs': room('rules', { game: 'hot-to-trot', mode: 'classic' }), 'rules-spoof': room('rules', { game: 'spoof', mode: 'classic' }),
 
   'spoof-hide': cups({ round: 3, scores: FIVE_SCORES }), 'spoof-hidden': cups({ round: 3, scores: FIVE_SCORES, coins: scores(2, 1, null, null, 3) }),
   'spoof-guess': { ...cups((g) => ({ ...total(FIVE)(g), phase: 'guessing', line: ['p2', 'p1', 'p3', 'p4', 'p5'], turn: 1, target: 'p2', guesses: { p2: 10 } })), click: ['8'] },

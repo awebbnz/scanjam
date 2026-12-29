@@ -18,7 +18,7 @@
 [data-look=neon] .lilac { --glow: #7d8cff; --second: #ff3f8e; --top: #4a55b0; }
 [data-look=neon] .tomato { --glow: #ff3030; --second: #dfe9ff; --top: #c02a2a; }
 [data-look=neon] .pink { --glow: #ffa51f; --second: #ff3f6e; --top: var(--sign); }
-[data-look=neon][data-game=one-more-round] { --sign: #35d6ff; } [data-look=neon][data-game=spoof] { --sign: #3dffb0; } [data-look=neon][data-game=pig-racing] { --sign: #ffc23d; }
+[data-look=neon][data-game=one-more-round] { --sign: #35d6ff; } [data-look=neon][data-game=spoof] { --sign: #3dffb0; } [data-look=neon][data-game=hot-to-trot] { --sign: #ffc23d; }
 
 /* Set again wherever the light changes, because a variable made of others is worked out where it's written */
 [data-look=neon] :is(.screen, .sign, .mat, .splash) {
@@ -122,7 +122,7 @@
   .whosin .down .lamp { rotate: -90deg; scale: .82; opacity: .5; filter: saturate(.35) brightness(.75); }
 
   /* The list of games: each has its own colour, and its picture as a sign */
-  .game { --own: #35d6ff; } .game[data-letter=H] { --own: #ff4f9a; } .game[data-letter=S] { --own: #3dffb0; } .game[data-letter=P] { --own: #ffc23d; }
+  .game { --own: #35d6ff; } .game[data-letter=H] { --own: #ff4f9a; } .game[data-letter=S] { --own: #3dffb0; } .game[data-letter=H][data-suit=spade] { --own: #ffc23d; }
   .several .game { grid-template-columns: 122px 1fr; min-height: 126px; padding: 8px 12px 10px 8px; gap: 1px 12px; border-radius: 15px; } .cover { width: 122px; } .cover svg { display: block; width: 100%; }
   .game h2, .several .game h2 { --glow: var(--own); color: #fff; font-size: 27px; align-self: end; text-shadow: 0 0 5px var(--own), 0 0 15px var(--own), 0 0 30px var(--own); } .several .game p { font-size: 18px; line-height: 1.2; }
   .tags, .several .tags { font-size: 17px; gap: 0 14px; padding-top: 3px; } .tags li, .several .tags li { background: none; padding: 0; color: var(--soft); }
@@ -159,7 +159,7 @@
   .readit { padding: 11px 13px 13px; } .readit h2 { font-size: 23px; } .readit p { font-size: 17px; } .reads { gap: 10px; } .reads button { border-radius: 6px; background: var(--key); color: #fff; box-shadow: var(--key-edge); }
   .cups li { font-size: 17px; } .cups b { font: 600 18px/1.15 var(--text); color: #fff; } .cups .plus { background: #0a0d10; color: #fff; border-radius: 6px; font-size: 18px; padding: 3px 6px; box-shadow: 0 0 0 1.5px var(--good), 0 0 9px var(--good); } .sofar { color: #fff; text-shadow: 0 0 6px var(--amber), 0 0 18px var(--amber); }
 
-  /* Pig Racing */
+  /* Hot to Trot */
   .pigrace { --turf: #0c1417; --rail: 2px solid #3dffb0; --mark: #ffc23d; } .pigrace .backers .lamp { width: 22px; height: 22px; } .run .hop, .place { background: #0a0d10; color: #ffc23d; box-shadow: 0 0 0 2px #ffc23d; }
 
   /* One More Round: cards are backlit glass, green for good news and red for a warning */

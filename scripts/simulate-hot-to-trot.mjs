@@ -1,7 +1,7 @@
-// Works out Pig Racing's prizes, then plays thousands of games by the real rules to check them.
-// Run: node scripts/simulate-pig-racing.mjs [games]
+// Works out Hot to Trot's prizes, then plays thousands of games by the real rules to check them.
+// Run: node scripts/simulate-hot-to-trot.mjs [games]
 // The players are guesses at how people behave, so this checks that nothing is badly wrong. It isn't a forecast.
-import { act, after, chances, costOf, createGame, pays, pricesFrom, RACES, skip, STARTS, worth } from '../src/games/pig-racing/rules.js';
+import { act, after, chances, costOf, createGame, pays, pricesFrom, RACES, skip, STARTS, worth } from '../src/games/hot-to-trot/rules.js';
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 

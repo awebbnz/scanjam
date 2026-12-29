@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { act, after, asleep, BACK_MS, chances, costOf, COST, createGame, deadline, deciding, HALF_MS, inFront, LAST, legMs, pricesFrom, remove, skip, START_COINS, STARTS, TRACK, TROUGH, upNext, visible, worth } from '../src/games/pig-racing/rules.js';
+import { act, after, asleep, BACK_MS, chances, costOf, COST, createGame, deadline, deciding, HALF_MS, inFront, LAST, legMs, pricesFrom, remove, skip, START_COINS, STARTS, TRACK, TROUGH, upNext, visible, worth } from '../src/games/hot-to-trot/rules.js';
 
 const seeded = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const game = (ids = ['a', 'b', 'c'], more = {}, seed = 3) => ({ ...createGame(ids, { mode: 'classic', length: 'medium', random: seeded(seed) }), ...more });

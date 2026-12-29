@@ -667,12 +667,12 @@ const startPigs = async (host, style) => {
     await host.getByRole('button', { name: 'Done' }).click();
   }
   await host.getByRole('button', { name: 'Choose a game' }).click();
-  await host.getByRole('button', { name: 'Choose Pig Racing' }).click();
+  await host.getByRole('button', { name: 'Choose Hot to Trot' }).click();
   await expect(host.getByText('Pigs with a head start')).toBeVisible(); // one type, so straight to the rules
   await host.getByRole('button', { name: 'Start the game' }).click();
 };
 
-for (const style of ['Pop art', 'Pub board game', 'Deck of cards', 'Wallpaper', 'Neon', 'Plain']) test(`three phones play a whole game of Pig Racing in ${style}`, async ({ browser }) => {
+for (const style of ['Pop art', 'Pub board game', 'Deck of cards', 'Wallpaper', 'Neon', 'Plain']) test(`three phones play a whole game of Hot to Trot in ${style}`, async ({ browser }) => {
   test.setTimeout(120_000);
   const all = await Promise.all([phone(browser), phone(browser, { viewport: { width: 375, height: 553 } }), phone(browser)]);
   const [host, mia, tom] = all;
@@ -709,7 +709,7 @@ for (const style of ['Pop art', 'Pub board game', 'Deck of cards', 'Wallpaper', 
   for (const p of all) expect(p.errors).toEqual([]);
 });
 
-test('Pig Racing plays the race out, keeps choices secret, and survives a reload', async ({ browser }) => {
+test('Hot to Trot plays the race out, keeps choices secret, and survives a reload', async ({ browser }) => {
   test.setTimeout(120_000);
   const [host, mia] = await Promise.all([phone(browser, { reducedMotion: 'no-preference' }), phone(browser)]);
   await join(mia, await openRoom(host), 'Mia');

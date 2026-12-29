@@ -27,7 +27,7 @@ All patterns are our own. Aidan sent photos of traditional wallpapers for direct
 | `oak` | Hogwash | Plum oak leaves, acorns and pigs on pale pink | `#6d3445` |
 | `hops` | One More Round | Hops and vines on dark green | `#8a5a17` |
 | `honesty` | Spoof | Silver seed heads, magpies and coins on navy | `#1f4660` |
-| `clover` | Pig Racing | Clover, rosettes and pigs in racing cloths on straw | `#8c3a24` |
+| `clover` | Hot to Trot | Clover, rosettes and pigs in racing cloths on straw | `#8c3a24` |
 
 A new game needs one new wallpaper: a plant, one animal or object from the game, a ground colour, and a deep colour that takes white text.
 

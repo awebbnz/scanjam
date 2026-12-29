@@ -1,6 +1,8 @@
-# Pig Racing
+# Hot to Trot
 
 Status: **built** in all six styles, 28 December 2026. Not yet played by real people or on real phones.
+
+It was called Pig Racing until the owner renamed it on 28 December 2026, so older commits and the branch say that.
 
 ## In one sentence
 
@@ -75,7 +77,7 @@ The number of players doesn't change it, because everyone chooses at once. The g
 
 ## Balance
 
-From `node scripts/simulate-pig-racing.mjs 5000`, which plays the real rules. The odds behind the prizes are worked out exactly. The simulated players are guesses at how people behave, so the rest checks that nothing is badly wrong. It isn't a forecast.
+From `node scripts/simulate-hot-to-trot.mjs 5000`, which plays the real rules. The odds behind the prizes are worked out exactly. The simulated players are guesses at how people behave, so the rest checks that nothing is badly wrong. It isn't a forecast.
 
 **The prizes are even.** Any pig wins an average bet 6.0 to 6.4 coins, so there's no best one to back. The favourite is highest, because prizes are rounded to even numbers.
 
@@ -128,13 +130,13 @@ It's one drawing laid over the pigs we have, so it works in all six styles with 
 
 Drawn by the real game, with made-up races.
 
-- [One race, start to finish](../mockups/pig-racing-1-a-race.jpg)
-- [The run home in every style](../mockups/pig-racing-2-styles.jpg)
-- [Eight players on the smallest phone](../mockups/pig-racing-3-eight-players.jpg)
-- [Two players](../mockups/pig-racing-4-two-players.jpg)
-- [The game list and the winner in every style](../mockups/pig-racing-5-covers.jpg)
+- [One race, start to finish](../mockups/hot-to-trot-1-a-race.jpg)
+- [The run home in every style](../mockups/hot-to-trot-2-styles.jpg)
+- [Eight players on the smallest phone](../mockups/hot-to-trot-3-eight-players.jpg)
+- [Two players](../mockups/hot-to-trot-4-two-players.jpg)
+- [The game list and the winner in every style](../mockups/hot-to-trot-5-covers.jpg)
 
-`node docs/mockups/pig-racing-mockups.mjs` draws them again and checks 1,848 combinations: 11 moments, 2 to 8 players, six styles, at 375x553, 390x664, 390x844 and 486x886. All fit without scrolling, and every button is at least 44px. It draws Neon in its still version. The winner's screen is the shared one, which scrolls.
+`node docs/mockups/hot-to-trot-mockups.mjs` draws them again and checks 1,848 combinations: 11 moments, 2 to 8 players, six styles, at 375x553, 390x664, 390x844 and 486x886. All fit without scrolling, and every button is at least 44px. It draws Neon in its still version. The winner's screen is the shared one, which scrolls.
 
 ## How it's built
 

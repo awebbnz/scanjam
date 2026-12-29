@@ -13,7 +13,7 @@ const { isTheme, themeFor } = await import('../src/themes.js');
 const PARTS = ['settings', 'tag', 'create', 'act', 'skip', 'remove', 'waitingOn', 'visible', 'deadline', 'art', 'view', 'guide'];
 const everyone = Array.from({ length: MAX_PLAYERS }, (_, i) => `p${i + 1}`);
 
-it('lists the sample game only when asked', () => expect(Object.keys(games)).toEqual(['hogwash', 'one-more-round', 'spoof', 'pig-racing', 'sample']));
+it('lists the sample game only when asked', () => expect(Object.keys(games)).toEqual(['hogwash', 'one-more-round', 'spoof', 'hot-to-trot', 'sample']));
 
 describe.each(Object.values(games))('$name', (game) => {
   const start = (n = game.min, mode = game.modes[0].id, length = 'medium') => game.create(everyone.slice(0, n), { mode, length, first: 0 });
@@ -93,8 +93,8 @@ describe('styles', () => {
     expect(themeFor('pub', games.hogwash)).toBe('pub');
     expect(themeFor('cards', games.spoof)).toBe('cards');
     expect(themeFor('cards', games.sample)).toBe('plain');
-    for (const id of ['hogwash', 'one-more-round', 'spoof', 'pig-racing']) expect(themeFor('wall', games[id])).toBe('wall');
-    for (const id of ['hogwash', 'one-more-round', 'spoof', 'pig-racing']) expect(themeFor('neon', games[id])).toBe('neon');
+    for (const id of ['hogwash', 'one-more-round', 'spoof', 'hot-to-trot']) expect(themeFor('wall', games[id])).toBe('wall');
+    for (const id of ['hogwash', 'one-more-round', 'spoof', 'hot-to-trot']) expect(themeFor('neon', games[id])).toBe('neon');
     for (const id of ['wall', 'neon']) expect(themeFor(id, games.sample)).toBe('plain');
   });
 });

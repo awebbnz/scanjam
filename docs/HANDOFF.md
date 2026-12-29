@@ -14,7 +14,7 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 - Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round** and **Spoof**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
 - **Also next**: play Spoof and One More Round on real phones (see [Next](#next)).
-- **Pig Racing** is built in all six styles, to rules the owner agreed on 28 December 2026. See [its page](games/pig-racing.md). It's on the branch `claude/pig-racing` until the owner says to publish it.
+- **Hot to Trot** is built in all six styles, to rules the owner agreed on 28 December 2026. See [its page](games/hot-to-trot.md). It's on the branch `claude/pig-racing` until the owner says to publish it.
 - **No style is waiting to be built.** Neon was published before it had been tried on a real phone, so do that first. See [styles/neon.md](styles/neon.md).
 
 ## How it fits together
@@ -86,7 +86,7 @@ Add a part to the kit when a second game needs it, not before. Still inside Hogw
 3. List it in `src/games/index.js`. The full contract is written there.
 4. Run `npm test`. `test/games.test.js` checks it automatically: every part exists, every group size and length works, junk from other phones is ignored, it can always be moved on, and it uses only shared parts.
 5. Add tests for its rules in `test/`, and one full game in `e2e/play.spec.js`.
-6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs, `scripts/simulate-one-more-round.mjs` for choices made in secret, `scripts/simulate-spoof.mjs` for guesses made in turn, and `scripts/simulate-pig-racing.mjs` for prizes worked out from exact odds.
+6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs, `scripts/simulate-one-more-round.mjs` for choices made in secret, `scripts/simulate-spoof.mjs` for guesses made in turn, and `scripts/simulate-hot-to-trot.mjs` for prizes worked out from exact odds.
 7. Check its screens at 375x553, 390x664, 390x844 and 486x886 in every style it supports.
 
 **The sample game**, Lone Wolf, is a template and a test. It never reaches the live site. To see it, run `npm run dev` and add `?sample` to the address. It supports only Plain, to exercise a game that lacks the pub's style.
@@ -113,7 +113,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 - The phone check, on a browser that really is too old. It has only been tested by removing a feature from a current one.
 - Connections between different networks over a long evening. The free relays promise no uptime.
 - Spoof with real people: the time limits, how fast the cups lift, and whether it feels like more than luck.
-- Pig Racing with real people: whether a race feels too slow or too quick at 0.75 seconds a move, whether 15 seconds is enough for each choice, and whether so much luck stays fun over seven races. On a real phone: whether the pigs move smoothly, above all in Neon.
+- Hot to Trot with real people: whether a race feels too slow or too quick at 0.75 seconds a move, whether 15 seconds is enough for each choice, and whether so much luck stays fun over seven races. On a real phone: whether the pigs move smoothly, above all in Neon.
 - One More Round with real people: whether 15 seconds is enough to pick, 5 is enough to read the reveal, and the calls get used.
 - Version 2 of Pub board game on any real phone: smoothness, whether the QR code scans from the screen, and how the tinted leather looks on an older one. A computer reads the code from a picture of the lobby at all four sizes.
 - Deck of cards on a real, older phone: whether the rules scroll smoothly, and whether the QR code scans from the screen. A computer reads the code from a picture of the lobby at all three sizes.
@@ -127,7 +127,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 1. **Try Deck of cards on a real phone**: scan the lobby's QR code, and scroll the rules on an older one. Do the same for version 2 of Pub board game.
 2. **Try version 2 of Pop art on a real phone**, an iPhone and an Android if possible: the turning rays, scrolling and the lobby's QR code. Do the same for Wallpaper, and see how long its pictures take on a slow connection. Try Neon on an older phone and a newer one, then set `SLOW_MS` in `src/ui/backdrop.js` from what they show.
 3. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
-4. **Play Pig Racing on real phones**, in a big group if possible. What to watch for is on [its page](games/pig-racing.md).
+4. **Play Hot to Trot on real phones**, in a big group if possible. What to watch for is on [its page](games/hot-to-trot.md).
 5. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
 
 ### Reusing what's there
@@ -139,7 +139,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 | Taking turns to guess, each number only once | `src/games/spoof/` (`.numbers`) | Closest Wins |
 | Pigs in six poses and two colours, in every style | `src/art/pigs.js` | Any game with pigs |
 | The same pigs facing right, in numbered racing cloths | `src/art/racers.js` | Any race |
-| A result decided at once by the host, then played out step by step on each phone | `play()` in `src/games/pig-racing/view.js`, `lift()` in Spoof's | Anything with a slow reveal |
+| A result decided at once by the host, then played out step by step on each phone | `play()` in `src/games/hot-to-trot/view.js`, `lift()` in Spoof's | Anything with a slow reveal |
 | Cards with ten pictures, and a card back | `src/art/pub-cards.js` | Any card game |
 | Secret picks against a clock, with the reveal once everyone's in | `src/games/one-more-round/rules.js` (`picks`, `visible`, `deadline`) | Closest Wins, Most Likely To |
 | Bets with a time limit | `src/games/hogwash/rules.js` (Pork Scratchings) | Liar's Dice |
@@ -148,13 +148,13 @@ Dice haven't been drawn yet. Liar's Dice would need them in each style.
 
 ## Games to consider
 
-Suggested on 27 December 2026, ranked by how well they fit: one decision per turn, secrets kept on each phone, and a big shared reveal. How fun they are is untested until people play. One More Round, Spoof and Pig Racing are built. The rest are only ideas.
+Suggested on 27 December 2026, ranked by how well they fit: one decision per turn, secrets kept on each phone, and a big shared reveal. How fun they are is untested until people play. One More Round, Spoof and Hot to Trot are built. The rest are only ideas.
 
 | Game | How it works | What keeps everyone involved | Notes |
 |---|---|---|---|
 | **1. One More Round** (push your luck) | Everyone secretly picks: stay for one more, or go home with their coins | Everyone decides at once, so nobody waits | Built |
 | **2. Spoof** (traditional pub game) | Everyone hides 0 to 3 coins, then takes turns guessing the total. The exact or closest guess wins | Every guess gives away a clue. Rounds take about a minute | Built |
-| **3. Pig Racing** | Back a pig, then watch the race one move at a time. Switch or double your bet at halfway | Everyone watches the same race | Built |
+| **3. Hot to Trot** | Back a pig, then watch the race one move at a time. Switch or double your bet at halfway | Everyone watches the same race | Built |
 | **4. Liar's Dice** (traditional) | Roll hidden dice, then take turns raising a bid such as "five 4s", or call the last player a liar | Anyone could be caught next. Players who are out can bet on who's lying | Keep it short, because people get knocked out |
 | **5. Closest Wins** | Everyone guesses a number, such as "how many pubs are in the UK?", then bets on whose guess is closest | You can win without knowing the answer | Needs a good supply of checked questions. Wits & Wagers is a published game like this, so use our own name, wording and art |
 | **6. Most Likely To** | Everyone votes on which friend fits a prompt, and scores for matching the majority | It's about the people in the room | Suits friends better than strangers. Prompts need care |

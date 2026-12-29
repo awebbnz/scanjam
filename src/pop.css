@@ -165,7 +165,7 @@
   .sofar { font-size: 52px; color: var(--red); text-shadow: 2.5px 2.5px 0 var(--ink); }
   .reads button { background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 0; box-shadow: 3px 3px 0 var(--ink); font-size: 28px; } .reads [aria-pressed=true] { background: var(--yellow); }
 
-  /* Pig Racing */
+  /* Hot to Trot */
   .pigrace { --turf: #9be15d; --rail: 3px solid #111; --mark: #f0242e; } .run { border-radius: 0; } .pigrace .whosin small { display: block; } .lane .who b { font-size: 21px; }
 
   /* ---- big pictures, and the winner ---- */

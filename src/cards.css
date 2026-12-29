@@ -140,7 +140,7 @@
   .reads button { background: var(--linen), #fffdf5; border-radius: 6px; box-shadow: 0 0 0 1px #6b5b3f, 0 2px 0 #c4b592, 0 3px 4px #0004; } .reads button:nth-child(odd) { color: var(--red); } .reads [aria-pressed=true], .reads button[aria-pressed=true]:nth-child(odd) { background: var(--ink); color: var(--gold); box-shadow: inset 0 0 0 2.5px var(--ink), inset 0 0 0 3.7px var(--gold), 0 4px 5px #0006; }
   .cups .plus { background: var(--red); color: var(--cream); border-radius: 5px; font-size: 17px; } .sofar { color: var(--red); }
 
-  /* Pig Racing */
+  /* Hot to Trot */
   .pigrace { --turf: #dcead0; --rail: 1.5px solid #1b1a17; --mark: #c4161c; } .pigrace .board { padding: 18px 20px; } .pigrace .board::before, .pigrace .board::after { display: none; } .pigrace .backers .mini { width: 18px; height: 24px; }
   .pigrace .actions.pair:has(:nth-child(3)) { gap: 18px; padding-inline: 4px; } .pigrace .actions.pair:has(:nth-child(3)) .btn { font-size: 20px; }
 

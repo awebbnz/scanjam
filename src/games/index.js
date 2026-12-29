@@ -26,11 +26,11 @@
 //   guide(mode, settings)                the rules, on every phone before the start and under ?
 import { hogwash } from './hogwash/index.js';
 import { oneMoreRound } from './one-more-round/index.js';
-import { pigRacing } from './pig-racing/index.js';
+import { hotToTrot } from './hot-to-trot/index.js';
 import { sample } from './sample/index.js';
 import { spoof } from './spoof/index.js';
 
 // The sample is a template and a test of the launcher. Add ?sample to the address in `npm run dev`.
 const withSample = import.meta.env?.DEV && globalThis.location?.search === '?sample';
 
-export const games = Object.fromEntries([hogwash, oneMoreRound, spoof, pigRacing, ...(withSample ? [sample] : [])].map((game) => [game.id, game]));
+export const games = Object.fromEntries([hogwash, oneMoreRound, spoof, hotToTrot, ...(withSample ? [sample] : [])].map((game) => [game.id, game]));

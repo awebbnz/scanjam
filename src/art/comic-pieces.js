@@ -53,7 +53,7 @@ const bubbles = `<g fill="#fff" stroke="${INK}" stroke-width="3.500"><path d="M3
 const flying = [[178, 52], [30, 40]].map(([x, y]) => { const s = x > 100 ? -1 : 1; return line(`M${x + 26 * s} ${y + 26}L${x + 10 * s} ${y + 11}M${x + 14 * s} ${y + 32}L${x + 3 * s} ${y + 17}`, INK, 3) + money(x, y, 13); }).join('');
 const COVERS = {
   hogwash: () => comicPig('feet', 'pink', ''),
-  'pig-racing': () => raceCover(),
+  'hot-to-trot': () => raceCover(),
   'one-more-round': () => cover(inked([
     [path('M58 30H142L131 130H69Z', '#bfeeff'), '', null],
     [path('M61 48H139L130 126H70Z', '#ffb400'), path('M72 62L77 114H85L81 62Z', '#fff'), 'comic-amber'],

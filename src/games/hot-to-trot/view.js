@@ -6,7 +6,7 @@ import { badge, calm, clock, coach, countdownChoice, gameBar, hangingSign, headi
 import { after, asleep, BACK_MS, COST, costOf, deciding, HALF_MS, LAST, leadIn, MOVE_MS, pays, PIGS, START_COINS, TRACK, upNext } from './rules.js';
 import './style.css';
 
-const NAME = 'Pig Racing';
+const NAME = 'Hot to Trot';
 
 // What only this phone knows.
 let picked = null; // the pig about to be backed or switched to: { beat, pig }. pig is null until one is tapped
