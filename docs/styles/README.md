@@ -30,6 +30,7 @@ All six styles are live, so the code that drew their mock-ups is gone. The appro
 - **Shared play**: `.bar`, `.whosin`, `.board`, `.coach`, `.clock`, `.btn` (plain, light, red, tall, disabled, pressed), `.actions`, `.ranks`, `.crowd`, `.plaque`, `.sign`, `.splash`, keyboard focus.
 - **Hogwash**: `.scores`, `.pigs`, `.headline`, `.bet`, `.choices`, `.pot`, `.combos`, `.results`.
 - **One More Round**: `.pubcard` (front, warning, back), `.spaces`, `.stash`, `.tickets`, `.mats`, `.mat`, `.deal`, `.fan`.
+- **Pig Racing**: `.lanes`, `.run` and its marks, `.racer`, `.hop`, `.place`, `.backers`, and three buttons side by side.
 - **Spoof**: `.numbers` (free, `.said`, `.cant`, chosen), `.hides`, `.reads`, `.cups`, `.readit`, `.sofar`.
 
 `src/pub.css` and `src/cards.css` cover all of these. Use them as the checklist, rule by rule.
@@ -68,7 +69,7 @@ These are for a new style. A version 2 keeps its id and its place in each game, 
 
 ## Done when
 
-- All three games are playable in it from lobby to winner, with 2 and with 8 players and long names.
+- Every game is playable in it from lobby to winner, with 2 and with 8 players and long names.
 - Every screen has been looked at in 375x553, 390x664 and 390x844, with no sideways scrolling and no cut text.
 - Text is at least 15px, with contrast of at least 4.5 to 1 (3 to 1 at 24px and over). Buttons are at least 44px.
 - The QR code scans from a real phone's screen.

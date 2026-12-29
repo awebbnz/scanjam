@@ -90,6 +90,29 @@ function paintPig(c, r, x, y, s, flip = false) {
   c.strokeStyle = '#8a4a4a'; c.lineWidth = 1.6; c.globalAlpha = 0.65; c.stroke(new Path2D(PIG.lines)); c.stroke(new Path2D(PIG.ear)); c.globalAlpha = 1;
   c.fillStyle = '#2b1a1a'; c.beginPath(); c.ellipse(46, 62, 3.4, 3, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(45, 60.8, 1.1, 0, 7); c.fill(); c.restore();
 }
+const CLOTH = 'M66 38C84 31 107 31 125 38C131 62 131 88 126 113C107 119 84 119 65 113C61 88 61 62 66 38Z';
+/** The same pig facing the other way, in a racing cloth with a 1 on it. */
+function paintRacer(c, r, x, y, s) {
+  paintPig(c, r, x, y, s, true);
+  c.save(); c.translate(x, y); c.scale(s, s); c.translate(-100, -75);
+  paint(c, r, CLOTH, [60, 30, 72, 92], '#e9dcc0', ['#fffaf0', '#fbf1dc', '#efe2c6', '#d5c19c', '#b89f78'], (u, v) => 1.5 + (u - 0.5) * 0.5, 9, 170, 0.45);
+  c.strokeStyle = '#2b1c18'; c.lineJoin = c.lineCap = 'round'; c.lineWidth = 3; c.stroke(new Path2D(CLOTH)); c.lineWidth = 8; c.stroke(new Path2D('M84 60L98 50V98M84 98H112')); c.restore();
+}
+/** Three round leaves with a pale mark across each, as on lucky clover. */
+function clover(c, r, a, s, p) {
+  for (const d of [-1.9, 0, 1.9]) { c.save(); c.rotate(a + d); c.scale(s, s); leaf(c, r, 0, 0, 0, 25, 25, p); c.strokeStyle = p.glow; c.globalAlpha = 0.75; c.lineWidth = 1.8; c.beginPath(); c.moveTo(12, -8); c.quadraticCurveTo(18, 0, 12, 8); c.stroke(); c.restore(); }
+}
+/** A clover flower: a ball of small petals. */
+function blossom(c, r, s) {
+  c.save(); c.scale(s, s); for (const [n, length] of [[15, 19], [11, 14], [7, 9]]) for (let i = 0; i < n; i++) leaf(c, r, 0, 0, i * 6.283 / n + n, length, 6, { dark: '#a44a55', mid: '#c9727a', light: '#e5a3a0', glow: '#fde3d6' }); c.restore();
+}
+/** A winner's rosette: a pleated ribbon with two tails. */
+function rosette(c, r, s) {
+  c.save(); c.scale(s, s);
+  for (const d of [0.32, -0.32]) { c.save(); c.rotate(d); paint(c, r, 'M-8 8H8V52L0 45L-8 52Z', [-8, 8, 16, 44], '#9c3428', ['#d9694f', '#b8452f', '#7d2620'], 1.57, 8, 40, 0.5); c.restore(); }
+  for (let i = 0; i < 16; i++) { c.save(); c.rotate(i * 0.3927); paint(c, r, 'M0 0L24 -5.500Q27 0 24 5.500Z', [0, -6, 26, 12], '#a83a2c', ['#e58468', '#c4523c', '#7d2620'], 0, 7, 14, 0.5); c.restore(); }
+  paint(c, r, 'M-12 0a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z', [-12, -12, 24, 24], '#ecd9ae', ['#fff8e4', '#f0dfb6', '#c4a263'], 0.4, 6, 40, 0.5); c.strokeStyle = '#7d5a20'; c.lineWidth = 1.2; c.stroke(new Path2D('M-12 0a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z')); c.restore();
+}
 function magpie(c, r, x, y, s, flip) {
   c.save(); c.translate(x, y); c.scale(flip ? -s : s, s);
   paint(c, r, 'M-20 8C-50 22-84 44-104 66C-98 72-88 70-80 64C-56 50-26 36-4 24Z', [-104, 5, 104, 66], '#12202e', ['#1e4a63', '#123b4a', '#0d1a26', '#2b6b74'], 2.6, 10, 90, 0.6);
@@ -105,6 +128,13 @@ function coin(c, r, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); const
 
 const W = 390, H = 560;
 const PAPERS = {
+  // Pig Racing: clover, rosettes and pigs in racing cloths, on straw.
+  clover: { ground: '#ecd6a2', draw(add) {
+    const r = seeded(83), P = { dark: '#5a7a3a', mid: '#7a9850', light: '#a9bd74', glow: '#e6ecb8' }, Q = { dark: '#7c8a45', mid: '#9ca75c', light: '#c3c883', glow: '#f1efc4' };
+    vines(add, r, [[78, 28, 0.5], [272, 30, 3.4]], ['#7a7a3c', '#b9b56a'], (x, y, a, i) => { const p = r() < 0.6 ? P : Q; add(x, y, (c, q) => (i % 4 === 1 ? blossom(c, q, 1) : clover(c, q, a, 0.95 + q() * 0.25, p))); });
+    add(176, 165, (c, q) => paintRacer(c, q, 0, 0, 0.72)); add(356, 440, (c, q) => paintRacer(c, q, 0, 0, 0.72));
+    for (const [x, y] of [[352, 170], [170, 420]]) add(x, y, (c, q) => rosette(c, q, 0.95));
+  } },
   // Everywhere outside a game: willow and small flowers, in two greens on cream.
   willow: { ground: '#f1ead7', draw(add) {
     const r = seeded(41), placed = [], flow = (x, y) => Math.sin((2 * Math.PI * x) / W + 1) * 0.9 + Math.sin((2 * Math.PI * y) / H * 2) * 0.8 - 1.1;
@@ -157,13 +187,14 @@ export function wallpaper(name) {
 /** One painted picture on its own, for a frame. */
 export function painting(name, w, h, zoom = 1) {
   const canvas = Object.assign(document.createElement('canvas'), { width: w * 3, height: h * 3 }), c = canvas.getContext('2d'), r = seeded(77); c.scale(3, 3);
-  const g = c.createRadialGradient(w * 0.4, h * 0.3, 5, w / 2, h / 2, w * 0.75), [a, b] = { pig: ['#c9b58c', '#4f4a33'], pint: ['#6d6a48', '#1b2a22'], cup: ['#7d8f94', '#1c2b3a'] }[name];
+  const g = c.createRadialGradient(w * 0.4, h * 0.3, 5, w / 2, h / 2, w * 0.75), [a, b] = { pig: ['#c9b58c', '#4f4a33'], pint: ['#6d6a48', '#1b2a22'], cup: ['#7d8f94', '#1c2b3a'], racer: ['#b4bd86', '#35492f'] }[name];
   g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, w, h);
   for (let i = 0; i < w * h / 45; i++) { const x = r() * w, y = r() * h, t = Math.hypot(x / w - 0.4, y / h - 0.3) + (r() - 0.5) * 0.2, k = r() * 6.3; brush(c, r, [x, y], [x + Math.cos(k) * 6, y + Math.sin(k) * 6], [x + Math.cos(k) * 13, y + Math.sin(k) * 13], 5, mix(a, b, Math.max(0, Math.min(1, t * 1.2))), 0.4); }
   for (let i = 0; i < w / 2; i++) { const x = r() * w; brush(c, r, [x, h * 0.86 + r() * h * 0.14], [x + 12, h * 0.9], [x + 26, h * 0.88 + r() * h * 0.1], 5, r() < 0.5 ? '#5b3f25' : '#7a5a35', 0.5); }
   c.translate(w / 2, h * 0.54); c.scale(zoom, zoom);
   c.fillStyle = '#120a04'; c.globalAlpha = 0.35; c.beginPath(); c.ellipse(4, 52, 78, 9, 0, 0, 7); c.fill(); c.globalAlpha = 1;
   if (name === 'pig') paintPig(c, r, 0, 0, 1);
+  else if (name === 'racer') paintRacer(c, r, 0, 0, 1);
   else { c.translate(-100, -75);
     if (name === 'pint') {
       paint(c, r, PINT.beer, [58, 46, 84, 84], '#b06d1c', ['#ffd67a', '#e9a83c', '#c57f22', '#8a4d14'], 1.55, 10, 150, 0.5); c.save(); c.clip(new Path2D(PINT.beer)); for (let i = 0; i < 8; i++) brush(c, r, [70 + i, 54], [73, 90], [77 + i * 0.6, 124], 3, '#fff1c4', 0.4); for (let i = 0; i < 9; i++) brush(c, r, [126 + i, 54], [124 + i, 90], [120 + i * 0.6, 124], 3, '#5a2c0a', 0.4); c.restore();

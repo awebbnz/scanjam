@@ -6,10 +6,10 @@ import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
 
 const IMAGES = { // what to paint, what with, and the quality
-  ...Object.fromEntries(['willow', 'oak', 'hops', 'honesty'].map((name) => [name, ['wallpaper', [name], 0.72]])),
-  ...Object.fromEntries(['oak', 'hops', 'honesty'].map((name) => [`strip-${name}`, ['strip', [name], 0.8]])),
-  'portrait-hogwash': ['painting', ['pig', 210, 178, 0.98], 0.85], 'portrait-one-more-round': ['painting', ['pint', 210, 178, 1.05], 0.85], 'portrait-spoof': ['painting', ['cup', 210, 178, 1.05], 0.85],
-  'cover-hogwash': ['painting', ['pig', 130, 130, 0.62], 0.8], 'cover-one-more-round': ['painting', ['pint', 130, 130, 0.78], 0.8], 'cover-spoof': ['painting', ['cup', 130, 130, 0.78], 0.8],
+  ...Object.fromEntries(['willow', 'oak', 'hops', 'honesty', 'clover'].map((name) => [name, ['wallpaper', [name], 0.72]])),
+  ...Object.fromEntries(['oak', 'hops', 'honesty', 'clover'].map((name) => [`strip-${name}`, ['strip', [name], 0.8]])),
+  'portrait-hogwash': ['painting', ['pig', 210, 178, 0.98], 0.85], 'portrait-one-more-round': ['painting', ['pint', 210, 178, 1.05], 0.85], 'portrait-spoof': ['painting', ['cup', 210, 178, 1.05], 0.85], 'portrait-pig-racing': ['painting', ['racer', 210, 178, 0.98], 0.85],
+  'cover-hogwash': ['painting', ['pig', 130, 130, 0.62], 0.8], 'cover-one-more-round': ['painting', ['pint', 130, 130, 0.78], 0.8], 'cover-spoof': ['painting', ['cup', 130, 130, 0.78], 0.8], 'cover-pig-racing': ['painting', ['racer', 130, 130, 0.62], 0.8],
   grain: ['canvasGrain', [], 0.3], brush: ['brushMarks', [], 0.3], pigs: ['pigs', [], 0.8], cards: ['cards', [], 0.78], pieces: ['pieces', [], 0.75],
 };
 const only = process.argv[2]?.split(',');

@@ -1,19 +1,21 @@
 # Pig Racing
 
-Status: **proposed**, 28 December 2026. The rules, numbers and mock-ups are waiting for the owner to agree them. Nothing is built.
+Status: **built** in all six styles, 28 December 2026. Not yet played by real people or on real phones.
 
 ## In one sentence
 
 Back a pig, watch it race, then at halfway stick with it, double your prize or switch pigs.
 
-## Decisions for the owner
+## Decisions
 
-| # | Decision | Proposed | Instead of |
+The owner agreed these on 28 December 2026.
+
+| # | Decision | Chosen | Instead of |
 |---|---|---|---|
 | 1 | Telling the pigs apart | Black and cream cloths with a number and a pattern, on the pigs we already have | Four new pig colours, which would clash with the players' colours and need new art in every style |
 | 2 | How many pigs race | 4 | 5. A bet then pays nothing 56% of the time instead of 45%, and the lanes get smaller |
 | 3 | What a bet costs | Backing a pig is free. Only doubling or switching costs coins | Betting your own coins on every race, where someone can run out |
-| 4 | Ways back | In last place, any choice at halfway is free, and the last race pays triple | No free choice. Someone in last place before the last race then wins about 5% of 5-player games, not 19% |
+| 4 | Ways back | In last place, any choice at halfway is free, and the last race pays triple | No free choice. Someone in last place before the last race then wins about 5% of 5-player games, not 20% |
 
 ## Rules
 
@@ -35,7 +37,7 @@ Details:
 - **After halfway**, a pig's new price depends on where all four are. The further ahead it is, the less it pays.
 - **Not enough coins?** Pay what you have. Nobody goes below 0.
 - **The last race** triples every prize and every price.
-- **Level at the end**: each leader is given a pig at random, all four start level, and the first home wins. If two leaders share the winning pig, or nobody has it, they race again.
+- **Level at the end**: each leader is given a pig at random, all four start level, and the first home wins. If more than one leader has the winning pig, those leaders race again. If nobody has it, they all do.
 - **Several people can back the same pig.** Each is paid in full.
 
 ## While you wait
@@ -73,7 +75,7 @@ The number of players doesn't change it, because everyone chooses at once. The g
 
 ## Balance
 
-From `node scripts/simulate-pig-racing.mjs 8000`. The odds behind the prizes are worked out exactly. The simulated players are guesses at how people behave, so the rest checks that nothing is badly wrong. It isn't a forecast.
+From `node scripts/simulate-pig-racing.mjs 5000`, which plays the real rules. The odds behind the prizes are worked out exactly. The simulated players are guesses at how people behave, so the rest checks that nothing is badly wrong. It isn't a forecast.
 
 **The prizes are even.** Any pig wins an average bet 6.0 to 6.4 coins, so there's no best one to back. The favourite is highest, because prizes are rounded to even numbers.
 
@@ -89,19 +91,19 @@ From `node scripts/simulate-pig-racing.mjs 8000`. The odds behind the prizes are
 | Habit | 2 players | 5 players | 8 players |
 |---|---|---|---|
 | An even share | 50% | 20% | 13% |
-| Always stick | 30% to 36% | 9% to 10% | 5% to 6% |
-| Always double | 37% to 51% | 21% to 22% | 13% to 16% |
-| Always move to the leading pig | 35% | 3% | 1% |
-| Choose at random | 35% | 12% | 7% |
+| Always stick | 31% to 36% | 9% to 10% | 5% |
+| Always double | 37% to 50% | 20% to 22% | 12% to 16% |
+| Always move to the leading pig | 35% | 4% | 1% |
+| Choose at random | 36% | 12% | 8% |
 | Perfect judgement | 51% | 22% | 14% |
 
 **Games stay open.** Everyone weighing up their choices, at The usual:
 
 | | 2 players | 3 players | 5 players | 8 players |
 |---|---|---|---|---|
-| Typical winning score | 112 | 118 | 125 | 131 |
-| Winner was in the lead before the last race | 58% | 50% | 44% | 41% |
-| Winner was in last place before the last race | 44% | 32% | 19% | 10% |
+| Typical winning score | 113 | 119 | 125 | 132 |
+| Winner was in the lead before the last race | 58% | 51% | 44% | 41% |
+| Winner was in last place before the last race | 44% | 31% | 20% | 11% |
 | Games level at the end | 1% | 2% | 2% | 2% |
 
 Level scores count for both the lead and last place, so those rows can overlap. With 5 players, a bet pays nothing 45% of the time, and the pig in front at halfway fails to win 44% of the time.
@@ -114,7 +116,7 @@ What it settled:
 To watch:
 
 - **It's mostly luck.** Thinking beats not thinking, but perfect judgement barely beats rough judgement.
-- **Always doubling does slightly better than its share with 8 players** (13% to 16%, against 13%). In a big group, a bold player is likelier to come out on top. Raising the price to 9 trimmed it only slightly.
+- **Always doubling does slightly better than its share with 8 players** (12% to 16%, against 13%). In a big group, a bold player is likelier to come out on top. Raising the price to 9 trimmed it only slightly.
 
 ## Telling the pigs apart
 
@@ -122,24 +124,33 @@ There are two colours of pig, and every colour already belongs to a player. So t
 
 It's one drawing laid over the pigs we have, so it works in all six styles with no new pig art.
 
-## Mock-ups
+## Pictures
 
-Drawn with the app's real stylesheets, pigs and prices. They don't move and can't be played.
+Drawn by the real game, with made-up races.
 
 - [One race, start to finish](../mockups/pig-racing-1-a-race.jpg)
-- [Halfway in every style](../mockups/pig-racing-2-styles.jpg)
+- [The run home in every style](../mockups/pig-racing-2-styles.jpg)
 - [Eight players on the smallest phone](../mockups/pig-racing-3-eight-players.jpg)
 - [Two players](../mockups/pig-racing-4-two-players.jpg)
+- [The game list and the winner in every style](../mockups/pig-racing-5-covers.jpg)
 
-`node docs/mockups/pig-racing-mockups.mjs` draws them again and checks 1,008 combinations: six moments, 2 to 8 players, six styles, at 375x553, 390x664, 390x844 and 486x886. All fit without scrolling, and every button is at least 44px. Neon was drawn in its still version. The winner's screen is the shared one, which scrolls.
+`node docs/mockups/pig-racing-mockups.mjs` draws them again and checks 1,848 combinations: 11 moments, 2 to 8 players, six styles, at 375x553, 390x664, 390x844 and 486x886. All fit without scrolling, and every button is at least 44px. It draws Neon in its still version. The winner's screen is the shared one, which scrolls.
 
-## If it's agreed: notes for building
+## How it's built
 
-- **One leg at a time.** The host decides a whole leg once the choices are in, sends it, and each phone plays it out. That's like Spoof's cups: one message a leg, not one a move, so a slow connection doesn't make the race stutter. A phone opened late goes to the end of the leg.
-- **The odds** are in `scripts/pig-racing-odds.js`, and took under 10 thousandths of a second here. A phone will be slower, and it runs once a leg. They'd move into the game's `rules.js`.
-- **Still to draw**: a cover for the game list in each style, its medal, wallpaper and neon sign. Wallpaper's mock-ups borrow Hogwash's oak.
+- **One leg at a time.** The host decides a whole leg once the choices are in and sends it, and each phone plays it out. It's one message a leg, not one a move, so a slow connection doesn't make the race stutter. A phone opened late goes to the end of the leg. Until the leg has played, the scores shown leave out the prizes.
+- **The time to choose starts after the race has been shown.** The deadline allows for every move, plus a short wait first to see who is on what: `leadIn()`, two moves' worth, and five before an extra race.
+- **The odds** are worked out in `rules.js`, and remembered once worked out.
 - **With less motion** turned on, pigs go straight to where each leg ends.
+- **The pigs and cloths** are in `src/art/racers.js`.
+
+## To find out when people play
+
+- Whether 0.75 seconds a move (`MOVE_MS`) feels right. The run home is about 22 moves, so it takes about 18 seconds.
+- Whether 15 seconds is enough for each choice.
+- Whether people understand that a pig further back pays more.
+- Whether anyone switches, and whether doubling every time feels too good.
 
 ## Game types
 
-One to begin with, as Spoof did.
+One to begin with, Classic, as Spoof did.

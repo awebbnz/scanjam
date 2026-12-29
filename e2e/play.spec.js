@@ -659,3 +659,87 @@ test('Spoof lifts the cups one by one, keeps coins secret until then, and surviv
   await expect(mia.getByText('Sam is spot on: +5')).toBeVisible(); // no lifting them again
   for (const p of [host, mia]) expect(p.errors).toEqual([]);
 });
+
+const startPigs = async (host, style) => {
+  if (style) {
+    await host.getByRole('button', { name: 'Style' }).click();
+    await host.getByRole('radio', { name: style }).click();
+    await host.getByRole('button', { name: 'Done' }).click();
+  }
+  await host.getByRole('button', { name: 'Choose a game' }).click();
+  await host.getByRole('button', { name: 'Choose Pig Racing' }).click();
+  await expect(host.getByText('Pigs with a head start')).toBeVisible(); // one type, so straight to the rules
+  await host.getByRole('button', { name: 'Start the game' }).click();
+};
+
+for (const style of ['Pop art', 'Pub board game', 'Deck of cards', 'Wallpaper', 'Neon', 'Plain']) test(`three phones play a whole game of Pig Racing in ${style}`, async ({ browser }) => {
+  test.setTimeout(120_000);
+  const all = await Promise.all([phone(browser), phone(browser, { viewport: { width: 375, height: 553 } }), phone(browser)]);
+  const [host, mia, tom] = all;
+  const link = await openRoom(host);
+  await join(mia, link, 'Mia');
+  await join(tom, link, 'Tom');
+  await host.getByRole('button', { name: 'Shorter' }).click(); // four races
+  await startPigs(host, style);
+  await expect(mia.getByText('Race 1 of 4')).toBeVisible();
+
+  const tap = (button) => button.click({ timeout: 1000 }).catch(() => {}); // it can go as we reach for it
+  const over = host.getByRole('button', { name: 'Play again' });
+  const deadline = Date.now() + 100_000;
+  const did = { back: 0, Stick: 0, Double: 0, Switch: 0 };
+  for (let i = 0; !(await over.isVisible()) && Date.now() < deadline; i++) {
+    for (const [j, p] of all.entries()) {
+      const back = p.getByRole('button', { name: /^Back a pig/ }), next = p.getByRole('button', { name: /^(On to|See who won|Level!|Still level)/ });
+      const half = ['Stick', 'Double', 'Switch'][(i + j) % 3], stick = p.getByRole('button', { name: /^Stick/ }), goBack = p.getByRole('button', { name: 'Go back' });
+      if (await back.isVisible()) { await tap(p.locator('.lane').nth((i + j) % 4)); await tap(p.getByRole('button', { name: /^Back \w+ ?Win/ })); did.back++; }
+      else if (await goBack.isVisible()) await tap(goBack); // time ran out on us last time round
+      else if (await stick.isVisible()) {
+        await tap(p.getByRole('button', { name: new RegExp(`^${half}`) }));
+        if (half === 'Switch') { await tap(p.locator('button.lane').nth(i % 3)); await tap(p.locator('.actions .btn').last()); }
+        did[half]++;
+      } else if (await next.isVisible()) await tap(next);
+      expect(await noSideScroll(p)).toBe(true);
+    }
+  }
+  for (const times of Object.values(did)) expect(times).toBeGreaterThan(0);
+  for (const p of all) await expect(p.getByText(/wins?!/)).toBeVisible();
+  expect(new Set(await Promise.all(all.map((p) => p.locator('.ranks').innerText()))).size).toBe(1);
+  await over.click();
+  await expect(mia.getByText('Race 1 of 4')).toBeVisible();
+  for (const p of all) expect(p.errors).toEqual([]);
+});
+
+test('Pig Racing plays the race out, keeps choices secret, and survives a reload', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const [host, mia] = await Promise.all([phone(browser, { reducedMotion: 'no-preference' }), phone(browser)]);
+  await join(mia, await openRoom(host), 'Mia');
+  await startPigs(host);
+  const done = host.getByRole('button', { name: 'Back a pig' });
+  await expect(done).toBeDisabled();
+  await host.getByRole('button', { name: 'Gravy' }).click();
+  await host.getByRole('button', { name: /^Back Gravy/ }).click();
+  await expect(host.getByText('You’re on Gravy')).toBeVisible();
+  await expect(mia.locator('.whosin li', { hasText: 'Sam' })).toContainText('Ready');
+  await expect(mia.locator('.backers i')).toHaveCount(0); // not which pig
+  await mia.reload();
+  await mia.getByRole('button', { name: 'Biscuit' }).click();
+  await mia.getByRole('button', { name: /^Back Biscuit/ }).click();
+  await expect(mia.getByText('Halfway! What now?')).toBeVisible(); // straight there, with less motion
+  await expect(host.locator('.run .hop')).toBeVisible();
+  await expect(host.locator('.backers i')).toHaveCount(2);
+  await expect(host.getByRole('button', { name: /^Stick/ })).toHaveCount(0);
+  await host.getByRole('button', { name: /^Double/ }).click({ timeout: 20_000 });
+  await expect(host.getByText('You doubled on Gravy')).toBeVisible();
+  await expect(mia.getByText('Double', { exact: true })).toHaveCount(0);
+  await mia.getByRole('button', { name: /^Switch/ }).click();
+  await mia.getByRole('button', { name: 'Go back' }).click();
+  await mia.getByRole('button', { name: /^Stick/ }).click();
+  await expect(host.getByText('Race 1: run home')).toBeVisible();
+  await expect(host.locator('.whosin li').first()).toContainText('2'); // doubling is paid, and the prize isn't given away
+  await expect(host.locator('.whosin li').first()).toContainText('Double');
+  const winner = await mia.locator('.sign h1').innerText();
+  await mia.reload();
+  await expect(mia.locator('.sign h1')).toHaveText(winner); // no running it again
+  await expect(host.locator('.sign h1')).toHaveText(winner, { timeout: 60_000 });
+  for (const p of [host, mia]) expect(p.errors).toEqual([]);
+});

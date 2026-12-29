@@ -75,7 +75,7 @@ WebGL2 is a new phone feature. Add it to the optional list in `src/baseline.js`,
 | Someone else's turn | Blue-violet `#7d8cff` | Pink `#ff3f8e` | Proposed, and dimmer |
 | Lost | Red `#ff3030` | Cold white `#dfe9ff` | Proposed. One tube has gone out |
 
-Text is `#dfe6ea`, with white for headings and lit words. Games have their own colour in the list: Hogwash `#ff4f9a`, One More Round `#35d6ff`, Spoof `#3dffb0`.
+Text is `#dfe6ea`, with white for headings and lit words. Games have their own colour in the list: Hogwash `#ff4f9a`, One More Round `#35d6ff`, Spoof `#3dffb0`, Pig Racing `#ffc23d`.
 
 ## Parts
 

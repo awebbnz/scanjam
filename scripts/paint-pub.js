@@ -58,8 +58,12 @@ export function brushed() {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const line = noise(x / 60, y / 1.2, W / 60, H / 1.2, 4) * 0.6 + noise(x / 20, y / 2.5, W / 20, H / 2.5, 6) * 0.4, age = fbm(x / 50, y / 45, W / 50, H / 45, 12, 4); image.data.set([...tone(0.64 + (line - 0.5) * 0.13 - smooth(0.55, 0.85, age) * 0.09), 255], (y * W + x) * 4); }
   c.putImageData(image, 0, 0); return canvas;
 }
+/** A drawing facing the other way, in a box 200 wide. */
+const mirror = (d) => d.replace(/([MLCQHV])([^A-Z]*)/g, (_, how, numbers) => { let i = 0; return how + numbers.replace(/-?[\d.]+/g, (n) => ((how === 'H' || (how !== 'V' && i++ % 2 === 0)) ? 200 - n : n)); });
+const CLOTH = 'M66 38C84 31 107 31 125 38C131 62 131 88 126 113C107 119 84 119 65 113C61 88 61 62 66 38Z';
 const SHAPES = {
   pig: { body: [PIG.body, PIG.ear], tail: PIG.tail, cut: [PIG.lines], eye: PIG.eye, at: [100, 74] },
+  racer: { body: [mirror(PIG.body), mirror(PIG.ear), CLOTH], tail: mirror(PIG.tail), cut: [mirror(PIG.lines), CLOTH, 'M84 60L98 50V98M84 98H112'], eye: [200 - PIG.eye[0], PIG.eye[1]], at: [100, 74] },
   pint: { body: [PINT.beer, PINT.glass, PINT.foam], cut: [PINT.lines, 'M66 36C72 30 78 34 78 38M98 30C104 24 112 28 112 34M124 38C130 32 138 36 136 40', 'M62 52C80 58 120 58 138 52'], at: [100, 72] },
   cup: { body: [CUP.body, CUP.rim], coins: CUP.coins, cut: ['M68 72H132M78 14 72 66'], at: [106, 66], move: [-8, 16] },
 };

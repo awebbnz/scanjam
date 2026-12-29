@@ -1,0 +1,52 @@
+/* Pig Racing's layout. Each style's own stylesheet adds its look, through these colours:
+   --turf is the track, --rail its edges, and --mark the outline round your pig. --pig is how wide a pig is, and the track is as long as what's left. */
+.pigrace { --pig: 62px; --turf: #ffffff24; --line: currentColor; --rail: 2px solid color-mix(in srgb, currentColor 45%, transparent); }
+.pigrace .board { gap: 7px; text-align: left; }
+.lanes { display: flex; flex-direction: column; gap: 7px; }
+.lane { display: block; width: 100%; padding: 0; text-align: left; color: inherit; border-radius: 10px; position: relative; font: inherit; }
+.lane .who { display: flex; align-items: center; gap: 6px; height: 23px; padding: 0 4px; font-size: 16px; line-height: 1; }
+.lane .who b { font: 18px/1 var(--display); }
+.lane .who > :last-child { margin-left: auto; white-space: nowrap; }
+.cloth { width: 17px; height: 21px; flex: none; overflow: visible; }
+.backers { display: flex; gap: 2px; } .pigrace .backers .dot { width: 21px; height: 21px; font-size: 12px; flex: none; margin: 0; }
+.lane[aria-pressed=true]::before, .lane.mine::before { content: ''; position: absolute; inset: -3px -4px; border: 3px solid var(--mark, #fff); border-radius: 9px; pointer-events: none; z-index: 2; }
+.lane.off { opacity: .55; }
+.place { display: block; font: 16px/1 var(--display); background: #fffaf0; color: #17120f; border-radius: 99px; padding: 1px 9px 2px; box-shadow: 0 0 0 2px #17120f; }
+
+.run { display: block; position: relative; --long: calc(100% - var(--pig) - 12px); height: calc(var(--pig) * .72); background: var(--turf); border-block: var(--rail); border-radius: 4px; }
+.run .marks { position: absolute; inset: auto 12px 0 var(--pig); height: 6px; opacity: .5; background: repeating-linear-gradient(90deg, var(--line) 0 1.5px, transparent 1.5px 5%); } /* one for every step, under the tip of the snout */
+.run .trough { position: absolute; inset-block: 0; left: calc(var(--pig) + var(--long) / 2); border-left: 3px dashed var(--line); opacity: .8; }
+.run .finish { position: absolute; inset-block: 0; right: 0; width: 12px; background: repeating-conic-gradient(#17120f 0 25%, #fffaf0 0 50%) 0 0 / 12px 12px; }
+.racer { display: block; } .racer > svg { display: block; overflow: visible; }
+.run .racer { position: absolute; bottom: -1px; width: var(--pig); left: calc(var(--long) * var(--at) / 20); z-index: 1; }
+.run.home .racer { margin-left: 12px; } /* over the line */
+.run .hop { position: absolute; z-index: 2; top: -3px; left: calc(var(--long) * var(--at) / 20 + var(--pig) + 3px); font: 25px/1 var(--display); background: #fffaf0; color: #17120f; border-radius: 99px; padding: 4px 9px 5px; box-shadow: 0 0 0 2px #17120f; }
+.run .hop.near { left: auto; right: calc(12px + var(--long) * (20 - var(--at)) / 20 + var(--pig) * .92); }
+.run .path { position: absolute; bottom: 6px; height: 4px; border-radius: 9px; background: repeating-linear-gradient(90deg, var(--line) 0 9px, transparent 9px 14px); left: calc(var(--long) * var(--from) / 20); width: calc(var(--long) * (var(--at) - var(--from)) / 20 + 8px); }
+
+.pigrace .actions.pair:has(:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.pigrace .actions.pair:has(:nth-child(3)) .btn { font-size: 25px; padding-inline: 2px; line-height: 1.05; }
+.pigrace .actions .btn small { font-size: 15px; } .pigrace .actions.pair .btn small { line-height: 1.1; }
+.pigrace .whosin small { white-space: nowrap; } .pigrace .whosin .up { font-weight: 900; }
+
+.racepig { width: 100%; } .how > li > .racer { width: 58px; } .how .cloth { width: 38px; height: 46px; } .pigs.solo .racer { width: min(230px, 58vw, 26vh); margin-inline: auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .run .racer { transition: left .42s cubic-bezier(.3, .1, .4, 1), margin .3s; }
+  .racer.go0 > svg { animation: trot0 .42s; } .racer.go1 > svg { animation: trot1 .42s; }
+}
+/* Two the same, so a pig that moves twice running starts again */
+@keyframes trot0 { 25%, 75% { transform: translateY(-7%) rotate(-5deg); } 50% { transform: none; } }
+@keyframes trot1 { 25%, 75% { transform: translateY(-7%) rotate(-5deg); } 50% { transform: none; } }
+
+@media (max-height: 700px) {
+  .pigrace { --pig: 56px; } .pigrace .board, .lanes { gap: 5px; } .lane .who { height: 21px; }
+  .pigrace .actions.pair:has(:nth-child(3)) .btn { font-size: 23px; }
+  .pigrace:has(.sign) { --pig: 48px; } .pigrace .sign { margin-top: 0; }
+}
+@media (max-height: 600px) {
+  .pigrace { --pig: 44px; } .pigrace .board, .lanes { gap: 3px; } .pigrace.screen { gap: 7px; padding-top: 2px; } .pigrace .lane .who { height: 20px; }
+  .pigrace .actions.pair:has(:nth-child(3)) .btn { padding-block: 2px; }
+  .pigrace:has(.sign) { --pig: 38px; } .pigrace:has(.sign) .lane .who { height: 19px; } .pigrace .sign h1 { font-size: 21px; padding-block: 5px; }
+}
+@media (min-height: 780px) { .pigrace { --pig: 78px; } .pigrace .lanes { gap: 11px; } }

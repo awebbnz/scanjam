@@ -165,6 +165,9 @@
   .sofar { font-size: 52px; color: var(--red); text-shadow: 2.5px 2.5px 0 var(--ink); }
   .reads button { background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 0; box-shadow: 3px 3px 0 var(--ink); font-size: 28px; } .reads [aria-pressed=true] { background: var(--yellow); }
 
+  /* Pig Racing */
+  .pigrace { --turf: #9be15d; --rail: 3px solid #111; --mark: #f0242e; } .run { border-radius: 0; } .pigrace .whosin small { display: block; } .lane .who b { font-size: 21px; }
+
   /* ---- big pictures, and the winner ---- */
   .pig.hero { width: min(270px, 66vw, 30vh); position: relative; z-index: 0; margin: 26px 0 0; } .pig svg { overflow: visible; }
   .pig.hero::before, .pigs.solo::before { content: ''; position: absolute; z-index: -1; inset: -26% -24%; background: var(--boom) center / 100% 100%; }
@@ -201,6 +204,7 @@
     .pigs .pig { width: 17vh; } .huge { --most: 54px; } .mid { --most: 32px; } .big { font-size: 44px; } .deal { --w: 92px; } .deal .back { --w: 70px; } .screen { gap: 8px; } .mat { width: auto; height: 50px; } legend { margin-bottom: 5px; } main > form .actions { padding-top: 4px; margin-top: 0; } .coach.long p { font-size: 15px; }
     .mat { box-shadow: 2px 3px 0 var(--ink); border-width: 3px; } .call { padding: 6px 8px 9px; } .btn { min-height: 48px; font-size: 28px; } .btn.light { min-height: 44px; }
     .crowded .numbers { gap: 4px 8px; } .crowded .numbers.look { gap: 5px 8px; } .crowded .cups { gap: 2px; } .hide > .hider { width: 22vh; }
+    .pigrace .coach { margin-top: 10px; padding: 7px 20px 8px; }
   }
 }
 

@@ -1,26 +1,9 @@
-// Works out Pig Racing's prizes, then plays thousands of games to check them. The game isn't built yet, so its
-// proposed rules are here and in pig-racing-odds.js. When it is, import them from src/games/pig-racing/rules.js.
+// Works out Pig Racing's prizes, then plays thousands of games by the real rules to check them.
 // Run: node scripts/simulate-pig-racing.mjs [games]
 // The players are guesses at how people behave, so this checks that nothing is badly wrong. It isn't a forecast.
-import { fileURLToPath } from 'node:url';
-import { chances, COST, LAST, prizeFor, RACES, START_COINS, STARTS, TRACK, TROUGH, worth } from './pig-racing-odds.js';
+import { act, after, chances, costOf, createGame, pays, pricesFrom, RACES, skip, STARTS, worth } from '../src/games/pig-racing/rules.js';
 
-// ---- a race ----
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
-const shuffled = (list) => list.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
-const step = () => 1 + Math.floor(Math.random() * 3);
-/** Runs on from these places: to the trough, or until two pigs are home. Gives back every move too. */
-export function run(from, toTrough) {
-  const places = [...from], home = [], moves = [];
-  while (toTrough ? Math.max(...places) < TROUGH : home.length < 2) {
-    const pig = pick([...places.keys()].filter((i) => places[i] < TRACK));
-    const steps = Math.min(step(), TRACK - places[pig]);
-    places[pig] += steps;
-    moves.push([pig, steps]);
-    if (places[pig] === TRACK) home.push(pig);
-  }
-  return { places, home, moves };
-}
 
 // ---- players ----
 // back(prizes) picks a pig. half(...) says 'stick', 'double' or [the pig to switch to].
@@ -52,49 +35,30 @@ const PLAYERS = {
 };
 const sensible = PLAYERS['Sensible, but not exact'];
 
-const known = new Map(); // the same places come up again and again
-const look = (places) => {
-  const key = places.join();
-  if (known.has(key)) return known.get(key);
-  const sorted = [...places].sort((a, b) => a - b), name = `sorted ${sorted}`; // the chances don't depend on which pig is which
-  if (!known.has(name)) known.set(name, chances(sorted));
-  const now = places.map((place) => known.get(name)[sorted.indexOf(place)]);
-  known.set(key, { now, prizes: now.map(prizeFor) });
-  return known.get(key);
-};
-
-export function game(players, races, note = {}) {
-  const coins = players.map(() => START_COINS);
-  for (let race = 1; race <= races; race++) {
-    const times = race === races ? LAST : 1;
-    if (race === races) note.before = [...coins];
-    const start = shuffled(STARTS), { prizes: early } = look(start);
-    const backed = players.map((p) => p.back(early));
-    const low = Math.min(...coins), high = Math.max(...coins);
-    const free = coins.map((c) => race > 1 && c === low && c < high); // last place chooses for nothing at halfway
-    const { places, moves } = run(start, true), { now, prizes: late } = look(places);
-    const bets = players.map((p, i) => {
-      const cost = (kind) => (free[i] ? 0 : Math.min(COST[kind] * times, coins[i])); // short of coins: pay what you have
-      const choice = p.half({ now, prize: early[backed[i]], places, pig: backed[i], pays: { double: cost('double') / times, switch: cost('switch') / times, prizes: late } });
-      if (choice === 'stick') return { choice, pig: backed[i], prize: early[backed[i]], cost: 0 };
-      if (choice === 'double') return { choice, pig: backed[i], prize: early[backed[i]] * 2, cost: cost('double') };
-      return { choice: 'switch', pig: choice[0], prize: late[choice[0]], cost: cost('switch') };
+/** Plays a whole game up to its last race. note.seen hears about every bet, and note.race about every race. */
+function game(players, races, note = {}) {
+  let g = { ...createGame(players.map((_, i) => i), { mode: 'classic', length: 'medium' }), races };
+  const coins = () => players.map((_, i) => g.scores[i]);
+  for (;;) {
+    const times = pays(g), early = g.prices.map((p) => p / times);
+    if (g.race === races) note.before = coins();
+    players.forEach((p, i) => { g = act(g, i, `back:${p.back(early)}`, g.phase === 'backing' ? g.beat : -1); });
+    const { places } = after(g.leg), now = chances(places), prizes = g.late.map((p) => p / times), first = g.leg.moves.length, half = g;
+    players.forEach((p, i) => {
+      const choice = p.half({ now, prize: early[half.picks[i]], places, pig: half.picks[i], pays: { double: costOf(half, i, 'double') / times, switch: costOf(half, i, 'switch') / times, prizes } });
+      g = act(g, i, Array.isArray(choice) ? `switch:${choice[0]}` : choice, half.beat);
     });
-    const { home, moves: more } = run(places, false);
-    bets.forEach(({ pig, prize, cost, choice }, i) => {
-      const won = pig === home[0] ? prize * times : pig === home[1] ? (prize / 2) * times : 0;
-      coins[i] += won - cost;
-      note.seen?.({ player: i, choice, won, cost, race });
-    });
-    note.race?.({ moves: [moves.length, more.length], turned: front(places) !== home[0] });
+    players.forEach((_, i) => note.seen?.({ player: i, choice: g.bets[i].kind, won: g.won[i], cost: g.bets[i].cost, race: g.race }));
+    note.race?.({ moves: [first, g.leg.moves.length], turned: front(places) !== after(g.leg).home[0] });
+    if (g.race === races) return coins();
+    g = skip(g);
   }
-  return coins;
 }
 
 function report(games) {
   const pc = (x) => `${Math.round(x * 100)}%`.padStart(6);
   console.log('Head start, chance of 1st and 2nd, prize, and coins an average bet wins:');
-  const { now, prizes: pay } = look(STARTS);
+  const now = chances(STARTS), pay = pricesFrom(STARTS);
   STARTS.forEach((s, i) => console.log(`  ${s} steps  ${pc(now[i].first)}${pc(now[i].second)}  pays ${pay[i]}  ${(pay[i] * worth(now[i])).toFixed(2)}`));
 
   console.log('\nOne player of each kind among sensible ones, at The usual. An even share of wins is 50%, 20% and 13%.');
@@ -134,4 +98,4 @@ function report(games) {
     }
   }
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) report(Number(process.argv[2] ?? 5000));
+report(Number(process.argv[2] ?? 2000));

@@ -76,6 +76,9 @@
   .hides button { border-radius: 20px; box-shadow: 0 2px 0 var(--edge); min-height: 100px; } .reads button { background: var(--tile); border-radius: 14px; } .reads [aria-pressed=true] { background: var(--ink); color: #fff; }
   .cups .plus { background: var(--ink); color: #fff; }
 
+  /* Pig Racing */
+  .pigrace { --turf: #2f7a58; --rail: 0; --mark: var(--ink); }
+
   /* One More Round: pale green for good news, pale red for warnings, and the words say which */
   .pubcard { --band: var(--good-ink); background: var(--good); color: var(--ink); box-shadow: none; border-radius: calc(var(--w) * .11); } .pubcard::after { display: none; } .pubcard.warning { --band: var(--bad-ink); background: var(--bad); }
   .pubcard > b { background: none; color: var(--band); padding-top: .45em; } .pubcard.back { background: var(--ink); border: 0; } .back i { background: #fff; color: var(--ink); }

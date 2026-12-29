@@ -8,8 +8,8 @@ import { createServer } from 'vite';
 const WINNER = 'CHAMPION';
 const IMAGES = { // what to paint, what with, and the quality
   walnut: ['walnut', [], 0.72], leather: ['leather', [], 0.6], brass: ['brushed', [], 0.8], pigs: ['pigs', [], 0.8],
-  'medal-hogwash': ['medal', ['pig', 108], 0.85], 'medal-one-more-round': ['medal', ['pint', 108], 0.85], 'medal-spoof': ['medal', ['cup', 108], 0.85],
-  'champion-hogwash': ['medal', ['pig', 232, ['HOGWASH', WINNER]], 0.8], 'champion-one-more-round': ['medal', ['pint', 232, ['ONE MORE ROUND', WINNER]], 0.8], 'champion-spoof': ['medal', ['cup', 232, ['SPOOF', WINNER]], 0.8],
+  'medal-hogwash': ['medal', ['pig', 108], 0.85], 'medal-one-more-round': ['medal', ['pint', 108], 0.85], 'medal-spoof': ['medal', ['cup', 108], 0.85], 'medal-pig-racing': ['medal', ['racer', 108], 0.85],
+  'champion-hogwash': ['medal', ['pig', 232, ['HOGWASH', WINNER]], 0.8], 'champion-one-more-round': ['medal', ['pint', 232, ['ONE MORE ROUND', WINNER]], 0.8], 'champion-spoof': ['medal', ['cup', 232, ['SPOOF', WINNER]], 0.8], 'champion-pig-racing': ['medal', ['racer', 232, ['PIG RACING', WINNER]], 0.8],
   'medal-blank': ['medal', ['blank', 232], 0.8],
 };
 const only = process.argv[2]?.split(',');

@@ -128,6 +128,10 @@
   .cups li { font-size: 16px; } .cups b { font: 700 17px/1.15 'Alegreya Sans', sans-serif; color: var(--gold); } .cups .plus { background: var(--key); box-shadow: 0 0 0 1px #140a03, inset 0 1px 0 #fff4c6, 0 2px 4px #000c; color: #2b1804; font: 800 15px/1 var(--display); padding: 5px 6px; border-radius: 4px; }
   .readit { padding: 17px 20px 15px; } .readit h2 { font-size: 18px; } .readit p { font-size: 17px; }
 
+  /* Pig Racing */
+  .pigrace { --turf: linear-gradient(#2f6b45, #20502f); --rail: 2px solid #d9b05e; --mark: #ffe08a; } .pigrace .backers .pawn { width: auto; height: 24px; }
+  .pigrace .actions.pair:has(:nth-child(3)) .btn { font-size: 17px; }
+
   /* Hogwash: scores on the tray, cast pigs on the leather, bets on brass keys */
   .scores { padding: 6px; border-radius: 7px; background: var(--tray); box-shadow: var(--tray-edge); margin: 2px; gap: 5px; } .scores li { background: none; border-radius: 4px; padding: 4px 2px 3px; } .scores span { font-size: 17px; } .scores b { font-size: 21px; color: var(--gold); }
   .scores:has(> :nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); } .scores:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }

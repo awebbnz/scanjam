@@ -10,6 +10,7 @@
 [data-look=wall] { --wallpaper: url(./art/wallpapers/willow.webp); --ground: #f1ead7; --deep: #3f6250; }
 [data-look=wall][data-game=hogwash] { --wallpaper: url(./art/wallpapers/oak.webp); --ground: #dccbc7; --deep: #6d3445; }
 [data-look=wall][data-game=one-more-round] { --wallpaper: url(./art/wallpapers/hops.webp); --ground: #1d3a35; --deep: #8a5a17; }
+[data-look=wall][data-game=pig-racing] { --wallpaper: url(./art/wallpapers/clover.webp); --ground: #ecd6a2; --deep: #8c3a24; }
 [data-look=wall][data-game=spoof] { --wallpaper: url(./art/wallpapers/honesty.webp); --ground: #24394f; --deep: #1f4660; }
 
 /* Low enough that a heading's own weight still wins */
@@ -131,6 +132,9 @@
   .readit { padding: 13px 15px 14px; } .readit h2 { font-size: 24px; } .readit p { font-size: 17px; } .reads { gap: 11px; } .reads button { border-radius: 3px; background: var(--tile); color: var(--ink); box-shadow: var(--tile-edge); }
   .cups li { font-size: 17px; } .cups b { font: 600 18px/1.15 var(--text); } .cups .plus { background: var(--dab), var(--deep); color: #fff6df; border-radius: 3px; font-size: 18px; padding: 3px 6px; box-shadow: 0 0 0 1px #4d350f; } .sofar { color: var(--deep); }
 
+  /* Pig Racing */
+  .pigrace { --turf: linear-gradient(#a9bf86, #8fa86d); --rail: 2px solid #5a4a1c; --mark: #b9141c; } .pigrace .backers .oval { width: 20px; height: 24px; }
+
   /* One More Round: small paintings on cream card. The deck's back is the wallpaper */
   .pubcard { --band: var(--leaf); background: var(--grain), radial-gradient(130% 110% at 35% 0, #fffaf0, #f7edd6 60%, #e8d9b8); color: var(--ink); border-radius: 4px; box-shadow: 0 0 0 1px #6e5122, 0 3px 7px #1a0f0580; } .pubcard.warning { --band: var(--brick); }
   .pubcard::after { border-radius: 2px; border-width: max(2px, calc(var(--w) * .018)); } .pubcard > b { background: var(--dab), var(--band); border-radius: 1px 1px 0 0; } .pubcard svg { width: 76%; } .pubcard:not(.tiny, .fan *) > :is(b, span) { font-size: max(15px, calc(var(--w) * .115)); }
@@ -195,5 +199,6 @@
     .whosin .oval, .crowded .whosin .oval { width: 27px; height: 32px; } .people li .oval { width: 33px; height: 39px; } .board { padding: 8px 10px 7px; } .board:has(.deal) { padding: 7px 10px 6px; gap: 4px; } .invite { padding: 6px 12px; } .crowd { padding: 5px 12px 6px; } .bet { padding: 5px 10px 8px; gap: 4px; } .bet .clock { margin: 3px 4px; } .choices { gap: 6px; } .choices button { min-height: 44px; } main > .pigs:not(.solo) { padding: 8px 8px 6px; } .screen > .headline { padding: 1px 12px 3px; } .hide > .headline { padding: 9px 12px 11px; } .coach { padding: 3px 12px 5px; } .readit { padding: 4px 12px 6px; } .whosin { padding-top: 5px; } .hide > .hider { width: 19vh; } .carousel button { height: 44px; } .pig.hero { width: 32vh; } .spoof .board h1 { font-size: 23px; } .crowded .board { padding: 6px 9px 6px; }
     .deal { --w: 100px; } .deal .back { --w: 74px; } .deal.pairs { --w: 80px; } .stash { padding: 0 8px; margin-block: 3px; } .screen > .clock { margin-block: 3px; } .stash svg { height: 28px; } .stash dd { font-size: 23px; } .spaces p { font-size: 16px; }
     .mat { height: 52px; } .mat b { font-size: 18px; } .mat span { font-size: 16px; } .hides button { min-height: 78px; } .portrait { width: 19vh; } .ranks li { min-height: 35px; } .screen > .headline .huge { font-size: 36px; }
+    .pigrace { --pig: 41px; } .pigrace .actions.pair:has(:nth-child(3)) .btn { font-size: 19px; min-height: 68px; } .pigrace .actions.pair:has(:nth-child(3)) small { line-height: 1; }
   }
 }

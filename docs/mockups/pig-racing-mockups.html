@@ -1,12 +1,13 @@
 <!doctype html>
-<!-- Pig Racing's screens, mocked up with the app's real stylesheets, drawings and prices. The game isn't built, so nothing here can be played.
+<!-- Every moment of Pig Racing, drawn by the real game with made-up races. Nothing here can be played.
      To look: npm run dev, then /docs/mockups/pig-racing-mockups.html?screen=half&look=pop&players=5
-     screen: card, back, backed, race, half, switch, run, finish, over, guide. look: pop, pub, cards, wall, neon, plain. players: 2 to 8.
+     screen: back, backed, race, half, switch, chosen, run, finish, away, level, decider, over, guide, card.
+     look: pop, pub, cards, wall, neon, plain. players: 2 to 8.
      To save the pictures and check every size: node docs/mockups/pig-racing-mockups.mjs -->
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pig Racing mock-ups</title>
+<title>Pig Racing, moment by moment</title>
 </head>
 <body>
 <div id="app"></div>
@@ -31,98 +32,74 @@ import '/src/cards.css';
 import '/src/wall.css';
 import '/src/neon.css';
 import '/src/plain.css';
-import './pig-racing.css';
-import { html, nothing, render } from 'lit-html';
-import { badge, coach, countdownChoice, gameBar, hangingSign, howItWorks, whosIn, winnerScreen } from '/src/kit/index.js';
-import { coin, coinPile } from '/src/art/pieces.js';
+import { html, render } from 'lit-html';
+import { cover } from '/src/art/covers.js';
+import { pigRacing } from '/src/games/pig-racing/index.js';
+import { leadIn, MOVE_MS, pricesFrom, settings, skip } from '/src/games/pig-racing/rules.js';
 import { COLOURS } from '/src/profile.js';
 import { showTheme, startThemes } from '/src/themes.js';
+import { hideSplash } from '/src/ui/splash.js';
 import { lightPage } from '/src/ui/backdrop.js';
-import { chances, COST, prizeFor } from '/scripts/pig-racing-odds.js';
-import { PIGS, racer, tag } from './pig-racing-art.js';
 
 const ask = new URLSearchParams(location.search);
 startThemes();
 
-// The story, one race. Where the pigs are at each moment: Pickle, Gravy, Biscuit, Crumpet.
-const START = [3, 2, 5, 0], RACING = [3, 7, 8, 3], HALF = [6, 9, 11, 3], RUNNING = [12, 16, 15, 8], END = [17, 20, 20, 12];
-const HOME = [1, 2]; // first and second
-const price = (places) => chances(places).map(prizeFor);
-const EARLY = price(START), LATE = price(HALF);
+// The race is played by hand here: each move waits until it's asked for.
+let moves = [];
+const wait = window.setTimeout.bind(window);
+window.setTimeout = (then, ms, ...more) => (ms === MOVE_MS ? moves.push(then) : wait(then, ms, ...more));
+
+// One race: Pickle, Gravy, Biscuit and Crumpet, and every move they make.
+const START = [3, 2, 5, 0], HALF = [6, 9, 11, 3];
+const TO_HALF = [[1, 2], [3, 3], [2, 3], [1, 3], [0, 3], [1, 2], [2, 3]];
+const HOME = [[0, 3], [1, 3], [3, 3], [0, 3], [2, 2], [3, 2], [2, 2], [1, 1], [1, 3], [0, 3], [1, 3], [0, 2], [1, 1], [2, 3], [3, 2], [2, 2], [3, 2]]; // Gravy, then Biscuit
 // [name, colour, icon, coins, pig backed, at halfway]
-const PEOPLE = [['Mia', 1, 2, 47, 2, 'stick'], ['Sam', 0, 5, 31, 1, 'double'], ['Christopher', 5, 0, 38, 0, 2], ['Tom', 2, 6, 26, 3, 'stick'], ['Ava', 3, 3, 22, 2, 'double'], ['Priya', 4, 7, 35, 1, 'stick'], ['Leo', 6, 4, 19, 0, 'stick'], ['Wwwwwwwwwwww', 7, 1, 28, 2, 'stick']];
+const PEOPLE = [['Mia', 1, 2, 47, 2, 'stick'], ['Sam', 0, 5, 31, 1, 'double'], ['Christopher', 5, 0, 38, 0, 'switch:2'], ['Tom', 2, 6, 26, 3, 'stick'], ['Ava', 3, 3, 22, 2, 'double'], ['Priya', 4, 7, 35, 1, 'stick'], ['Leo', 6, 4, 19, 0, 'stick'], ['Wwwwwwwwwwww', 7, 1, 28, 2, 'stick']];
 
-window.show = (screen, look, count) => {
-  showTheme(look, { id: 'pig-racing', name: 'Pig Racing', suit: 'club' });
-  const people = PEOPLE.slice(0, count), me = 'p1';
-  const players = people.map(([name, colour, icon], i) => ({ id: `p${i}`, name, colour, icon, hex: COLOURS[colour][1] }));
-  const order = players.map((p) => p.id), coins = people.map((p) => p[3]), low = Math.min(...coins);
-  const bets = people.map(([, , , have, pig, choice]) => {
-    const pays = (kind) => (have === low ? 0 : COST[kind]); // last place chooses free
-    if (choice === 'stick') return { pig, prize: EARLY[pig], cost: 0 };
-    if (choice === 'double') return { pig, prize: EARLY[pig] * 2, cost: pays('double'), doubled: true };
-    return { pig: choice, prize: LATE[choice], cost: pays('switch') };
-  });
-  const won = bets.map(({ pig, prize }) => (pig === HOME[0] ? prize : pig === HOME[1] ? prize / 2 : 0));
-  const net = won.map((w, i) => w - bets[i].cost);
-  const paid = ['run', 'finish'].includes(screen), scores = Object.fromEntries(order.map((id, i) => [id, coins[i] - (paid ? bets[i].cost : 0) + (screen === 'finish' ? won[i] : 0)]));
-  const mine = people[1][4], first = EARLY[mine], free = coins[1] === low, my = bets[1];
+/** The state at each moment, and how many moves have been shown. me is p1. */
+function moment(screen, count) {
+  const ids = PEOPLE.slice(0, count).map((_, i) => `p${i}`), coins = PEOPLE.slice(0, count).map((p) => p[3]), low = Math.min(...coins);
+  const base = { ...pigRacing.create(ids, { mode: 'classic', length: 'medium' }), race: 3, beat: 7, starts: START, prices: pricesFrom(START), scores: Object.fromEntries(ids.map((id, i) => [id, coins[i]])), free: ids.filter((_, i) => coins[i] === low) };
+  const some = (list, value) => Object.fromEntries(ids.map((id, i) => [id, list.includes(id) ? value(i) : null]));
+  if (screen === 'back') return [{ ...base, picks: some(['p0', 'p2'], (i) => PEOPLE[i][4]) }, 0];
+  if (screen === 'backed') return [{ ...base, picks: some(ids.slice(0, count > 2 ? 3 : 2), (i) => PEOPLE[i][4]) }, 0];
+  const half = { ...base, phase: 'half', beat: 8, picks: some(ids, (i) => PEOPLE[i][4]), leg: { from: START, moves: TO_HALF }, late: pricesFrom(HALF) };
+  if (screen === 'race') return [half, 4];
+  if (screen === 'half' || screen === 'switch') return [{ ...half, choices: some(['p0', 'p2', 'p3'], () => 'in') }, Infinity];
+  if (screen === 'chosen') return [{ ...half, choices: some(['p0', 'p1', 'p3'], () => 'double') }, Infinity];
+  if (screen === 'away') return [{ ...half, picks: { ...half.picks, p1: null }, missed: { ...half.missed, p1: 2 } }, Infinity];
+  const choices = Object.fromEntries(ids.map((id, i) => [id, /\d/.test(PEOPLE[i][5]) ? 2 : PEOPLE[i][5]]));
+  let end = { ...half, choices };
+  // The rules pay everyone, as they would for this run home.
+  const luck = HOME.flatMap(([pig, steps], n) => { const at = [...HALF]; HOME.slice(0, n).forEach(([p, s]) => { at[p] += s; }); const running = [0, 1, 2, 3].filter((p) => at[p] < 20); return [(running.indexOf(pig) + 0.5) / running.length, (steps - 0.5) / 3]; });
+  end = { ...skip(end, () => luck.shift() ?? 0.99), beat: 9 };
+  if (screen === 'run') return [end, 9];
+  if (screen === 'finish') return [end, Infinity];
+  const last = { ...end, race: 7, scores: Object.fromEntries(ids.map((id, i) => [id, [97, 124, 88, 71, 64, 102, 53, 80][i]])), best: { id: 'p1', coins: 108, pig: 1, race: 7 } };
+  if (screen === 'over') return [skip(last), 0];
+  const level = { ...last, scores: { ...last.scores, p0: 124 } };
+  return screen === 'level' ? [level, Infinity] : [{ ...skip(level, () => 0.4), beat: 10 }, 12];
+}
 
-  const strip = (active, note) => whosIn({ order, scores, players, me, active, note });
-  const backers = (list) => html`<span class="backers">${list.map((id) => badge(players[order.indexOf(id)]))}</span>`;
-  const lanes = (places, { on = () => [], right = () => nothing, from = [], chosen = null, choose = false, off = null, moved = null, own = null }) => html`<div class="lanes">${PIGS.map((name, i) => {
-    const inside = html`<span class="who">${tag(i)}<b>${name}</b>${backers(on(i))}<span>${right(i)}</span></span>
-      <span class="run ${places[i] === 20 ? 'home' : ''}" style="--at:${places[i]};--from:${from[i] ?? places[i]}"><i class="steps-marks"></i><i class="trough"></i><i class="finish"></i>${moved === i ? html`<i class="move"></i>` : nothing}${racer(i)}${
-        moved === i ? html`<i class="hop ${places[i] > 13 ? 'near' : ''}">+${places[i] - from[i]}</i>` : nothing}</span>`;
-    return choose && off !== i ? html`<button class="lane" aria-pressed=${chosen === i ? 'true' : 'false'}>${inside}</button>` : html`<div class="lane ${off === i ? 'off' : ''} ${own === i ? 'mine' : ''}">${inside}</div>`;
-  })}</div>`;
-  const backedBy = (i) => order.filter((_, p) => people[p][4] === i), nowOn = (i) => order.filter((_, p) => bets[p].pig === i);
-  const pays = (list) => (i) => html`pays <b>${list[i]}</b>`;
-  const frame = (colour, title, ...inside) => html`<main class="screen pigrace ${colour} ${count > 5 ? 'crowded' : ''}">${gameBar(title, null, () => {})}${inside}</main>`;
-  const board = (...inside) => html`<div class="board">${inside}</div>`;
-  const spacer = html`<div class="grow"></div>`;
-  const ready = (some) => (id) => (some.includes(id) ? (count > 6 ? 'In' : 'Ready') : '');
-
-  const SCREENS = {
-    back: () => frame('green', 'Race 3 of 7', strip([me, ...order.slice(3)], ready([order[0], ...(count > 2 ? [order[2]] : [])])),
-      board(lanes(START, { right: pays(EARLY), choose: true, chosen: mine })), spacer,
-      html`<div class="clock"></div><div class="actions"><button class="btn tall">Back ${PIGS[mine]}<small>Win ${first}, or ${first / 2} for second</small></button></div>`),
-    race: () => frame('lilac', 'Race 3 of 7', strip([], () => ''),
-      board(lanes(RACING, { from: [3, 4, 8, 3], moved: 1, on: backedBy, own: mine })), spacer,
-      coach(`You’re on ${PIGS[mine]}`, `Win ${first}, or ${first / 2} for second. Halfway is next.`)),
-    half: () => frame('green', free ? 'Halfway: free for you' : 'Halfway! What now?', strip([me, ...order.slice(4)], ready([order[0], ...order.slice(2, 4)])),
-      board(lanes(HALF, { on: backedBy, own: mine, right: (i) => (i === mine ? 'your pig' : nothing) })), spacer,
-      countdownChoice(15_000, [
-        { label: 'Stick', note: html`Free<br>Win ${first}`, choose() {} },
-        { label: 'Double', note: html`${free ? 'Free' : `Pay ${COST.double}`}<br>Win ${first * 2}`, choose() {} },
-        { label: 'Switch', note: html`${free ? 'Free' : `Pay ${COST.switch}`}<br>New pig`, choose() {} },
-      ])),
-    switch: () => frame('green', 'Switch to which pig?', strip([me, ...order.slice(4)], ready([order[0], ...order.slice(2, 4)])),
-      board(lanes(HALF, { on: backedBy, choose: true, off: mine, chosen: 2, right: (i) => (i === mine ? 'your pig' : pays(LATE)(i)) })), spacer,
-      html`<div class="clock"></div><div class="actions pair"><button class="btn tall light">Go back</button><button class="btn tall">${PIGS[2]}<small>${free ? 'Free' : `Pay ${COST.switch}`}: win ${LATE[2]}</small></button></div>`),
-    run: () => frame('lilac', 'Race 3: run home', strip([], (id) => (bets[order.indexOf(id)].doubled ? 'Double' : '')),
-      board(lanes(RUNNING, { from: [12, 13, 15, 8], moved: 1, on: nowOn, own: my.pig })), spacer,
-      coach(`You doubled on ${PIGS[mine]}`, `Win ${my.prize}, or ${my.prize / 2} for second.`)),
-    finish: () => frame('lilac', 'Race 3 of 7', strip([], (id) => { const n = net[order.indexOf(id)]; return n > 0 ? html`<span class="up">+${n}</span>` : n < 0 ? `−${-n}` : '0'; }),
-      hangingSign(`${PIGS[HOME[0]]} wins!`),
-      board(lanes(END, { on: nowOn, own: my.pig, right: (i) => (HOME.includes(i) ? html`<span class="place">${i === HOME[0] ? '1st' : '2nd'}${i === my.pig ? `: you win ${won[1]}` : ''}</span>` : nothing) })), spacer,
-      html`<div class="actions"><button class="btn">On to race 4</button></div>`),
-    over: () => {
-      const end = Object.fromEntries(order.map((id, i) => [id, [97, 124, 88, 71, 64, 102, 53, 80][i]]));
-      return winnerScreen({ name: 'Pig Racing', pub: 'The White Swan', art: html`<div style="width:min(230px,58vw)">${racer(1)}</div>`, winner: me, order, scores: end, players, me, isHost: true, command() {},
-        note: html`<b>Win of the night:</b> You, 108 on Gravy in the last race` });
-    },
-    card: () => html`<main class="screen yellow"><div class="games several"><button class="game" style="--card:#9be15d">${html`<div style="width:104px">${racer(1)}</div>`}<h2>Pig Racing</h2><p>Back a pig, then hold your nerve at halfway.</p><ul class="tags"><li>2–8 players</li></ul></button></div></main>`,
-    guide: () => html`<main class="screen white"><h1>Pig Racing</h1><div class="guide card"><p class="lead goal">Back a pig in each race. Most coins after 7 races wins.</p>
-      ${howItWorks([
-        [html`<div style="width:58px">${racer(1)}</div>`, 'Back a pig', 'It’s free. Pigs with a head start win more often, so they pay less.'],
-        [html`<div style="width:34px">${tag(3)}</div>`, 'Watch the race', 'One pig moves at a time, by 1, 2 or 3 steps. It’s all luck.'],
-        [html`<div style="width:46px">${coin('×2')}</div>`, 'Choose at halfway', `Stick for free, pay ${COST.double} to double your prize, or pay ${COST.switch} to switch pigs.`],
-        [html`<div style="width:54px">${coinPile()}</div>`, 'Get paid', 'First pays in full. Second pays half.'],
-      ])}</div>
-      <div class="card twist"><h2>Ways back</h2><p>In last place, any choice at halfway is free. The last race pays triple.</p></div></main>`,
-  };
-  render(SCREENS[screen](), document.getElementById('app'));
+window.show = async (screen, look, count) => {
+  hideSplash?.();
+  showTheme(look, screen === 'card' ? undefined : pigRacing);
+  const app = document.getElementById('app'), players = PEOPLE.slice(0, count).map(([name, colour, icon], i) => ({ id: `p${i}`, name, colour, icon, hex: COLOURS[colour][1] }));
+  if (screen === 'guide') render(html`<main class="screen white">${pigRacing.guide('classic', settings('classic', 'medium'))}</main>`, app);
+  else if (screen === 'card') render(html`<main class="screen yellow"><div class="games several"><button class="game" data-suit=${pigRacing.suit} data-letter="P" style="--card:${pigRacing.colour}">${cover(pigRacing)}<h2>${pigRacing.name}</h2><p>${pigRacing.blurb}</p><ul class="tags"><li>2–8 players</li></ul></button></div></main>`, app);
+  else {
+    const [state, upTo] = moment(screen, count);
+    let now = { ...state, phase: 'backing', beat: state.beat - 1 };
+    const draw = () => render(pigRacing.view({ state: now, me: 'p1', pub: 'The White Swan', players, isHost: true, act() {}, command() {}, redraw: draw, openGuide() {} }), app);
+    moves = [];
+    draw();
+    now = state;
+    draw();
+    for (let i = 0; moves.length && i < upTo + leadIn(state); i++) moves.shift()();
+    if (screen === 'back') document.querySelectorAll('.lane')[1].click();
+    if (screen === 'switch') { [...document.querySelectorAll('.btn')].at(-1).click(); document.querySelectorAll('.lane')[2].click(); }
+    hideSplash?.();
+  }
   lightPage();
 };
 window.show(ask.get('screen') ?? 'half', ask.get('look') ?? 'pop', Number(ask.get('players') ?? 5));

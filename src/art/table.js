@@ -4,10 +4,12 @@ import { html, svg } from 'lit-html';
 import pigSheet from './textures/pigs.webp';
 import championHogwash from './textures/champion-hogwash.webp';
 import championRound from './textures/champion-one-more-round.webp';
+import championRacing from './textures/champion-pig-racing.webp';
 import championSpoof from './textures/champion-spoof.webp';
 import medalBlank from './textures/medal-blank.webp';
 import medalHogwash from './textures/medal-hogwash.webp';
 import medalRound from './textures/medal-one-more-round.webp';
+import medalRacing from './textures/medal-pig-racing.webp';
 import medalSpoof from './textures/medal-spoof.webp';
 
 const box = (w, h, art) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${art}</svg>`)}")`;
@@ -37,7 +39,7 @@ export function hangTable() {
 /** Fetches the pop-up's medal early, so the first one isn't blank on a slow connection. */
 let blank = null;
 export const readyMedal = () => { if (!blank) { blank = new Image(); blank.src = medalBlank; } };
-const MEDALS = { hogwash: [medalHogwash, championHogwash], 'one-more-round': [medalRound, championRound], spoof: [medalSpoof, championSpoof] };
+const MEDALS = { hogwash: [medalHogwash, championHogwash], 'one-more-round': [medalRound, championRound], spoof: [medalSpoof, championSpoof], 'pig-racing': [medalRacing, championRacing] };
 const struck = (src, cls) => (src ? `<img class="medal ${cls}" src="${src}" alt="" loading="lazy">` : null);
 /** A game's medal for the list, and the bigger one with words round the rim for its winner. A game without one shows its own picture. */
 export const medal = (game) => struck(MEDALS[game]?.[0], '');

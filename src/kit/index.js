@@ -56,8 +56,8 @@ export const whosIn = ({ order, scores, players, me, active = [], down = [], not
 export const hangingSign = (text, tone = '') => pubSign(text, tone, 'status');
 
 /** Big buttons side by side, with the time left to press one. Each is { label, note, tone, choose },
- * and tone 'red' is for stopping. */
-export const countdownChoice = (ms, options) => html`${clock(ms)}<div class="actions pair">${options.map(({ label, note, tone = '', choose }) => html`
+ * and tone 'red' is for stopping. If the time is already on the page, leave ms out (null). */
+export const countdownChoice = (ms, options) => html`${ms ? clock(ms) : nothing}<div class="actions pair">${options.map(({ label, note, tone = '', choose }) => html`
   <button class="btn tall ${tone}" @click=${choose}>${label}<small>${note}</small></button>`)}</div>`;
 
 /** The card that says what is going on, in a title and a sentence. */

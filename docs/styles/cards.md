@@ -50,7 +50,7 @@ Both fonts have open licences. All the artwork is small SVG, so there are no ima
 | Clock | A red striped bar on card |
 | Winner | A king, drawn both ways up: the game's picture and "Mia wins!", mirrored across a chequered band. Then the scores on a card. The upside-down half is hidden from screen readers |
 
-**Suits by game**: hearts for Hogwash, clubs for One More Round, diamonds for Spoof. Spades are for the pub itself and whatever comes next. The letter is the game's first letter, so games can share a suit later.
+**Suits by game**: hearts for Hogwash, clubs for One More Round, diamonds for Spoof, spades for Pig Racing. Spades are also for the pub itself. The letter is the game's first letter, so games can share a suit later.
 
 A face-down number shows no figure. Keep "taken" in its label for screen readers.
 

@@ -10,6 +10,7 @@ import { mkdirSync } from 'node:fs';
 import { createServer } from 'vite';
 import * as hog from '../src/games/hogwash/rules.js';
 import * as omr from '../src/games/one-more-round/rules.js';
+import * as pigRace from '../src/games/pig-racing/rules.js';
 import * as spoof from '../src/games/spoof/rules.js';
 
 const [folder, styles, wanted = '', sizes = '390x844,390x664,375x553', scale = 1] = process.argv.slice(2);
@@ -38,6 +39,14 @@ const pigs = play('hogwash', hog, 'classic'), bets = play('hogwash', hog, 'scrat
 const roll = (a, b, touching) => { const s = hog.scoreRoll(a, b, touching); return { ...s, pigs: [a, b], touching, times: 1 }; };
 const night = play('one-more-round', omr, 'classic'), alone = play('one-more-round', omr, 'sneak');
 const cups = play('spoof', spoof, 'classic');
+const races = play('pig-racing', pigRace, 'classic');
+/** A race as far as its halfway stop, its finish or an extra race, with everyone on a pig in turn. */
+const raced = (steps, players = FIVE, more = {}) => (g) => {
+  const random = luck(11), done = players === FIVE ? FIVE_SCORES : EIGHT_SCORES;
+  let s = { ...g, race: 3, beat: 9, scores: Object.fromEntries(g.order.map((id) => [id, done[id]])), picks: Object.fromEntries(g.order.map((id, i) => [id, i % 4])), ...more };
+  for (let i = 0; i < steps; i++) s = pigRace.skip(s, random);
+  return s;
+};
 const on = { night: 3, beat: 9, scores: FIVE_SCORES, seen: ['sing', 'dog'], prizes: 2, pocket: 9, jar: 12, card: { name: 'raffle', plus: 5 } };
 const picks = (...list) => Object.fromEntries(list.map((p, i) => [`p${i + 1}`, p]));
 const total = (players) => (g) => ({ coins: scores(...ids(players).map((_, i) => [2, 0, 3, 1, 2, 3, 0, 1][i])), round: 3, scores: players === FIVE ? FIVE_SCORES : EIGHT_SCORES, beat: 9, opened: 5, order: g.order, line: g.order });
@@ -51,7 +60,7 @@ const SCREENS = {
   lobby: room('lobby'), 'lobby-guest': { ...room('lobby'), guest: true }, 'lobby-two': room('lobby', { players: FIVE.slice(0, 2) }), 'lobby-eight': room('lobby', { players: EIGHT, pub: LONG_PUB }),
   styles: { ...room('lobby'), click: ['Style'] }, games: room('pick'), 'games-guest': { ...room('pick'), guest: true },
   'modes-hogwash': room('modes', { game: 'hogwash' }), 'modes-round': room('modes', { game: 'one-more-round' }),
-  'rules-hogwash': room('rules', { game: 'hogwash', mode: 'scratchings' }), 'rules-round': room('rules', { game: 'one-more-round', mode: 'sneak' }), 'rules-spoof': room('rules', { game: 'spoof', mode: 'classic' }),
+  'rules-hogwash': room('rules', { game: 'hogwash', mode: 'scratchings' }), 'rules-round': room('rules', { game: 'one-more-round', mode: 'sneak' }), 'rules-pigs': room('rules', { game: 'pig-racing', mode: 'classic' }), 'rules-spoof': room('rules', { game: 'spoof', mode: 'classic' }),
 
   'spoof-hide': cups({ round: 3, scores: FIVE_SCORES }), 'spoof-hidden': cups({ round: 3, scores: FIVE_SCORES, coins: scores(2, 1, null, null, 3) }),
   'spoof-guess': { ...cups((g) => ({ ...total(FIVE)(g), phase: 'guessing', line: ['p2', 'p1', 'p3', 'p4', 'p5'], turn: 1, target: 'p2', guesses: { p2: 10 } })), click: ['8'] },
@@ -62,6 +71,13 @@ const SCREENS = {
   'spoof-spot-on': cups(count(FIVE, { p1: 8, p2: 10, p3: 6, p4: 7 })), 'spoof-closest': cups(count(FIVE, { p1: 12, p2: 9, p3: 5, p4: 11 })), 'spoof-result-eight': cups(count(EIGHT, { p1: 13, p2: 9, p3: 11, p4: 16, p5: 14, p6: 15, p7: 17 }), EIGHT),
   'spoof-result-two': cups(count(FIVE.slice(0, 2), { p1: 2 }), FIVE.slice(0, 2)), 'spoof-over': cups({ phase: 'over', winner: 'p2', scores: scores(21, 34, 18, 17, 15) }), 'spoof-over-eight': cups({ phase: 'over', winner: 'p1', round: 6, scores: EIGHT_SCORES }, EIGHT, { pub: LONG_PUB }),
   'spoof-guide': { ...cups({ round: 3, scores: FIVE_SCORES, coins: scores(2, 1, null, null, 3) }), click: ['How scoring works'] },
+
+  'pigs-back': races({ race: 3, scores: FIVE_SCORES }), 'pigs-back-eight': races({ race: 7, scores: EIGHT_SCORES }, EIGHT), 'pigs-backed': races({ race: 3, scores: FIVE_SCORES, picks: picks(1, 2, null, null, 0) }),
+  'pigs-half': races(raced(1)), 'pigs-half-eight': races(raced(1, EIGHT), EIGHT), 'pigs-half-free': races(raced(1, FIVE, { free: ['p1'] })), 'pigs-switch': { ...races(raced(1)), click: ['Switch Pay 3 New pig'] },
+  'pigs-away': races(raced(1, FIVE, { picks: picks(null, 1, 2, 3, 0), missed: picks(2, 0, 0, 0, 0) })), 'pigs-finish': races(raced(2)), 'pigs-finish-eight': races(raced(2, EIGHT), EIGHT),
+  'pigs-level': races((g) => ({ ...raced(2)(g), race: 7, scores: scores(40, 40, 18, 17, 15) })), 'pigs-extra': races((g) => pigRace.skip({ ...raced(2)(g), race: 7, scores: scores(40, 40, 18, 17, 15) }, luck())),
+  'pigs-over': races((g) => pigRace.skip({ ...raced(2)(g), race: 7 })), 'pigs-over-eight': races((g) => pigRace.skip({ ...raced(2, EIGHT)(g), race: 7 }), EIGHT, { pub: LONG_PUB }),
+  'pigs-guide': { ...races({ race: 3, scores: FIVE_SCORES }), click: ['How scoring works'] },
 
   'round-opening': night({ phase: 'opening', beat: 2, seen: ['dog'], prizes: 0, pocket: 0, jar: 0, card: { name: 'dog', plus: null } }),
   'round-pick': night({ ...on, phase: 'picking', inn: ['p1', 'p2', 'p3', 'p5'], home: { p4: 7 }, picks: picks(null, 'in', null, null, null) }),

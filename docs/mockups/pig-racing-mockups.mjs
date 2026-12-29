@@ -1,4 +1,4 @@
-// Saves pictures of Pig Racing's mock-ups, and checks that every screen fits every phone size.
+// Saves pictures of every moment of Pig Racing, drawn by the real game, and checks that every screen fits every phone size.
 // Run: node docs/mockups/pig-racing-mockups.mjs [folder]   (the pictures go in docs/mockups unless you name a folder)
 //      add --check to only check, or --pictures to only save
 import { chromium } from '@playwright/test';
@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 
 const flags = process.argv.slice(2).filter((a) => a.startsWith('--')), [out = fileURLToPath(new URL('.', import.meta.url))] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const LOOKS = { pop: 'Pop art', pub: 'Pub board game', cards: 'Deck of cards', wall: 'Wallpaper', neon: 'Neon', plain: 'Plain' };
-const MOMENTS = { back: '1. Back a pig', race: '2. The race', half: '3. Halfway', switch: '4. If you switch', run: '5. The run home', finish: '6. The finish', over: '7. The winner', card: 'In the game list', guide: 'The rules' };
+const MOMENTS = { back: '1. Back a pig', race: '2. The race', half: '3. Halfway', switch: '4. If you switch', run: '5. The run home', finish: '6. The finish', over: '7. The winner', card: 'In the game list', guide: 'The rules', decider: 'Level at the end', away: 'Sitting out', backed: 'Waiting' };
 const SMALL = [375, 553], MAIN = [390, 664], TALL = [390, 844], WIDE = [486, 886];
 const server = await createServer({ root: fileURLToPath(new URL('../..', import.meta.url)), server: { port: 5209 }, logLevel: 'error' });
 await server.listen();
@@ -15,7 +15,8 @@ const browser = await chromium.launch();
 const URL_ = 'http://localhost:5209/docs/mockups/pig-racing-mockups.html?scene=still';
 
 async function open(size, scale) {
-  const page = await browser.newPage({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale, reducedMotion: 'reduce' });
+  const page = await browser.newPage({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale, reducedMotion: 'no-preference' });
+  await page.addInitScript(() => addEventListener('DOMContentLoaded', () => document.head.insertAdjacentHTML('beforeend', '<style>*, *::before, *::after { animation: none !important; transition: none !important; }</style>')));
   page.on('pageerror', (e) => console.log(`Error on the page: ${e.message}`));
   await page.goto(URL_);
   await page.waitForSelector('body[data-ready]');
@@ -34,7 +35,7 @@ async function show(page, screen, look, players) {
 async function check(size) {
   const page = await open(size, 1), bad = [];
   let count = 0;
-  for (const look of Object.keys(LOOKS)) for (const players of [2, 3, 4, 5, 6, 7, 8]) for (const screen of ['back', 'race', 'half', 'switch', 'run', 'finish']) {
+  for (const look of Object.keys(LOOKS)) for (const players of [2, 3, 4, 5, 6, 7, 8]) for (const screen of ['back', 'backed', 'race', 'half', 'switch', 'chosen', 'run', 'finish', 'away', 'level', 'decider']) {
     await show(page, screen, look, players);
     count++;
     const found = await page.evaluate(() => {
@@ -84,7 +85,8 @@ if (!flags.includes('--check')) {
   const styles = Object.entries(LOOKS);
   await Promise.all([
     sheet('pig-racing-1-a-race', 'Pig Racing: one race, 5 players, Pop art', [['back', 'race', 'half', 'switch'], ['run', 'finish', 'over', 'guide']].map((row) => row.map((s) => [s, 'pop', MAIN, 5, MOMENTS[s]]))),
-    sheet('pig-racing-2-styles', 'Halfway, in every style', [styles.slice(0, 3), styles.slice(3)].map((row) => row.map(([look, label]) => ['half', look, MAIN, 5, label]))),
+    sheet('pig-racing-2-styles', 'The run home, in every style', [styles.slice(0, 3), styles.slice(3)].map((row) => row.map(([look, label]) => ['run', look, MAIN, 5, label]))),
+    sheet('pig-racing-5-covers', 'In the game list, and the winner', ['card', 'over'].map((s) => styles.map(([look, label]) => [s, look, s === 'card' ? [390, 250] : MAIN, 5, label]))),
     sheet('pig-racing-3-eight-players', '8 players on the smallest phone, 375x553', [['pop', ['back', 'race', 'half', 'finish']], ['pub', ['back', 'race', 'half', 'finish']]].map(([look, row]) => row.map((s) => [s, look, SMALL, 8, `${LOOKS[look]}: ${MOMENTS[s].slice(3)}`]))),
     sheet('pig-racing-4-two-players', '2 players. Sam is last, so halfway is free', [['back', 'half', 'finish'].map((s) => [s, 'plain', MAIN, 2, MOMENTS[s].slice(3)])]),
   ]);

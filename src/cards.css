@@ -119,7 +119,7 @@
   .way { position: absolute; inset: 14px 14px calc(50% + 5px); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; overflow: hidden; } .way + .way { rotate: 180deg; inset: calc(50% + 5px) 14px 14px; }
   .king > .way:last-child { border-bottom: 0; } .king .way::after { content: ''; position: absolute; }
   .way h1 { font-size: clamp(15px, calc(min(236px, 34vh) * 1.35 / var(--chars, 9)), 29px); white-space: nowrap; padding-bottom: 7px; } .way h1[data-text]::before { content: attr(data-text); content: attr(data-text) / ''; }
-  .way .pig { width: min(130px, 18.5vh); } .way .hider, .way .cup { width: auto; height: min(88px, 12.5vh); margin-bottom: 4px; } .way .cup { height: min(88px, 12.5vh); }
+  .way :is(.pig, .racer) { width: min(130px, 18.5vh); } .way .hider, .way .cup { width: auto; height: min(88px, 12.5vh); margin-bottom: 4px; } .way .cup { height: min(88px, 12.5vh); }
   .king .band, .king { --band: repeating-linear-gradient(90deg, #f2b829 0 8px, var(--red) 8px 16px, #1f4f96 16px 24px); } .king { background: linear-gradient(var(--ink) 0 0) 50% calc(50% - 6px) / calc(100% - 26px) 1.6px no-repeat, linear-gradient(var(--ink) 0 0) 50% calc(50% + 6px) / calc(100% - 26px) 1.6px no-repeat, var(--band) 50% 50% / calc(100% - 26px) 10px no-repeat, var(--face); }
   .ranks { padding: 15px 24px; } .ranks li + li { border-top: 1px solid #17120f55; } .ranks li { min-height: 50px; font-size: 20px; } .ranks b { font-size: 24px; } .ranks b:first-child { font-size: 19px; }
 
@@ -139,6 +139,10 @@
   .hides button { background: var(--face); color: var(--ink); border-radius: 9px; box-shadow: inset 0 0 0 4px #fbf5e6, inset 0 0 0 5.2px var(--ink), 0 2px 0 #a8987a, 0 4px 6px #0008; padding: 12px 4px 10px; min-height: 104px; } .hides svg { width: 52px; height: 46px; } .hides button:nth-child(odd) { color: var(--red); }
   .reads button { background: var(--linen), #fffdf5; border-radius: 6px; box-shadow: 0 0 0 1px #6b5b3f, 0 2px 0 #c4b592, 0 3px 4px #0004; } .reads button:nth-child(odd) { color: var(--red); } .reads [aria-pressed=true], .reads button[aria-pressed=true]:nth-child(odd) { background: var(--ink); color: var(--gold); box-shadow: inset 0 0 0 2.5px var(--ink), inset 0 0 0 3.7px var(--gold), 0 4px 5px #0006; }
   .cups .plus { background: var(--red); color: var(--cream); border-radius: 5px; font-size: 17px; } .sofar { color: var(--red); }
+
+  /* Pig Racing */
+  .pigrace { --turf: #dcead0; --rail: 1.5px solid #1b1a17; --mark: #c4161c; } .pigrace .board { padding: 18px 20px; } .pigrace .board::before, .pigrace .board::after { display: none; } .pigrace .backers .mini { width: 18px; height: 24px; }
+  .pigrace .actions.pair:has(:nth-child(3)) { gap: 18px; padding-inline: 4px; } .pigrace .actions.pair:has(:nth-child(3)) .btn { font-size: 20px; }
 
   /* One More Round: real cards, dealt on the table */
   .board:has(.deal) { background: var(--plate); color: var(--cream); outline: 0; box-shadow: none; padding: 16px 14px; } .board:has(.deal)::before, .board:has(.deal)::after { display: none; }
@@ -202,6 +206,7 @@
     .ranks { padding: 9px 20px; } .ranks li { min-height: 42px; } .ranks .mini { width: 28px; height: 36px; } .king { margin: 0; }
     .screen > h1.join:not(.logo) { --most: 23px; min-height: 76px; padding-block: 8px; } input:not([type=radio]) { font-size: 24px; } .screen > .sub { font-size: 18px; padding: 4px 16px 5px; } main:has(.deal) > .coach { padding-block: 9px; }
     .call { padding: 6px 8px 9px; } .mats { gap: 14px; padding-top: 6px; } .crowded .coach { padding-top: 14px; }
+    .pigrace .board { padding: 13px 16px; }
   }
 }
 @media (max-height: 600px) {
@@ -210,8 +215,9 @@
     .btn { min-height: 50px; } .pair .btn { min-height: 58px; font-size: 20px; } .board { padding: 12px 12px; } .crowded .board::before, .crowded .board::after, .sign::before, .sign::after { display: none; }
     form > label, legend { font-size: 16px; padding-block: 1px 2px; } legend { margin-bottom: 3px; } .swatches { padding: 3px 4px; } .swatches label { height: 44px; } .swatches i { width: 30px; height: 38px; } .swatches input:checked + i { translate: none; }
     .whosin .mini, .crowded .whosin .mini { width: 26px; height: 34px; } .whosin { padding-top: 9px; } .whosin .active .mini { translate: 0 -5px; } .people li .mini { width: 30px; height: 39px; }
-    .deal { --w: 104px; } .deal .back { --w: 74px; } .deal .pubcard { aspect-ratio: 25 / 28; } .board:has(.deal) { padding-block: 6px; } .screen > .coach { padding-block: 8px; } .pairs { --w: 84px; } .spoof .board::before, .spoof .board::after { display: none; } .king { width: 170px; } .way { inset: 9px 10px calc(50% + 5px); } .way + .way { inset: calc(50% + 5px) 10px 9px; } .way .pig { width: 90px; } .way .cup { height: 60px; margin-bottom: 0; } .way h1 { font-size: clamp(15px, calc(230px / var(--chars, 9)), 22px); padding-bottom: 4px; } .pig.hero { width: 146px; padding: 20px 20px 14px; }
+    .deal { --w: 104px; } .deal .back { --w: 74px; } .deal .pubcard { aspect-ratio: 25 / 28; } .board:has(.deal) { padding-block: 6px; } .screen > .coach { padding-block: 8px; } .pairs { --w: 84px; } .spoof .board::before, .spoof .board::after { display: none; } .king { width: 170px; } .way { inset: 9px 10px calc(50% + 5px); } .way + .way { inset: calc(50% + 5px) 10px 9px; } .way :is(.pig, .racer) { width: 90px; } .way .cup { height: 60px; margin-bottom: 0; } .way h1 { font-size: clamp(15px, calc(230px / var(--chars, 9)), 22px); padding-bottom: 4px; } .pig.hero { width: 146px; padding: 20px 20px 14px; }
     .stash > div { padding: 2px 8px; } .spaces li { width: 30px; height: 35px; } .mat { height: 58px; padding: 6px 8px 6px 30px; background-position: 11px 50%, 0 0, 0 0; } .mat { box-shadow: inset 0 0 0 3px #fbf5e6, inset 0 0 0 4.3px var(--mat), 0 2px 0 #a8987a; } .hides button { min-height: 84px; } .hide > .hider { width: 20vh; }
     .card { padding: 11px 16px; } .coach { padding-right: 34px; } .headline { padding: 8px 14px 9px; } .huge { font-size: 36px; }
+    .pigrace { --pig: 41px; } .pigrace .board { padding: 11px 14px; } .pigrace .actions.pair:has(:nth-child(3)) .btn { font-size: 19px; min-height: 68px; } .pigrace .actions.pair:has(:nth-child(3)) small { line-height: 1; }
   }
 }
