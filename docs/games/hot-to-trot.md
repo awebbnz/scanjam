@@ -155,4 +155,32 @@ Drawn by the real game, with made-up races.
 
 ## Game types
 
-One to begin with, Classic, as Spoof did.
+Only **Classic** is built. The rest are proposals from 29 December 2026. The owner hasn't chosen any.
+
+### Proposed: Dirty Tricks
+
+At halfway, **Trip** replaces Switch: pay 2 coins to send any other pig back 5 steps. A pig goes back only once, however many people trip it. Doubling costs 12, not 8. Everything else is as in Classic.
+
+It gives people a way to affect each other, which Classic doesn't have.
+
+| Simulated, 7 races | 2 players | 5 players | 8 players |
+|---|---|---|---|
+| Even share of wins | 50% | 20% | 13% |
+| Always stick | 47% | 22% | 16% |
+| Always double | 46% | 25% | 18% |
+| Always trip the pig in front | 51% | 15% | 7% |
+| Perfect judgement | 50% | 22% | 15% |
+| The pig in front at halfway fails to win | 58% | 65% | 67% |
+| Winner was in last place before the last race | 32% | 7% | 2% |
+
+- Simulated players stick 53% of the time, trip 40% and double 6%. Doubling may still cost too much.
+- **Coming back from last place is harder** than in Classic with 5 or more (7%, against 11% for Classic in the same trial). That needs work before building.
+
+### Proposed: Share the Prize
+
+Each pig has one prize, split between everyone who ends up on it. Backing the favourite is only good if few others do.
+
+- It isn't balanced yet. In a big group, any steady habit beat the made-up players: with 8, always sticking or always doubling won 23% of games, against an even share of 13%. With 2, always moving to the pig in front won 60%.
+- Some of that may come from the made-up players crowding onto the same pigs, so it can't be settled without better ones.
+
+These figures come from a quick trial with made-up players, not from the game's real rules. Compare them with each other, not with the tables above. Work them out again when a type is built.

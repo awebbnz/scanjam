@@ -1,6 +1,6 @@
 # Spoof
 
-Status: **built** in all three styles, 28 December 2026. Not yet played by real people or on real phones.
+Status: **built** in all six styles, 28 December 2026. Not yet played by real people or on real phones.
 
 **The look, chosen by the owner**: coins hide under an upturned cup in the player's colour, with their icon printed straight on it.
 
@@ -96,10 +96,31 @@ To watch with real people:
 
 ## Game types
 
-Only **Classic** to begin with. Two ideas for later, if people want more:
+Only **Classic** is built. The rest are proposals from 29 December 2026. The owner hasn't chosen any.
 
-- **All at Once**: everyone guesses in secret at the same time. Quicker for a big group, but it loses the clues.
-- **Old School**: the traditional knockout.
+### Proposed: All at Once
+
+- Everyone hides, then everyone guesses in secret at the same time. Two people can say the same number, and both are paid.
+- **From the second round, whoever is in the lead shows their coins before anyone guesses.** It's a clue for everyone else, and the way back for people behind. If several share the lead, they all show. It's left out with 2 players, where it would give away the total, and when everyone is level.
+- Points, the double last round and the extra round are as in Classic. There's no read of the first guesser, because nobody is first.
+- Every group plays the same number of rounds, because a round takes the same time however many are playing. The figures below use 8.
+
+| 8 rounds, simulated | 2 players | 3 players | 5 players | 8 players |
+|---|---|---|---|---|
+| Rounds where someone is spot on | 44% | 62% | 59% | 55% |
+| Winner was in the lead before the last round | 83% | 59% | 58% | 54% |
+| The same, if the leader doesn't show | 84% | 75% | 67% | 63% |
+| Winner was in last place before the last round | 24% | 27% | 7% | 3% |
+| Games level at the end | 5% | 9% | 18% | 23% |
+
+- **It's more about luck than Classic**, because there are fewer clues.
+- **Doubling the points for a number nobody else said** was tried and dropped. With 8 players, guessing oddly on purpose then won 20% of games, against an even share of 13%.
+
+### Not recommended: Old School
+
+The traditional knockout: a right guess gets you out, and the last one left loses. From how often someone is spot on in Classic, a game with 8 players would take about 10 rounds and 7 minutes, and the first one out would watch for about 6 of them.
+
+These figures come from a quick trial with made-up players, not from the game's real rules. Work them out again when a type is built.
 
 ## Screens
 

@@ -1,6 +1,6 @@
 # Handoff
 
-For anyone, or any new session, picking this up. Last updated 28 December 2026.
+For anyone, or any new session, picking this up. Last updated 29 December 2026.
 
 | Document | What it holds |
 |---|---|
@@ -14,6 +14,7 @@ For anyone, or any new session, picking this up. Last updated 28 December 2026.
 
 - Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round**, **Spoof** and **Hot to Trot**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
 - **Also next**: play Hot to Trot, Spoof and One More Round on real phones (see [Next](#next)).
+- **Waiting for the owner to choose**: new game types for [Spoof](games/spoof.md#game-types) and [Hot to Trot](games/hot-to-trot.md#game-types). They are proposals, and nothing is built.
 - **Hot to Trot** was published on 28 December 2026, before it had been tried on a real phone. See [its page](games/hot-to-trot.md).
 - **No style is waiting to be built.** Neon was published before it had been tried on a real phone, so do that first. See [styles/neon.md](styles/neon.md).
 
