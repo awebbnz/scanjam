@@ -79,7 +79,7 @@
   .plaque { display: block; align-self: center; max-width: 100%; } .plaque p { padding: 6px 16px 7px; border-radius: 7px; }
 
   /* Home and forms */
-  .logo { align-self: center; color: var(--ink); font-size: min(62px, 15.5vw); padding: 14px 30px 18px; background: var(--face); border-radius: 13px; box-shadow: var(--edge); outline: var(--lines); outline-offset: -11px; }
+  .logo { align-self: center; color: var(--ink); font-size: min(62px, 12.4vw); padding: 14px 30px 18px; background: var(--face); border-radius: 13px; box-shadow: var(--edge); outline: var(--lines); outline-offset: -11px; }
   .pig.hero, .pig.side { background: var(--face); border-radius: 13px; box-shadow: var(--edge); outline: var(--lines); outline-offset: -11px; padding: 26px 24px 20px; rotate: -2deg; } .pig.hero { width: min(230px, 58vw, 30vh); }
   .grow + .pig.side { margin-bottom: 6px; }
   input:not([type=radio]) { background: var(--flat); color: var(--ink); border-radius: 9px; box-shadow: inset 0 0 0 4px #fbf5e6, inset 0 0 0 5.3px var(--ink), var(--edge-small); font-size: 27px; } input.long:not([type=radio]) { font-size: 20px; } input.code:not([type=radio]) { font-size: 40px; color: var(--red); }

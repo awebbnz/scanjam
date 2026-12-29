@@ -17,6 +17,7 @@ const REQUIRED = {
 // Nice to have. The game must work fully without each of these, and only shared code may use them:
 // direct connections (WebRTC) -> the relay takes over
 // motion sensor -> tap instead of shake (src/ui/shake.js)
+// tilt -> the home screen drifts by itself (src/ui/sway.js)
 // drawing on the graphics chip (WebGL2) -> Neon shows saved pictures instead of its full scene (src/ui/backdrop.js)
 // staying awake, vibration -> nothing happens
 

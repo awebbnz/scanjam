@@ -1,4 +1,4 @@
-# ScanJam
+# Scan ’N Jam
 
 Phone party games joined by QR code. Read `docs/HANDOFF.md` before changing anything: it covers how the parts fit, what is shared, how to add a game, and what's next.
 

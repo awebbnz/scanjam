@@ -178,6 +178,19 @@
   .ranks li:first-child { background: var(--yellow); margin: 0 -10px; padding: 0 10px; }
 }
 
+/* ---- home: the name, its pig and the page behind them, in layers that move with the phone (src/ui/sway.js) ---- */
+[data-look=pop] {
+  main.home::before { content: none; }
+  main.home > .grow:has(~ .grow) { position: absolute; } main.home > .grow:not(:has(~ .grow)) { flex: 0 0 14px; }
+  .home > .lead { padding-inline: 8px; }
+  .stage { flex: 1 1 0; min-height: 170px; position: relative; margin: -6px calc(-1 * var(--side)) 0; }
+  .stage > * { position: absolute; inset: 0; will-change: transform; } .stage > * > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  [data-layer=burst] { transform-origin: 50% 38%; } [data-layer=jam] { transform-origin: 50% 62%; }
+  .behind { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  .behind .rays { position: absolute; left: 50%; top: var(--mid, 35%); width: 800px; height: 800px; margin: -400px; background: var(--wheel-menu) center / 100% 100%; scale: 3; }
+  .behind [data-layer] { position: absolute; left: 50%; top: -28px; width: max(calc(100% + 52px), calc((100dvh + 56px) * .486)); translate: -50% 0; will-change: transform; } .behind svg { display: block; width: 100%; height: auto; }
+}
+
 /* ---- shorter phones ---- */
 @media (max-height: 700px) {
   [data-look=pop] {
@@ -229,6 +242,7 @@
     .clock::after { animation: drain linear forwards; animation-duration: inherit; }
     main > h1:not(.join, .logo), main > .sign h1, .board > h1, .plaque > h1, .logo { animation: slap .26s cubic-bezier(.2, 1.4, .4, 1) backwards; }
     .numbers [aria-pressed=true] { animation: pop .22s cubic-bezier(.2, 1.7, .4, 1); }
+    .behind .rays { animation: wheel 90s linear infinite; }
     /* The rays turn, on the two screens people stop and look at. A small square blown up, to be light on memory. */
     main:is(:has(.crowd), .pink) { --tall: max(100lvh, 200vw); }
     main:is(:has(.crowd), .pink)::before { background: var(--dots) 50% 0 / cover; }

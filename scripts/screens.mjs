@@ -127,7 +127,7 @@ const audit = () => {
     if (!box.width || css.visibility === 'hidden' || el.closest('svg, .splash')) continue;
     const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (text && parseFloat(css.fontSize) < 15 && parseFloat(css.fontSize) > 0) say(`text ${css.fontSize}`, el);
-    if (text && css.overflowX === 'hidden' && el.scrollWidth > el.clientWidth + 1) say('cut', el);
+    if (text && !el.matches('.unseen') && css.overflowX === 'hidden' && el.scrollWidth > el.clientWidth + 1) say('cut', el);
     if (text && box.right > innerWidth + 1) say('off the side', el);
     if (el.tagName === 'BUTTON' && !el.closest('.links') && (box.height < 43.5 || box.width < 43.5)) say(`button ${Math.round(box.width)}x${Math.round(box.height)}`, el);
   }

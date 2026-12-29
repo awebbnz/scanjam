@@ -40,6 +40,8 @@ Version 2, approved, built and published on 28 December 2026. The approved pictu
 | Rays, dots, ink lines, slabs, bursts, block letters | `src/art/comic.js`. `hangComic()` hands them to the stylesheet the first time the style shows |
 | Bold outline, white edge and solid shadow on a picture | `inked()` in `src/art/comic.js`. It takes a list of `[shape, detail, shade]`, from back to front |
 | Pigs | `src/art/comic-pigs.js` |
+| The name, its pig, the jam and the page of QR squares | `src/art/comic-logo.js`, as separate layers |
+| How those layers move | `src/ui/sway.js` |
 | Badges, coins, jar, cup, trophy, game covers | `src/art/comic-pieces.js` |
 | The ten card pictures | `src/art/comic-cards.js` |
 | Pop-ups | `splashPage()` in `src/ui/splash.js` |
@@ -49,7 +51,9 @@ Version 2, approved, built and published on 28 December 2026. The approved pictu
 - **The page is busy, so words never sit on it bare.** They go in a panel, a white caption box, or on a black strip when they're near the buttons.
 - **Panels** (`.card`, `.game`, `.board`, `.crowd`, `.guide`) are drawn by `::after`, and their dotted shadow by `::before`. Set `--paper` to change what's inside.
 - **Long reads** (rules, the list of styles) get a calm yellow page: even dots, no rays or ink lines.
-- **Movement**: the rays turn in the lobby and for the winner only. Titles slam in, and a chosen number bursts. All of it stops when the phone asks for less motion.
+- **Home**: the name is one picture with its pig, and the squares behind only look like a QR code. They can't be scanned, on purpose. Jam is purple, because red looked like a wound.
+- **Home moves for a 3D effect**: as the phone tilts, the layers slide past each other and the picture turns up to 15 degrees. Aidan chose this from three, at the strongest setting, on 29 December 2026. Android phones follow the tilt. iPhones would need a tap and a pop-up first, so they drift slowly instead.
+- **Movement**: the rays turn on the home screen, in the lobby and for the winner only. Titles slam in, and a chosen number bursts. All of it stops when the phone asks for less motion.
 - **Titles** shrink to fit their longest word, using `--long` from `heading()`.
 - **A new game** needs a scene and a cover: add its colours to the `panel-` list in `hangComic()`, its picture to `COVERS` in `comic-pieces.js` and `covers.js`, and the word the winner's picture shouts to `SHOUTS`.
 

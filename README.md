@@ -1,4 +1,4 @@
-# ScanJam
+# Scan ’N Jam
 
 Phones out, pub’s open, pigs on the loose.
 

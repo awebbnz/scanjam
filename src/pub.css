@@ -152,7 +152,7 @@
   .hung em { display: block; font-style: normal; font-size: 40px; padding-top: 2px; } .hung .sign em { font-size: 34px; color: #2b1804; text-shadow: 0 1px 0 #ffeeb0b0; } .hung .sign h1 { padding: 26px 46px 24px; }
 
   /* Home, forms and small things */
-  .screen > .logo { font-size: min(50px, 12.5vw); padding: 22px 20px; } .lead { font-size: 21px; line-height: 1.25; }
+  .screen > .logo { font-size: min(50px, 12vw); padding: 22px 20px; } .lead { font-size: 21px; line-height: 1.25; }
   .pig.hero { --hide: #1d5a47; width: min(250px, 62vw, 31vh); aspect-ratio: 1; margin: 1vh 0; padding: 0 9% 5%; display: grid; place-items: center; border: 8px solid transparent; border-radius: 50%; background: radial-gradient(circle at 45% 25%, #ffe9b82b, transparent 55%, #00000085) padding-box, var(--pebble) padding-box, linear-gradient(var(--hide) 0 0) padding-box, var(--rim); background-blend-mode: normal, hard-light, normal, normal;
     box-shadow: 0 0 0 1px #1d0d03, inset 0 0 0 1px #1d0d03, inset 0 0 0 7px #0003, inset 0 0 0 8.5px #e8c573, inset 0 6px 12px #000c, 0 14px 20px #000b; }
   .screen > .join { --most: 27px; --fit: 1.16; line-height: 1.25; padding: 0 12px; height: 86px; font-size: min(var(--most), calc((min(100vw, 430px) - 78px) * var(--fit) / var(--chars, 1))); }
