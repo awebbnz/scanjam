@@ -1,6 +1,6 @@
 # Higher / Lower
 
-Status: **built**, 29 December 2026, on the branch `claude/higher-lower`. Not yet published, and not yet played by real people. It grew out of the "Closest Wins" idea, and the name and the shape of the game are the owner's.
+Status: **built and published**, 29 December 2026, before real people had played it. It grew out of the "Closest Wins" idea, and the name and the shape of the game are the owner's.
 
 Pictures, drawn by the real game: [a round](../mockups/higher-lower-game-1-a-round.jpg), [all six styles](../mockups/higher-lower-game-2-styles.jpg), [the smallest phone with 8 players](../mockups/higher-lower-game-3-smallest-phone.jpg), [covers and winners](../mockups/higher-lower-game-4-covers-and-winners.jpg), [the rules](../mockups/higher-lower-game-5-rules.jpg). The [mock-up you can play](../mockups/higher-lower-play.html) came first, and its numbers and questions are out of date.
 

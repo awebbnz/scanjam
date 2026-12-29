@@ -12,10 +12,10 @@ For anyone, or any new session, picking this up. Last updated 29 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round**, **Spoof**, **Hot to Trot** and **Liar's Dice**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round**, **Spoof**, **Hot to Trot**, **Liar's Dice** and **Higher / Lower**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
 - **Liar's Dice** was published on 29 December 2026, before real people had played it. See [its page](games/liars-dice.md). It's the first game with a smaller group: 3 to 5 players.
 - **Too many people**: a game is greyed out when the pub holds more than it allows, with "For up to 5 players". Before, it started without the extras.
-- **Built, not published**: [Higher / Lower](games/higher-lower.md), on the branch `claude/higher-lower`, for 3 to 8 players in all six styles. It needs the owner's go-ahead before it's merged to `main`. It has 50 checked facts, so a second game repeats most subjects.
+- **Higher / Lower** was published on 29 December 2026, before real people had played it. It's for 3 to 8 players. See [its page](games/higher-lower.md). It has 50 checked facts, so a second game repeats most subjects.
 - **Also next**: play Hot to Trot, Spoof and One More Round on real phones (see [Next](#next)).
 - **New name**, 29 December 2026: ScanJam is now **Scan ’N Jam**. The web address and the project's name haven't changed. Pop art has a new home screen, with a pig that [moves with the phone, and gets covered in jam when tapped](THEMES.md#pop-art). The other five styles have the new name and keep their pig. Published before it had been tried on a real phone.
 - **New game types**, 29 December 2026: All at Once and Old School in [Spoof](games/spoof.md#game-types), Dirty Tricks and Share the Prize in [Hot to Trot](games/hot-to-trot.md#game-types). Not yet played by real people. Every game but Liar's Dice and Higher / Lower has at least three types.
