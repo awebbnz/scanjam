@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 
 const here = fileURLToPath(new URL('.', import.meta.url)), args = process.argv.slice(2);
 const out = args.find((a) => !a.startsWith('--')) ?? here;
-const LOOKS = ['pop', 'pub', 'cards', 'wall', 'neon', 'plain'], SCREENS = ['watch', 'bid', 'vote', 'result'], SIZES = [[375, 553], [390, 664], [390, 844], [486, 886]];
+const LOOKS = ['pop', 'pub', 'cards', 'wall', 'neon', 'plain'], SCREENS = ['watch', 'bid', 'pick', 'result', 'out'], SIZES = [[375, 553], [390, 664], [390, 844], [486, 886]];
 const server = await createServer({ root: fileURLToPath(new URL('../..', import.meta.url)), server: { port: 5211 }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch(), phone = await browser.newContext({ deviceScaleFactor: 2, reducedMotion: 'reduce' });
@@ -17,19 +17,19 @@ const open = async () => {
   await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
   return page;
 };
-const show = async (page, screen, look, [width, height], players) => {
+const show = async (page, screen, look, [width, height], players, start = false) => {
   await page.setViewportSize({ width, height });
-  await page.evaluate(async (a) => { window.show(...a); await document.fonts.ready; await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))); }, [screen, look, players]);
+  await page.evaluate(async (a) => { window.show(...a); await document.fonts.ready; await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))); }, [screen, look, players, start]);
 };
 
-const every = LOOKS.flatMap((look) => SIZES.flatMap((size) => [3, 4, 5, 6, 7, 8].flatMap((players) => SCREENS.map((screen) => [screen, look, size, players]))));
+const every = LOOKS.flatMap((look) => SIZES.flatMap((size) => [3, 4, 5].flatMap((players) => [...SCREENS.map((screen) => [screen, look, size, players]), ...['watch', 'bid', 'result'].map((screen) => [screen, look, size, players, true])])));
 const bad = (await Promise.all([0, 1, 2, 3].map(async (n) => {
   const page = await open(), found = [];
   for (const one of every.filter((_, i) => i % 4 === n)) {
     await show(page, ...one);
     const [wide, tall, small] = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight,
       [...document.querySelectorAll('button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width < 43.9 || r.height < 43.9; }).length]);
-    if (wide > 0 || tall > 0 || small) found.push(`${one[1]} ${one[0]} ${one[3]}p at ${one[2].join('x')}: ${wide}px too wide, ${tall}px too tall, ${small} small buttons`);
+    if (wide > 0 || tall > 0 || small) found.push(`${one[1]} ${one[0]} ${one[3]}p${one[4] ? ' at the start' : ''} at ${one[2].join('x')}: ${wide}px too wide, ${tall}px too tall, ${small} small buttons`);
   }
   await page.close();
   return found;
@@ -46,7 +46,7 @@ async function sheet(name, rows) {
 if (!args.includes('--check')) await Promise.all([
   sheet('liars-dice-1-a-round', [SCREENS.map((s) => [s, 'pop', SIZES[1], 5])]),
   sheet('liars-dice-2-styles', [LOOKS.slice(0, 3), LOOKS.slice(3)].map((looks) => looks.map((look) => ['bid', look, SIZES[1], 5]))),
-  sheet('liars-dice-3-eight-players', [SCREENS.map((s) => [s, 'plain', SIZES[0], 8])]),
+  sheet('liars-dice-3-most-dice', [['watch', 'bid', 'result'].map((s) => [s, 'plain', SIZES[0], 3, true])]),
 ]);
 await browser.close();
 await server.close();

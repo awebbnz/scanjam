@@ -1,35 +1,37 @@
 // Tries out rules for Liar's Dice before it's built: docs/games/liars-dice.md
 // The players are guesses at how people behave: they work out rough odds, trust what others say a little, and bluff one time in five.
 // So this checks that nothing is badly wrong. It isn't a forecast.
-// Run: node scripts/simulate-liars-dice.mjs [games] [version,...]     or: node scripts/simulate-liars-dice.mjs [games] knockout
-const GAMES = Number(process.argv[2]) || 1000, wanted = process.argv[3]?.split(',');
-const R = Math.random, dice = (n) => Math.floor(R() * n), pick = (list) => list[dice(list.length)], bySize = (...sizes) => (n) => sizes[n < 3 ? 0 : n < 5 ? 1 : n < 7 ? 2 : 3];
+// Run: node scripts/simulate-liars-dice.mjs [games]            the proposed knockout, at each length
+//      node scripts/simulate-liars-dice.mjs [games] versions   the other knockouts that were tried
+//      node scripts/simulate-liars-dice.mjs [games] sizes      for 2 and 6 players, which were ruled out
+//      node scripts/simulate-liars-dice.mjs [games] points     a game of points that lasts as long
+const GAMES = Number(process.argv[2]) || 1000, what = process.argv[3] ?? 'proposed';
+const R = Math.random, dice = (n) => Math.floor(R() * n), pick = (list) => list[dice(list.length)];
 
 // ---- the rules ----
+// The knockout: whoever is wrong loses a die, and you're out when you have none.
+const fifth = (all) => Math.max(1, Math.round(all / 5));
 const PROPOSED = {
-  dice: bySize(4, 4, 3, 2), // each
-  rounds: () => 6,
-  open: (n) => Math.ceil(n / 2), // how many the first bid says. The bidder only picks the face
+  open: fifth, // how many the first player says, out of all the dice in play. They only pick the number
   wild: true, // pigs count as every number
-  pot: 4, // for whoever is right when someone is called a liar
-  wrong: 0, // what the other one pays
-  pass: 1, // each time your bid is raised
-  vote: 1, // for everyone else who backs the right one
-  extra: 0, // more dice for whoever is last
-  last: 3, // the last round pays this many times over
+  back: 1, // times that someone who's out can win one die back, by picking who's right
 };
 const VERSIONS = {
-  proposed: {},
-  short: { rounds: () => 4 },
-  long: { rounds: () => 9 },
-  'no reward for bidding': { pass: 0 },
-  'wrong costs 2': { wrong: 2 },
-  'no pigs': { wild: false },
-  'extra die for last': { extra: 1 },
-  'last round double': { last: 2 },
-  'pot of 3': { pot: 3 },
-  'pot of 5': { pot: 5 },
-  'five dice each': { dice: () => 5 },
+  'the first player always says one': { open: () => 1, back: 0 }, // the traditional game
+  'no way back': { back: 0 },
+  'back up to twice': { back: 2 },
+  'back any number of times': { back: Infinity },
+  'no pigs': { wild: false, open: (all) => Math.max(1, Math.round(all / 8)) },
+};
+const DICE = { short: { 3: 4, 4: 3, 5: 2 }, medium: { 3: 6, 4: 4, 5: 3 }, long: { 3: 7, 4: 5, 5: 4 } }; // each
+// The other idea: points over a set number of rounds, with nobody out.
+const POINTS = {
+  dice: () => 5, rounds: () => 20,
+  open: (n) => Math.ceil(n / 2), wild: true,
+  pot: 4, // for whoever is right when someone is called a liar
+  pass: 1, // each time someone goes higher than you
+  vote: 1, // for everyone else who backs the right one
+  last: 3, // the last round pays this many times over
 };
 
 // ---- the odds ----
@@ -61,41 +63,41 @@ function playRound(rules, ids, hands, habit, knockout = false) {
   let bid = null, bidder = null, bids = 0;
   for (let turn = 0; ; turn = (turn + 1) % n) {
     const id = ids[turn], next = ids[(turn + 1) % n], how = habit(id), blur = how === 'exact' ? 0 : 0.24;
-    const count = bid ? bid[0] : rules.open(n);
+    const count = bid ? bid[0] : rules.open(knockout ? all : n);
     const could = (bid ? [...faces.filter((f) => f > bid[1]).map((f) => [count, f]), ...faces.map((f) => [count + 1, f])] : faces.map((f) => [count, f])).filter(([c]) => c <= all);
     const bluff = how === 'bluff' || (how === 'usual' && R() < 0.2) ? pick(faces) : null;
     const value = (one) => { // what a bid is worth: it gets raised, or it's called and turns out true or not
       const true_ = roughly(isTrue(id, one, one[1] === bluff ? 1 : 0), blur);
       const called = 1 / (1 + Math.exp((atLeast(one[0] - hands[next] * each, all - hands[next], chance(one[1], 1)) - 0.45) / 0.1));
       if (knockout) return -called * (1 - true_) - (1 - called) * 0.12;
-      return called * (true_ * rules.pot - (1 - true_) * (rules.wrong + 0.35 * rules.pot / (n - 1))) + (1 - called) * (0.25 * rules.pot / n + rules.pass);
+      return called * (true_ * rules.pot - (1 - true_) * 0.35 * rules.pot / (n - 1)) + (1 - called) * (0.25 * rules.pot / n + rules.pass);
     };
     const rated = could.map((one) => [value(one) + R() * 0.02, one]).sort((a, b) => b[0] - a[0]);
     const lowest = could[0], safest = [...could].sort((a, b) => isTrue(id, b) - isTrue(id, a))[0];
     const raise = { lowest, safest, random: pick(could) }[how] ?? rated[0]?.[1];
     const doubt = bid && 1 - roughly(isTrue(id, bid), blur);
-    const call = bid && (!raise || how === 'caller' || (how === 'random' ? R() < 0.3 : how !== 'lowest' && (knockout ? doubt - 1 : doubt * rules.pot - (1 - doubt) * rules.wrong) > rated[0][0]));
+    const call = bid && (!raise || how === 'caller' || (how === 'random' ? R() < 0.3 : how !== 'lowest' && (knockout ? doubt - 1 : doubt * rules.pot) > rated[0][0]));
     if (!call) { if (bid) passed[bidder] = (passed[bidder] ?? 0) + 1; bid = raise; bidder = id; said[bid[1]] = (said[bid[1]] ?? 0) + 1; bids++; continue; }
     const truth = ids.reduce((sum, one) => sum + has(one, bid[1]), 0) >= bid[0];
     const voters = ids.filter((one) => one !== id && one !== bidder);
     const right = voters.filter((one) => (habit(one) === 'random' ? R() < 0.5 : roughly(isTrue(one, bid), 0.3) > 0.5) === truth);
-    return { winner: truth ? bidder : id, loser: truth ? id : bidder, truth, bids, passed, right, voters };
+    const outside = () => (roughly(atLeast(bid[0], all, chance(bid[1])), 0.3) > 0.5) === truth; // the pick of someone who's out, who has no dice to go on
+    return { outside, winner: truth ? bidder : id, loser: truth ? id : bidder, truth, bids, passed, right, voters };
   }
 }
 /** A guess: 34 seconds to roll, look, vote and see the dice, and 7 for each bid. */
-const seconds = ({ bids }) => 34 + 7 * bids;
+const seconds = ({ bids }, turn = 7) => 34 + turn * bids;
 
 // ---- whole games ----
 function playGame(rules, n, habit, t) {
   const ids = Array.from({ length: n }, (_, i) => i), scores = ids.map(() => 0), rounds = rules.rounds(n), first = dice(n), duels = ids.map(() => 0);
   let before, front = null;
   for (let round = 1; round <= rounds; round++) {
-    const times = round === rounds ? rules.last : 1, low = Math.min(...scores), behind = low < Math.max(...scores);
+    const times = round === rounds ? rules.last : 1;
     if (round === rounds) before = [...scores];
-    const hands = ids.map((id) => rules.dice(n) + (behind && scores[id] === low ? rules.extra : 0));
+    const hands = ids.map(() => rules.dice(n));
     const from = (first + round) % n, r = playRound(rules, [...ids.slice(from), ...ids.slice(0, from)], hands, habit);
     scores[r.winner] += rules.pot * times;
-    scores[r.loser] = Math.max(0, scores[r.loser] - rules.wrong * times);
     for (const id in r.passed) scores[id] += r.passed[id] * rules.pass * times;
     for (const id of r.right) scores[id] += rules.vote * times;
     duels[r.winner]++; duels[r.loser]++;
@@ -110,9 +112,9 @@ function playGame(rules, n, habit, t) {
 const pc = (x) => `${Math.round(100 * x)}%`;
 const empty = () => Object.fromEntries(['rounds', 'bids', 'truth', 'seconds', 'right', 'voters', 'changes', 'games', 'level', 'top', 'led', 'lastWon', 'quiet'].map((k) => [k, 0]));
 const HABITS = { exact: 'Perfect odds', caller: 'Always “Liar!”', safest: 'Safest bid', lowest: 'Never “Liar!”, lowest bid', bluff: 'Always bluffing', random: 'Anything' };
-const SIZES = [2, 3, 5, 8];
-function report(name) {
-  const rules = { ...PROPOSED, ...VERSIONS[name] };
+const SIZES = [3, 4, 5];
+function points() {
+  const rules = POINTS;
   const columns = SIZES.map((n) => {
     const t = empty();
     for (let g = 0; g < GAMES; g++) playGame(rules, n, () => 'usual', t);
@@ -125,24 +127,59 @@ function report(name) {
       'Winning score': Math.round(t.top / t.games), 'Lead changes': (t.changes / t.games).toFixed(1), 'Winner led before the last round': pc(t.led / t.games), 'Winner was last before it': pc(t.lastWon / t.games), 'Level at the end': pc(t.level / t.games), 'Never bidder or caller': pc(t.quiet / t.games),
       'Even share of wins': pc(1 / n), ...Object.fromEntries(wins) };
   });
-  console.log(`\n${name} (${GAMES} games)`.padEnd(37) + SIZES.map((n) => `${n} players`.padStart(12)).join(''));
+  console.log(`Points (${GAMES} games)`.padEnd(36) + SIZES.map((n) => `${n} players`.padStart(12)).join(''));
   for (const key of Object.keys(columns[0])) console.log(`  ${key.padEnd(34)}${columns.map((c) => String(c[key]).padStart(12)).join('')}`);
 }
-/** The traditional game: lose a die each time you're wrong, and you're out when you have none. */
-function knockout(n, each) {
-  const spent = [], waited = [];
-  for (let g = 0; g < GAMES; g++) {
-    let ids = Array.from({ length: n }, (_, i) => i), time = 0, firstOut = null;
-    const hands = ids.map(() => each);
-    while (ids.length > 1) {
-      const r = playRound({ ...PROPOSED, open: () => 1 }, ids, hands, () => 'usual', true), at = ids.indexOf(r.loser);
-      time += seconds(r);
-      ids = [...ids.slice(at), ...ids.slice(0, at)]; // whoever lost goes first
-      if (!--hands[r.loser]) { firstOut ??= time; ids.shift(); }
+// ---- the knockout ----
+function knockoutGame(n, each, rules, habit, t) {
+  const hands = Array.from({ length: n }, () => each), ids = hands.map((_, i) => i), used = ids.map(() => 0), out = ids.map(() => 0), spell = ids.map(() => 0);
+  const left = () => ids.filter((id) => hands[id]);
+  let from = dice(n), time = 0, slow = 0, rounds = 0, bids = 0, longest = 0, half = null;
+  while (left().length > 1) {
+    const turn = [...ids.slice(from), ...ids.slice(0, from)].filter((id) => hands[id]);
+    if (!half && turn.reduce((sum, id) => sum + hands[id], 0) <= n * each / 2) half = [...hands];
+    const r = playRound(rules, turn, hands, habit, true), s = seconds(r), outs = ids.filter((id) => !hands[id]);
+    time += s; slow += seconds(r, 11); rounds++; bids += r.bids;
+    for (const id of outs) { out[id] += s; spell[id] += s; longest = Math.max(longest, spell[id]); }
+    from = r.loser;
+    hands[r.loser]--;
+    if (left().length > 1) for (const id of outs) if (used[id] < rules.back) {
+      const right = r.outside();
+      if (t) { t.picks++; t.right += right; }
+      if (right) { hands[id] = 1; used[id]++; spell[id] = 0; }
     }
-    spent.push(time); waited.push(time - firstOut);
   }
-  const mean = (list) => (list.reduce((a, b) => a + b, 0) / GAMES / 60).toFixed(0);
-  console.log(`  ${n} players, ${each} dice each: about ${mean(spent)} minutes, and the first one out watches for ${mean(waited)}`);
+  const [winner] = left();
+  half ??= hands; // a one-sided game for two can end before half the dice have gone
+  if (t) {
+    t.times.push(time / 60); t.slow += slow / 60; t.rounds += rounds; t.bids += bids; t.out += Math.max(...out) / 60; t.longest += longest / 60;
+    t.returns += used.reduce((a, b) => a + b, 0); t.back += used[winner] > 0; t.led += half[winner] === Math.max(...half); t.low += half[winner] === Math.min(...half);
+  }
+  return winner === 0;
 }
-if (wanted?.[0] === 'knockout') { console.log('The traditional knockout:'); for (const [n, each] of [[2, 5], [3, 5], [5, 5], [8, 5], [8, 2]]) knockout(n, each); } else for (const name of wanted ?? ['proposed']) report(name);
+function knockout(name, rules, tables, habits = false) {
+  const columns = tables.map(([n, each]) => {
+    const t = { times: [], slow: 0, rounds: 0, bids: 0, out: 0, longest: 0, returns: 0, picks: 0, right: 0, back: 0, led: 0, low: 0 };
+    for (let g = 0; g < GAMES; g++) knockoutGame(n, each, rules, () => 'usual', t);
+    t.times.sort((a, b) => a - b);
+    const at = (q) => Math.round(t.times[Math.floor(q * GAMES)]), mean = (k) => (t[k] / GAMES).toFixed(1);
+    const wins = !habits ? [] : [['Even share of wins', pc(1 / n)], ...Object.entries(HABITS).map(([how, label]) => {
+      let won = 0;
+      for (let g = 0; g < GAMES; g++) won += knockoutGame(n, each, rules, (id) => (id ? 'usual' : how));
+      return [`  ${label}`, pc(won / GAMES)];
+    })];
+    return { 'Minutes, 7 seconds a turn': at(0.5), '  8 in 10 games': `${at(0.1)} to ${at(0.9)}`, 'Minutes, 11 seconds a turn': Math.round(t.slow / GAMES), Rounds: mean('rounds'), 'Turns before "Liar!"': (t.bids / t.rounds).toFixed(1),
+      'Minutes out, for whoever is out most': mean('out'), '  longest stretch': mean('longest'), 'People who come back': mean('returns'), 'Picks that are right': t.picks ? pc(t.right / t.picks) : '-', 'Winner had come back': pc(t.back / GAMES),
+      'Winner had most dice at halfway': pc(t.led / GAMES), 'Winner had fewest': pc(t.low / GAMES), ...Object.fromEntries(wins) };
+  });
+  console.log(`\n${name} (${GAMES} games)`.padEnd(41) + tables.map(([n, each]) => `${n}p, ${each} dice`.padStart(12)).join(''));
+  for (const key of Object.keys(columns[0])) console.log(`  ${key.padEnd(38)}${columns.map((c) => String(c[key]).padStart(12)).join('')}`);
+}
+const table = (length) => SIZES.map((n) => [n, DICE[length][n]]);
+if (what === 'points') points();
+else if (what === 'versions') for (const [name, rules] of Object.entries(VERSIONS)) knockout(name, { ...PROPOSED, ...rules }, [...table('medium'), [5, 5]]);
+else if (what === 'sizes') knockout('Other group sizes', PROPOSED, [[2, 5], [2, 8], [6, 2], [6, 3]]);
+else {
+  knockout('Proposed, The usual', PROPOSED, table('medium'), true);
+  for (const length of ['short', 'long']) knockout(`Proposed, ${length}`, PROPOSED, table(length));
+}

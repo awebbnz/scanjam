@@ -1,133 +1,149 @@
 # Liar's Dice
 
-Status: **designed, not built**, 29 December 2026. Waiting for the owner to agree the rules and mock-ups below.
+Status: **designed, not built**, 29 December 2026. Waiting for the owner to agree the rules below.
 
-Mock-ups: [a round](../mockups/liars-dice-1-a-round.jpg), [your turn in all six styles](../mockups/liars-dice-2-styles.jpg), [eight players on the smallest phone](../mockups/liars-dice-3-eight-players.jpg).
+This is the second design. The first was a game of points for 2 to 8 people that took about 6 minutes. The owner then asked for a game of about 20 to 25 minutes, with a smaller group if that's more fun.
+
+Mock-ups: [a round](../mockups/liars-dice-1-a-round.jpg), [your turn in all six styles](../mockups/liars-dice-2-styles.jpg), [the most dice, on the smallest phone](../mockups/liars-dice-3-most-dice.jpg).
 
 ## In one sentence
 
-Everyone rolls dice in secret, then takes turns to say how many there are of a number, going higher each time, until someone says "Liar!"
+Everyone rolls dice in secret, then takes turns to say how many there are of a number, going higher each time, until someone says "Liar!" and whoever is wrong loses a die.
 
-## Decisions to agree
+## Decisions
 
-All are proposals. The figures are from the simulation under Balance.
+| # | Decision | Chosen | Instead of |
+|---|---|---|---|
+| 1 | Length | About 20 to 25 minutes, by the owner | 6 minutes, in the first design |
+
+The rest are proposals to agree. The figures are from the simulation under Balance.
 
 | # | Decision | Proposed | Instead of |
 |---|---|---|---|
-| 1 | How you win | Points over a set number of rounds, with everyone in throughout | The traditional knockout, where you lose a die each time you're wrong. With 5 players it takes about 39 minutes, and the first one out watches for 13 |
-| 2 | Pigs | The 1 on each die is a pig, and counts as any number | No wild number. That's one less rule, but 8 players then hear "Liar!" after 1.2 turns on average, against 3.8 |
-| 3 | A reward for being brave | 1 point each time someone goes higher than you | Nothing. The dullest way to play, never saying "Liar!" and always going up by the least, then won 22% of 5-player games, against an even share of 20%. With the reward it wins 4% |
-| 4 | Something to do while waiting | Once someone says "Liar!", everyone else picks who's right, for 1 point | Only watching |
-| 5 | Falling behind | The last round pays triple | Paying double. The leader then won 55% of 5-player games, against 39%, and last place won 5%, against 13% |
-| 6 | Game types | One to begin with | Two or three from the start |
+| 2 | Players | 3 to 5 | 6: whoever is out most then waits about 11 minutes. 2: the game is a 7-minute duel, with nobody left over to win their way back |
+| 3 | How you win | The traditional knockout: last one with dice wins | 20 rounds of points. With 5 players it took 32 minutes, and last place almost never came back (4%) |
+| 4 | Being out | Pick who's right at the next "Liar!" and you're back in with one die, once a game | No way back. Any number of times: 1 in 10 games for 5 then went past 37 minutes |
+| 5 | Out for good | You see everyone's dice, and watch them lie | Only watching |
+| 6 | Pigs | The 1 on each die is a pig, and counts as any number | No wild number. That's one less rule and about 3 minutes shorter |
 
 ## Rules
 
-1. **Roll**: everyone rolls in secret. Only you see your dice.
-2. **Say**: the first player picks a number from 2 to 6. How many of them is set by the size of the group, so with 5 players they might say "three 5s". It means at least three 5s among everyone's dice.
+1. **Roll**: everyone rolls all their dice in secret. Only you see yours.
+2. **Say**: the first player picks a number from 2 to 6. How many of them is set by the dice left, so they might say "three 5s". It means at least three 5s among everyone's dice.
 3. **Go higher or say "Liar!"**: the next player must do one or the other. Higher means the same count of a bigger number ("three 6s"), or one more of any number ("four 2s").
 4. **Dice up**: once someone says "Liar!", all the dice show and are counted. A pig counts as the number that was said.
-   - There were enough: whoever said it gets 4.
-   - There weren't: whoever said "Liar!" gets 4.
-   - Being wrong costs nothing.
-5. Each time someone goes higher than you, you get 1. It's added when the dice show.
-6. Most points after the last round wins.
+   - There were enough: whoever said "Liar!" loses a die.
+   - There weren't: whoever was doubted loses a die.
+5. Everyone rolls again. Lose your last die and you're out.
+6. The last one with dice wins.
 
-| Players | Dice each | The first player says |
-|---|---|---|
-| 2 | 4 | One of a number |
-| 3 or 4 | 4 | Two |
-| 5 or 6 | 3 | Three |
-| 7 or 8 | 2 | Four |
+| Dice each | Swift half | The usual | Lock-in |
+|---|---|---|---|
+| 3 players | 4 | 6 | 7 |
+| 4 players | 3 | 4 | 5 |
+| 5 players | 2 | 3 | 4 |
 
 Details:
 
-- **Who goes first** moves on by one each round. The first of the game is random.
+- **How many the first player says**: the dice left, divided by 5 and rounded, and at least one. With 15 dice, that's three.
+- **Who goes first**: whoever just lost a die. If they're out, the next person along. The first of the game is random.
 - **Nobody can say "a pig"**, because pigs are every number.
-- **You can't skip ahead** by more than one. It keeps the choice to between five and nine buttons.
+- **You can't skip ahead** by more than one, so there are never more than nine buttons.
 - **At the very top** (every die, all 6s), the next player can only say "Liar!"
-- **The last round** pays triple, for everything.
-- **Level at the end**: only the leaders roll, four dice each. Whoever is right at the first "Liar!" wins, so it always settles in one round.
+- **Nobody can end level**, so there's no extra round.
 
-### Who's right?
+### Win your way back
 
-When someone says "Liar!", everyone except those two has 8 seconds to pick a side. Right wins 1. Wrong costs nothing. Picks stay secret until the dice show. It's left out with 2 players and in an extra round.
+At every "Liar!", anyone who's out for the first time has 8 seconds to pick who's right. They have only the odds and people's faces to go on.
 
-## Waiting and falling behind
+- **Right**: back in from the next round, in the same seat, with one die.
+- **Wrong**: try again at the next "Liar!"
+- It works once a game each, and still works when only two are left. If a "Liar!" leaves only one person with dice, the game is over.
 
-- **While others speak**, each thing said is a clue about their dice, or a bluff.
-- **At every "Liar!"** everyone else picks a side, so nobody sits out a round, even if their turn never came.
-- **The last round pays triple**, for everything. It's shown to players, in the rules.
+Out a second time is out for good. From then on their phone shows everyone's dice.
 
 ## Length
 
-| | Swift half | The usual | Lock-in |
+| Minutes, a guess | Swift half | The usual | Lock-in |
 |---|---|---|---|
-| Rounds | 4 | 6 | 9 |
-| Likely time (a guess) | 4 minutes | 6 or 7 minutes | 9 or 10 minutes |
+| 3 players | 12 to 15 | 20 to 26 | 25 to 33 |
+| 4 players | 14 to 18 | 19 to 25 | 25 to 33 |
+| 5 players | 13 to 16 | 20 to 26 | 28 to 36 |
 
-It's the same for any group. Bigger groups have fewer dice each, so a round takes about as long. The guess allows 7 seconds a turn and 34 for the rest of a round.
+The lower number allows 7 seconds a turn, the higher 11. Both allow 34 seconds for the rest of a round. How long people really take is the biggest unknown, and the number of dice, `DICE`, is what to change if it's wrong.
 
 ## Balance
 
-From `node scripts/simulate-liars-dice.mjs 4000`, at The usual. The simulated players work out rough odds, trust each other a little and bluff one time in five. They're guesses at how people behave, so this checks that nothing is badly wrong. It isn't a forecast. The rules are written out in the script, because the game isn't built. Repeat runs move by a point or two.
+From `node scripts/simulate-liars-dice.mjs 3000`, at The usual. The simulated players work out rough odds, trust each other a little and bluff one time in five. They're guesses at how people behave, so this checks that nothing is badly wrong. It isn't a forecast. The rules are written out in the script, because the game isn't built.
 
-| | 2 players | 3 players | 5 players | 8 players |
-|---|---|---|---|---|
-| Turns before someone says "Liar!" | 3.7 | 4.1 | 4.0 | 3.8 |
-| What they doubted was true | 71% | 55% | 49% | 41% |
-| Picks of who's right that are right | – | 70% | 63% | 58% |
-| Typical winning score | 33 | 28 | 22 | 18 |
-| Winner led before the last round | 62% | 49% | 39% | 26% |
-| Winner was last before it | 38% | 25% | 13% | 13% |
-| Level at the end | 3% | 3% | 7% | 9% |
-| People never doubted or doubting all game | 0% | 0% | 4% | 15% |
-| **Even share of wins** | 50% | 33% | 20% | 13% |
-| Wins for always saying "Liar!" | 1% | 4% | 13% | 14% |
-| Wins for always picking the safest | 52% | 33% | 18% | 10% |
-| Wins for always bluffing | 46% | 30% | 18% | 12% |
-| Wins for pressing anything | 5% | 6% | 7% | 6% |
+| | 3 players | 4 players | 5 players |
+|---|---|---|---|
+| Rounds | 16 | 16 | 16 |
+| Turns before someone says "Liar!" | 6.2 | 5.8 | 5.6 |
+| Minutes out, for whoever is out most | 3.1 | 5.3 | 7.6 |
+| Longest stretch out, in minutes | 2.5 | 4.1 | 5.8 |
+| People who win their way back | 0.6 | 1.6 | 2.7 |
+| Picks of who's right that are right | 41% | 47% | 49% |
+| Winner had been out | 3% | 10% | 21% |
+| Winner had most dice at halfway | 81% | 73% | 69% |
+| Winner had fewest dice at halfway | 11% | 8% | 10% |
+| **Even share of wins** | 33% | 25% | 20% |
+| Wins with perfect odds | 36% | 27% | 22% |
+| Wins for always picking the safest | 31% | 27% | 22% |
+| Wins for always bluffing | 28% | 19% | 16% |
+| Wins for always saying "Liar!" | 0% | 0% | 0% |
+| Wins for never saying "Liar!" | 1% | 1% | 1% |
+| Wins for pressing anything | 0% | 0% | 0% |
 
-Level scores count for both the lead and last place, so those rows can overlap.
+Minutes out allow 7 seconds a turn. People who share the most or fewest dice all count.
 
 What it shows:
 
-- **No lazy habit pays.** None of those tried beats an even share by more than about 2 points.
-- **Careful sums hardly help.** A player with perfect odds won 52%, 35%, 20% and 13%. Beating friends would come from reading them, which a simulation can't measure.
-- **The first count is set for you, and starts low.** When early trials let the first player choose how many, "Liar!" often came after one or two turns.
+- **You have to think.** Always saying "Liar!", never saying it, or pressing anything wins almost nothing. In the first design, always saying "Liar!" won 13% of 5-player games.
+- **Careful sums help only a little.** Beating friends would come from reading them, which a simulation can't measure.
+- **Winning your way back is close to a coin toss.** It's there to keep people in the game more than to reward skill.
+- **Coming back from behind is hard with 3 players.** Whoever has most dice at halfway wins 8 in 10.
 
-Tried and left out:
+What was tried, with 5 players and 3 dice each:
 
-- **An extra die for whoever is last.** Over 12,000 games it added about 3 points to last place's chance of winning with 3 to 5 players, and nothing with 8. That's too little for another rule.
-- **Making the loser pay 2.** Games got longer, and last place won 6% of 8-player games, against 13%.
+| | Minutes, 7 seconds a turn | 8 in 10 games | Minutes out, at most | Longest stretch | Winner had been out |
+|---|---|---|---|---|---|
+| No way back | 16 | 15 to 18 | 7.6 | 7.6 | 0% |
+| **Back once** | 20 | 18 to 22 | 7.6 | 5.8 | 21% |
+| Back up to twice | 23 | 18 to 26 | 7.7 | 4.9 | 42% |
+| Back any number of times | 25 | 18 to 37 | 7.9 | 4.1 | 57% |
 
-The weakest spot is a short game with 8 players: 36% never doubt anyone or get doubted in 4 rounds, though they still pick a side every time.
+Coming back more than once shortens the wait a little, but makes the length hard to predict and the early rounds matter less.
 
 ## Screens
 
-Your turn, someone else's turn, who's right, and the dice up. Then the shared winner screen.
+Your turn, someone else's turn, winning your way back, the dice up, and out for good. Then the shared winner screen.
 
+- **The dice everyone has left are along the top**, where other games show scores. People who are out lie down.
 - **Your own dice are always on screen**, in the same place.
-- **Going higher takes two taps**: a die, then "Say four 5s". "Liar!" takes one, because it's a big button of its own.
+- **Going higher takes two taps**: a die, then "Three 5s". "Liar!" takes one, because it's a big button of its own.
 - **When the dice show**, the ones that count stay bright and the rest fade.
 - "Bid" and "call" never appear. New players say, go higher, or say "Liar!"
-- `node docs/mockups/liars-dice-mockups.mjs` draws the mock-ups again and checks 576 combinations: four moments, 3 to 8 players, six styles, four phone sizes. All fit without scrolling, and every button is at least 44px. Two players aren't in the mock-ups, nor are the first turn and the dice rolling.
+- `node docs/mockups/liars-dice-mockups.mjs` draws the mock-ups again and checks 576 combinations: five moments partway through and three with the most dice, 3 to 5 players, six styles, four phone sizes. All fit without scrolling, and every button is at least 44px. The first turn and the dice rolling aren't drawn yet.
 
 ## For building it
 
-- **Phases**: `saying`, `backing`, `result`, `over`.
-- **Time limits**, to try: 20 seconds a turn, 8 to pick a side, 20 on the result.
-- **Running out of time**: the lowest possible step up is said for you, or "Liar!" if there's none. After one miss your next turns are 5 seconds, until you press something, so a phone that has dropped out doesn't hold everyone up.
-- **Someone removed mid-round**: their dice still count. If they had just spoken or said "Liar!", the round goes on, and nobody collects what they would have won.
-- **Secrets**: `visible()` hides everyone else's dice and picks until the dice show.
-- **Late joiners** watch until the next game.
+- **Phases**: `saying`, `backing` (only when someone can win their way back), `result`, `over`.
+- **The launcher** needs one change. A game with too many people in the pub starts without the extras and doesn't say so. It should be greyed out, as it is with too few: "For up to 5 players".
+- **Time limits**, to try: 20 seconds a turn, 8 to pick who's right, 20 on the result.
+- **Running out of time**: the lowest possible step up is said for you, or "Liar!" if there's none. After one miss your next turns are 5 seconds, until you press something. A phone that has dropped out soon loses its dice, so it doesn't hold people up for long.
+- **Someone removed mid-round**: their dice count until the round ends. If they had just spoken or said "Liar!", the round still settles, and only someone still playing can lose a die.
+- **Secrets**: `visible()` hides everyone else's dice and picks until the dice show, except from someone who's out for good.
+- **The winner screen** sorts by score, so it needs the order people went out in.
+- **Late joiners** watch until the next game, without seeing dice.
 - **Reuse**: the cups, Spoof's turn order and one-by-one reveal, and One More Round's secret picks. Spoof's `lift` would be needed by a second game, so it should move to the kit.
 - **New art**: a die in each of the six styles, with the pig on the 1. Those in the mock-ups are first drafts.
 
 ## Watch for, with real people
 
+- How long a turn really takes. Everything about the length rests on it.
 - Whether "at least three 5s among everyone's dice" makes sense at the first try. It's the hardest idea in any game here so far.
-- Whether pigs help or confuse. Leaving them out is a small change, and could become a second type.
-- Whether 8 players feel left out between turns.
+- Whether someone who's out for good gives the dice away. If so, show them nothing.
+- Whether pigs help or confuse.
 
 Liar's Dice is a traditional game. The wording, scoring, pigs and art here are ours.

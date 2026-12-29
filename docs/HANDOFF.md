@@ -46,7 +46,9 @@ A phone that can run one game can run them all. `src/baseline.js` holds the one 
 
 A game can't touch phone features itself. `test/games.test.js` fails if it tries. If a game needs something new, add it to the baseline or give it a fallback in shared code, and record the decision here.
 
-Other limits every game works within: 2 to 8 players, a 375x553 screen, one hand, no sound needed, and someone dropping out at any moment.
+Each game sets its own smallest and biggest group, whatever makes it most fun, within the 2 to 8 a pub holds. That was the owner's decision on 29 December 2026.
+
+Other limits every game works within: a 375x553 screen, one hand, no sound needed, and someone dropping out at any moment.
 
 ## Shared parts
 
@@ -131,7 +133,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 3. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
 4. **Play Hot to Trot on real phones**, in a big group if possible. What to watch for is on [its page](games/hot-to-trot.md).
 5. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
-6. **Liar's Dice**: agree the six decisions on [its page](games/liars-dice.md), then build it.
+6. **Liar's Dice**: agree the decisions on [its page](games/liars-dice.md), then build it. The launcher also needs to grey out a game when there are too many people for it. Today it starts without the extras and doesn't say so.
 
 ### Reusing what's there
 
@@ -158,7 +160,7 @@ Suggested on 27 December 2026, ranked by how well they fit: one decision per tur
 | **1. One More Round** (push your luck) | Everyone secretly picks: stay for one more, or go home with their coins | Everyone decides at once, so nobody waits | Built |
 | **2. Spoof** (traditional pub game) | Everyone hides 0 to 3 coins, then takes turns guessing the total. The exact or closest guess wins | Every guess gives away a clue. Rounds take about a minute | Built |
 | **3. Hot to Trot** | Back a pig, then watch the race one move at a time. Switch or double your bet at halfway | Everyone watches the same race | Built |
-| **4. Liar's Dice** (traditional) | Roll hidden dice, then take turns to say how many there are of a number, going higher, or say "Liar!" | Everyone else picks who's right. Nobody is knocked out | [Designed](games/liars-dice.md), with mock-ups. Not built |
+| **4. Liar's Dice** (traditional) | Roll hidden dice, then take turns to say how many there are of a number, going higher, or say "Liar!" | A right pick brings you back in once | [Designed](games/liars-dice.md) for 3 to 5 players and about 20 to 25 minutes, with mock-ups. Not built |
 | **5. Closest Wins** | Everyone guesses a number, such as "how many pubs are in the UK?", then bets on whose guess is closest | You can win without knowing the answer | Needs a good supply of checked questions. Wits & Wagers is a published game like this, so use our own name, wording and art |
 | **6. Most Likely To** | Everyone votes on which friend fits a prompt, and scores for matching the majority | It's about the people in the room | Suits friends better than strangers. Prompts need care |
 
