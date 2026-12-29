@@ -327,6 +327,9 @@ const lobbyScreen = (players, isHost) => {
   </main>${isHost ? themeDialog() : nothing}`;
 };
 
+/** Why a game can't start with this many people, or null if it can. */
+const wrongSize = (game, online) => (online < game.min ? `Needs ${game.min} players` : online > game.max ? `For up to ${game.max} players` : null);
+
 const pickScreen = (players, isHost) => {
   const online = players.filter((p) => p.online).length;
   const hostName = players.find((p) => p.id === app.room.hostId)?.name;
@@ -338,13 +341,13 @@ const pickScreen = (players, isHost) => {
     ${game.themes.includes(app.room.look) ? nothing : html`<li>${themeName(game.themes[0])} style</li>`}</ul>`;
   // One game gets a poster. Several become a list of cards, each one a button.
   const card = (game) => {
-    const short = online < game.min;
+    const wrong = wrongSize(game, online);
     if (several && isHost) {
-      return html`<button class="game" data-suit=${game.suit ?? 'spade'} data-letter=${game.name[0]} style="--card:${game.colour}" aria-label="Choose ${game.name}" ?disabled=${short} @click=${choose(game)}>
-        ${about(game)}${short ? html`<span class="tag">Needs ${game.min} players</span>` : nothing}</button>`;
+      return html`<button class="game" data-suit=${game.suit ?? 'spade'} data-letter=${game.name[0]} style="--card:${game.colour}" aria-label="Choose ${game.name}" ?disabled=${wrong !== null} @click=${choose(game)}>
+        ${about(game)}${wrong ? html`<span class="tag">${wrong}</span>` : nothing}</button>`;
     }
     return html`<section class="game" data-suit=${game.suit ?? 'spade'} data-letter=${game.name[0]} style="--card:${game.colour}">${about(game)}
-      ${isHost ? html`<button class="btn" ?disabled=${short} @click=${choose(game)}>${short ? 'Waiting for players' : 'Choose'}</button>` : nothing}</section>`;
+      ${isHost ? html`<button class="btn" ?disabled=${wrong !== null} @click=${choose(game)}>${wrong ?? 'Choose'}</button>` : nothing}</section>`;
   };
   return html`<main class="screen yellow">
     ${topBar(app.room.pub, isHost ? backButton('Back to the lobby', () => command('showLobby')) : backButton('Leave the pub', leaveRoom))}
@@ -380,6 +383,7 @@ const rulesScreen = (players, isHost) => {
   const { game: id, mode } = app.room.choice;
   const game = games[id];
   const online = players.filter((p) => p.online).length;
+  const wrong = wrongSize(game, online);
   const hostName = players.find((p) => p.id === app.room.hostId)?.name;
   return html`<main class="screen white">
     ${topBar(app.room.pub, isHost ? (game.modes.length > 1 ? backButton('Back to game types', () => command('showModes', id)) : backButton('Back to games', () => command('showGames'))) : backButton('Leave the pub', leaveRoom))}
@@ -387,8 +391,8 @@ const rulesScreen = (players, isHost) => {
     ${game.guide(mode, game.settings(mode, app.room.length, online))}
     <div class="grow"></div>
     <div class="actions">${isHost
-      ? html`<button class="btn" ?disabled=${online < game.min} @click=${() => command('startGame')}>
-          ${online < game.min ? 'Waiting for players' : 'Start the game'}</button>`
+      ? html`<button class="btn" ?disabled=${wrong !== null} @click=${() => command('startGame')}>
+          ${wrong ?? 'Start the game'}</button>`
       : html`<p class="centre">Have a read. ${hostName} will start the game.</p>`}</div>
   </main>`;
 };

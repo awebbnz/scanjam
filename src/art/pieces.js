@@ -10,6 +10,7 @@ import { comicCoin, comicJar, comicPile, comicTrophy } from './comic-pieces.js';
 import { COURT_DEFS } from './court.js';
 import { courtCoin, courtCup, courtJar, courtPile } from './court-pieces.js';
 import { CUP_DEFS } from './cups.js';
+import { DICE_DEFS } from './dice.js';
 import { flatCoin, flatJar, flatPile, flatTrophy } from './flat.js';
 import { paintedCoin, paintedJar, paintedPile, paintedTrophy } from './gilt.js';
 import { ENGRAVED_DEFS } from './pub-cards.js';
@@ -23,7 +24,7 @@ const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="t
   <linearGradient id="coin-edge">${stops([[0, '#8d6019'], [0.3, '#ffe9a0'], [0.6, '#d3a03d'], [1, '#6b440c']])}</linearGradient>
   <linearGradient id="jar-glass">${stops([[0, '#eafff6', 0.55], [0.2, '#fff', 0.12], [0.8, '#fff', 0.08], [1, '#dffcf0', 0.5]])}</linearGradient>
   <linearGradient id="cup-gold">${stops([[0, '#7d5313'], [0.22, '#fff3bd'], [0.45, '#dfb14f'], [0.78, '#a87824'], [1, '#5e3c09']])}</linearGradient>
-  ${TURNED_DEFS}${CUP_DEFS}${ENGRAVED_DEFS}${COURT_DEFS}${COMIC_DEFS}${PIG_DEFS}${CLOTH_DEFS}</defs></svg>`;
+  ${TURNED_DEFS}${CUP_DEFS}${ENGRAVED_DEFS}${COURT_DEFS}${COMIC_DEFS}${PIG_DEFS}${CLOTH_DEFS}${DICE_DEFS}</defs></svg>`;
 export const hangPieces = () => document.body.insertAdjacentHTML('afterbegin', DEFS);
 
 const drawn = (cls, box, art) => html`${unsafeHTML(`<svg class="${cls}" viewBox="${box}" aria-hidden="true">${art}</svg>`)}`;

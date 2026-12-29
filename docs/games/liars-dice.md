@@ -1,10 +1,10 @@
 # Liar's Dice
 
-Status: **designed, not built**, 29 December 2026. Waiting for the owner to agree the rules below.
+Status: **built, not published**, 29 December 2026. The owner agreed the rules below. No real people have played it yet.
 
 This is the second design. The first was a game of points for 2 to 8 people that took about 6 minutes. The owner then asked for a game of about 20 to 25 minutes, with a smaller group if that's more fun.
 
-Mock-ups: [a round](../mockups/liars-dice-1-a-round.jpg), [your turn in all six styles](../mockups/liars-dice-2-styles.jpg), [the most dice, on the smallest phone](../mockups/liars-dice-3-most-dice.jpg).
+Pictures: [a round](../mockups/liars-dice-1-a-round.jpg), [your turn in all six styles](../mockups/liars-dice-2-styles.jpg), [the most dice, on the smallest phone](../mockups/liars-dice-3-most-dice.jpg), [covers and winners](../mockups/liars-dice-4-covers-and-winners.jpg), [the rules](../mockups/liars-dice-5-rules.jpg).
 
 ## In one sentence
 
@@ -16,9 +16,9 @@ Everyone rolls dice in secret, then takes turns to say how many there are of a n
 |---|---|---|---|
 | 1 | Length | About 20 to 25 minutes, by the owner | 6 minutes, in the first design |
 
-The rest are proposals to agree. The figures are from the simulation under Balance.
+The rest were proposed by Claude and agreed by the owner. The figures are from the simulation under Balance.
 
-| # | Decision | Proposed | Instead of |
+| # | Decision | Chosen | Instead of |
 |---|---|---|---|
 | 2 | Players | 3 to 5 | 6: whoever is out most then waits about 11 minutes. 2: the game is a 7-minute duel, with nobody left over to win their way back |
 | 3 | How you win | The traditional knockout: last one with dice wins | 20 rounds of points. With 5 players it took 32 minutes, and last place almost never came back (4%) |
@@ -74,23 +74,23 @@ The lower number allows 7 seconds a turn, the higher 11. Both allow 34 seconds f
 
 ## Balance
 
-From `node scripts/simulate-liars-dice.mjs 3000`, at The usual. The simulated players work out rough odds, trust each other a little and bluff one time in five. They're guesses at how people behave, so this checks that nothing is badly wrong. It isn't a forecast. The rules are written out in the script, because the game isn't built.
+From `node scripts/simulate-liars-dice.mjs 3000`, at The usual. The simulated players work out rough odds, trust each other a little and bluff one time in five. They're guesses at how people behave, so this checks that nothing is badly wrong. It isn't a forecast. It plays the game's own `rules.js`. The versions that weren't chosen use a copy of the rules inside the script.
 
 | | 3 players | 4 players | 5 players |
 |---|---|---|---|
 | Rounds | 16 | 16 | 16 |
-| Turns before someone says "Liar!" | 6.2 | 5.8 | 5.6 |
+| Turns before someone says "Liar!" | 6.1 | 5.8 | 5.6 |
 | Minutes out, for whoever is out most | 3.1 | 5.3 | 7.6 |
 | Longest stretch out, in minutes | 2.5 | 4.1 | 5.8 |
 | People who win their way back | 0.6 | 1.6 | 2.7 |
-| Picks of who's right that are right | 41% | 47% | 49% |
-| Winner had been out | 3% | 10% | 21% |
-| Winner had most dice at halfway | 81% | 73% | 69% |
-| Winner had fewest dice at halfway | 11% | 8% | 10% |
+| Picks of who's right that are right | 41% | 47% | 50% |
+| Winner had been out | 3% | 11% | 22% |
+| Winner had most dice at halfway | 80% | 72% | 68% |
+| Winner had fewest dice at halfway | 11% | 9% | 10% |
 | **Even share of wins** | 33% | 25% | 20% |
-| Wins with perfect odds | 36% | 27% | 22% |
-| Wins for always picking the safest | 31% | 27% | 22% |
-| Wins for always bluffing | 28% | 19% | 16% |
+| Wins with perfect odds | 38% | 26% | 23% |
+| Wins for always picking the safest | 30% | 25% | 22% |
+| Wins for always bluffing | 27% | 19% | 15% |
 | Wins for always saying "Liar!" | 0% | 0% | 0% |
 | Wins for never saying "Liar!" | 1% | 1% | 1% |
 | Wins for pressing anything | 0% | 0% | 0% |
@@ -119,25 +119,29 @@ Coming back more than once shortens the wait a little, but makes the length hard
 
 Your turn, someone else's turn, winning your way back, the dice up, and out for good. Then the shared winner screen.
 
-- **The dice everyone has left are along the top**, where other games show scores. People who are out lie down.
+- **The dice everyone has left are along the top**, where other games show scores. People who are out lie down. The numbers don't change until every die has shown, so they don't give the result away.
 - **Your own dice are always on screen**, in the same place.
-- **Going higher takes two taps**: a die, then "Three 5s". "Liar!" takes one, because it's a big button of its own.
-- **When the dice show**, the ones that count stay bright and the rest fade.
+- **Going higher takes two taps**: a die, then "Say three 5s". "Liar!" takes one, because it's a big button of its own.
+- **When the dice show**, they turn up one person at a time, 0.7 seconds each, with a running count. The ones that count stay bright and the rest fade.
 - "Bid" and "call" never appear. New players say, go higher, or say "Liar!"
-- `node docs/mockups/liars-dice-mockups.mjs` draws the mock-ups again and checks 576 combinations: five moments partway through and three with the most dice, 3 to 5 players, six styles, four phone sizes. All fit without scrolling, and every button is at least 44px. The first turn and the dice rolling aren't drawn yet.
+- `node docs/mockups/liars-dice-mockups.mjs <folder>` draws the real screens and checks them in every style, group size and phone size, with long names too: all 2,880 combinations fit without scrolling, and every button is at least 44px. The winner and rules pages scroll, as in every game.
 
-## For building it
+## How it's built
 
-- **Phases**: `saying`, `backing` (only when someone can win their way back), `result`, `over`.
-- **The launcher** needs one change. A game with too many people in the pub starts without the extras and doesn't say so. It should be greyed out, as it is with too few: "For up to 5 players".
-- **Time limits**, to try: 20 seconds a turn, 8 to pick who's right, 20 on the result.
+- **Phases**: `saying`, `backing` (only when someone can win their way back), `result`, `over`. The rules are in `src/games/liars-dice/rules.js`.
+- **Time limits**, all to try with people: 20 seconds a turn, 8 to pick who's right, 20 on the result.
 - **Running out of time**: the lowest possible step up is said for you, or "Liar!" if there's none. After one miss your next turns are 5 seconds, until you press something. A phone that has dropped out soon loses its dice, so it doesn't hold people up for long.
 - **Someone removed mid-round**: their dice count until the round ends. If they had just spoken or said "Liar!", the round still settles, and only someone still playing can lose a die.
 - **Secrets**: `visible()` hides everyone else's dice and picks until the dice show, except from someone who's out for good.
-- **The winner screen** sorts by score, so it needs the order people went out in.
 - **Late joiners** watch until the next game, without seeing dice.
-- **Reuse**: the cups, Spoof's turn order and one-by-one reveal, and One More Round's secret picks. Spoof's `lift` would be needed by a second game, so it should move to the kit.
-- **New art**: a die in each of the six styles, with the pig on the 1. Those in the mock-ups are first drafts.
+- **Too many people**: with 6 or more in the pub the game is greyed out, and says "For up to 5 players". That works for every game.
+
+Decided while building, by Claude. Any of these can change:
+
+- **When both of the last two have one die**, nobody picks who's right. That "Liar!" ends the game, so there's nothing to win.
+- **Only people who had dice that round press "On to round 9"**. Anyone out isn't waited for.
+- **The winner screen shows the last round each person had dice in**, because there are no points.
+- **Art**: a die in each style with the pig on the 1, a club as its suit in Deck of cards, foxgloves in Wallpaper, and a violet sign in Neon.
 
 ## Watch for, with real people
 

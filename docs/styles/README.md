@@ -32,6 +32,7 @@ All six styles are live, so the code that drew their mock-ups is gone. The appro
 - **One More Round**: `.pubcard` (front, warning, back), `.spaces`, `.stash`, `.tickets`, `.mats`, `.mat`, `.deal`, `.fan`.
 - **Hot to Trot**: `.lanes`, `.run` and its marks, `.racer`, `.hop`, `.place`, `.backers`, and three buttons side by side.
 - **Spoof**: `.numbers` (free, `.said`, `.cant`, chosen), `.hides`, `.reads`, `.cups`, `.readit`, `.sofar`.
+- **Liar's Dice**: `.die` (`.down`, `.hit`, `.miss`), `.claim`, `.raises` (one chosen), `.mine`, `.seen`, `.sides`, `.hands`, `.sofar`.
 
 `src/pub.css` and `src/cards.css` cover all of these. Use them as the checklist, rule by rule.
 

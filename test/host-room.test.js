@@ -101,6 +101,17 @@ describe('playing', () => {
     play(room);
     expect(room.data.game).toBeNull();
   });
+  it('won’t start a game with too many people, and goes back to the games to pick another', () => {
+    const { room, join } = setup();
+    for (const id of ['a', 'b', 'c', 'd']) join(id);
+    room.showModes('liars-dice');
+    expect(room.data).toMatchObject({ screen: 'rules', choice: { mode: 'classic' } }); // it has one type
+    room.startGame();
+    expect(room.data.game.state.order).toHaveLength(5);
+    join('e');
+    room.startGame(); // play again
+    expect(room.data).toMatchObject({ screen: 'pick', game: null });
+  });
   it('only lets a guest act as themselves, on their turn', () => {
     const { room, join } = setup();
     join('g1');

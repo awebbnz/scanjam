@@ -12,6 +12,29 @@ export { hideSplash, splash } from '../ui/splash.js'; // the pop-up poster for a
 /** True (.matches) when this person has asked their phone for less motion. */
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
+/** Shows a result a piece at a time, such as cups lifting. Make one for the whole game, then call it on every draw with whether the
+ * result is on and how many pieces it has. It gives back how many to show so far, and Infinity once they're all up, when it calls done().
+ * The result is already in, so this only decides what shows. A page opened after it started, or with less motion, goes straight to the end. */
+export function oneByOne(ms) {
+  let up = null; // null until this page has seen a round
+  let timer = null;
+  return (on, count, redraw, done = () => {}) => {
+    if (!on) {
+      clearTimeout(timer);
+      timer = null;
+      up = 0;
+    } else if (up === null) up = Infinity;
+    else if (up !== Infinity && !timer) {
+      if (up < count && !calm.matches) timer = setTimeout(() => { timer = null; up++; redraw(); }, ms);
+      else {
+        up = Infinity;
+        done();
+      }
+    }
+    return up;
+  };
+}
+
 /** One small thing to remember on this phone, such as "has seen the how-to". */
 export const remembered = (key) => ({
   get: () => localStorage.getItem(`scanjam.${key}`),

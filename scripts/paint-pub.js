@@ -1,5 +1,7 @@
 // Paints the walnut, leather, brass, medals and pigs of the pub board game style, one dot at a time.
 // It runs in a browser page opened by scripts/textures.mjs, which saves each one as an image, so phones never do.
+import { PAIR } from '/src/art/dice-shape.js';
+
 const PIG = {
   body: 'M37 60C42 38 66 27 100 27C140 25 169 37 174 62C177 80 171 94 160 101L158 127H142L139 108C122 112 98 112 83 108L80 127H64L61 101C52 97 47 92 43 85C34 87 23 85 18 79C16 74 16 66 18 61C24 55 32 56 37 60Z',
   ear: 'M55 45C48 30 55 20 64 17C74 26 77 38 70 50C65 51 59 49 55 45Z', tail: 'M174 60C187 58 192 45 183 42C174 41 176 55 190 54', eye: [46, 62], lines: 'M23 68V74M29 67V73M27 81C34 83 39 81 42 77M83 108C80 100 80 94 82 88M139 108C143 100 144 94 143 88',
@@ -65,6 +67,7 @@ const SHAPES = {
   pig: { body: [PIG.body, PIG.ear], tail: PIG.tail, cut: [PIG.lines], eye: PIG.eye, at: [100, 74] },
   racer: { body: [mirror(PIG.body), mirror(PIG.ear), CLOTH], tail: mirror(PIG.tail), cut: [mirror(PIG.lines), CLOTH, 'M84 60L98 50V98M84 98H112'], eye: [200 - PIG.eye[0], PIG.eye[1]], at: [100, 74] },
   pint: { body: [PINT.beer, PINT.glass, PINT.foam], cut: [PINT.lines, 'M66 36C72 30 78 34 78 38M98 30C104 24 112 28 112 34M124 38C130 32 138 36 136 40', 'M62 52C80 58 120 58 138 52'], at: [100, 72] },
+  dice: { body: PAIR.map((d) => d.body), cut: [PAIR[0].ears, PAIR[0].head, PAIR[0].muzzle, ...PAIR[0].eyes, ...PAIR[0].nostrils], holes: PAIR[1].pips, at: [104, 72] },
   cup: { body: [CUP.body, CUP.rim], coins: CUP.coins, cut: ['M68 72H132M78 14 72 66'], at: [106, 66], move: [-8, 16] },
 };
 /** A struck brass medal with the picture standing out from it, or none. words go round the rim. */
@@ -73,7 +76,7 @@ export function medal(kind, size, words = []) {
   const layer = (blur, draw) => { const [k, c] = canvasOf(W, W, 1); c.filter = blur ? `blur(${blur * W / 240}px)` : 'none'; c.save(); c.translate(R, R); c.scale(zoom, zoom); c.translate(-shape.at[0], -shape.at[1]); c.fillStyle = c.strokeStyle = '#fff'; c.lineCap = c.lineJoin = 'round'; draw(c); c.restore(); const { data } = c.getImageData(0, 0, W, W); return (i) => data[i * 4 + 3] / 255; };
   const all = (c, n) => { c.save(); if (shape.move) c.translate(...shape.move); for (const p of shape.body.slice(0, n)) c.fill(new Path2D(p)); c.restore(); if (shape.tail) { c.lineWidth = 6; c.stroke(new Path2D(shape.tail)); } if (n === undefined && shape.coins) for (const [x, y] of shape.coins) { c.beginPath(); c.arc(x + 2, y, 15, 0, 7); c.fill(); } };
   const tight = layer(1.2, all), mid = layer(5, all), wide = layer(13, all), top = layer(1.6, (c) => { const list = shape.coins ? [] : shape.body.slice(-1); for (const p of list) c.fill(new Path2D(p)); if (shape.coins) { c.save(); c.translate(...shape.move); c.fill(new Path2D(CUP.rim)); c.restore(); for (const [x, y] of shape.coins) { c.beginPath(); c.arc(x + 2, y, 14, 0, 7); c.fill(); } } });
-  const cuts = layer(0.7, (c) => { if (shape.move) c.translate(...shape.move); c.lineWidth = 2.6; for (const p of shape.cut) c.stroke(new Path2D(p)); if (shape.move) c.translate(-shape.move[0], -shape.move[1]); if (shape.coins) for (const [x, y] of shape.coins) { c.lineWidth = 1.8; c.beginPath(); c.arc(x + 2, y, 9, 0, 7); c.stroke(); } if (shape.eye) { c.beginPath(); c.arc(...shape.eye, 3.6, 0, 7); c.fill(); } });
+  const cuts = layer(0.7, (c) => { if (shape.move) c.translate(...shape.move); c.lineWidth = 2.6; for (const p of shape.cut) c.stroke(new Path2D(p)); if (shape.move) c.translate(-shape.move[0], -shape.move[1]); if (shape.coins) for (const [x, y] of shape.coins) { c.lineWidth = 1.8; c.beginPath(); c.arc(x + 2, y, 9, 0, 7); c.stroke(); } if (shape.holes) for (const p of shape.holes) c.fill(new Path2D(p)); if (shape.eye) { c.beginPath(); c.arc(...shape.eye, 3.6, 0, 7); c.fill(); } });
   const text = (() => { const [k, c] = canvasOf(W, W, 1); c.fillStyle = '#fff'; c.font = `800 ${W * 0.066}px Cinzel`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.filter = `blur(${W / 700}px)`; words.forEach((word, k2) => { const wide2 = [...word].map((l) => c.measureText(l).width / (R * 0.755) + 0.035), span = wide2.reduce((x, y) => x + y); let gone = 0; [...word].forEach((l, i) => { const a = (k2 ? -1 : 1) * (gone + wide2[i] / 2 - span / 2); gone += wide2[i]; c.save(); c.translate(R, R); c.rotate(a); c.translate(0, (k2 ? 1 : -1) * R * 0.755); c.fillText(l, 0, 0); c.restore(); }); }); const { data } = c.getImageData(0, 0, W, W); return (i) => data[i * 4 + 3] / 255; })();
   const heights = new Float32Array(W * W), inner = big && words.length ? 0.655 : 0.82;
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {

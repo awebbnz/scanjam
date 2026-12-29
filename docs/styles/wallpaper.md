@@ -28,6 +28,7 @@ All patterns are our own. Aidan sent photos of traditional wallpapers for direct
 | `hops` | One More Round | Hops and vines on dark green | `#8a5a17` |
 | `honesty` | Spoof | Silver seed heads, magpies and coins on navy | `#1f4660` |
 | `clover` | Hot to Trot | Clover, rosettes and pigs in racing cloths on straw | `#8c3a24` |
+| `foxglove` | Liar's Dice | Foxgloves, pigs and dice on dark plum | `#5b3a6b` |
 
 A new game needs one new wallpaper: a plant, one animal or object from the game, a ground colour, and a deep colour that takes white text.
 

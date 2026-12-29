@@ -9,6 +9,7 @@ Play it: https://awebbnz.github.io/scanjam/
 - **Hogwash**: toss two pigs, and stop before they wipe you out.
 - **One More Round**: collect coins at the pub, and go home before you're barred.
 - **Spoof**: hide a few coins, and guess how many everyone's hiding.
+- **Liar's Dice**: say how many dice there are. Bluff, or call out a liar.
 - **Hot to Trot**: back a pig, then stick, double or switch at halfway.
 
 ## Working on it

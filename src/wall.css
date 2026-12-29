@@ -11,6 +11,7 @@
 [data-look=wall][data-game=hogwash] { --wallpaper: url(./art/wallpapers/oak.webp); --ground: #dccbc7; --deep: #6d3445; }
 [data-look=wall][data-game=one-more-round] { --wallpaper: url(./art/wallpapers/hops.webp); --ground: #1d3a35; --deep: #8a5a17; }
 [data-look=wall][data-game=hot-to-trot] { --wallpaper: url(./art/wallpapers/clover.webp); --ground: #ecd6a2; --deep: #8c3a24; }
+[data-look=wall][data-game=liars-dice] { --wallpaper: url(./art/wallpapers/foxglove.webp); --ground: #33263d; --deep: #5b3a6b; }
 [data-look=wall][data-game=spoof] { --wallpaper: url(./art/wallpapers/honesty.webp); --ground: #24394f; --deep: #1f4660; }
 
 /* Low enough that a heading's own weight still wins */
@@ -131,6 +132,10 @@
   .hides { gap: 12px; padding: 0 3px; } .hides button { background: var(--tile); color: var(--ink); border-radius: 3px; box-shadow: var(--tile-edge); font-size: 28px; }
   .readit { padding: 13px 15px 14px; } .readit h2 { font-size: 24px; } .readit p { font-size: 17px; } .reads { gap: 11px; } .reads button { border-radius: 3px; background: var(--tile); color: var(--ink); box-shadow: var(--tile-edge); }
   .cups li { font-size: 17px; } .cups b { font: 600 18px/1.15 var(--text); } .cups .plus { background: var(--dab), var(--deep); color: #fff6df; border-radius: 3px; font-size: 18px; padding: 3px 6px; box-shadow: 0 0 0 1px #4d350f; } .sofar { color: var(--deep); }
+
+  /* Liar's Dice */
+  .liars :is(.mine, .seen) { background: #f8edd0; border-radius: 4px; box-shadow: 0 0 0 2px #b08d45, 0 3px 6px #0006; } .raises [aria-pressed=true] { background: var(--deep); border-color: #2a1c30; border-radius: 9px; }
+  .sides { gap: 11px; } .sides button { background: var(--tile); color: var(--ink); border-radius: 3px; box-shadow: var(--tile-edge); font-size: 17px; }
 
   /* Hot to Trot */
   .pigrace { --turf: linear-gradient(#a9bf86, #8fa86d); --rail: 2px solid #5a4a1c; --mark: #b9141c; } .pigrace .backers .oval { width: 20px; height: 24px; }

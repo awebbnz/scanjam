@@ -1,13 +1,13 @@
 <!doctype html>
-<!-- Mock-ups for Liar's Dice, before it's built. The shared parts are the real ones. The dice, layout and moments are drafts that live only here.
-     To look: npm run dev, then /docs/mockups/liars-dice-mockups.html?screen=bid&look=pop&players=5&start=no
-     screen: watch, bid, pick, result, out. look: pop, pub, cards, wall, neon, plain. players: 3 to 5.
-     start=yes shows the first round of the longest game, when everyone has the most dice.
+<!-- Liar's Dice at any moment, drawn by the real game from src/games/liars-dice. Nothing here is on the live site.
+     To look: npm run dev, then /docs/mockups/liars-dice-mockups.html?screen=higher&look=pop&players=5&start=no
+     screen: first, watch, next, higher, top, back, wait, opening, true, lie, news, out, seen, over, card, guide.
+     look: pop, pub, cards, wall, neon, plain. players: 3 to 5. start=yes shows the longest game's first round, when everyone has the most dice.
      To save the pictures and check every size: node docs/mockups/liars-dice-mockups.mjs -->
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Liar’s Dice mock-ups</title>
+<title>Liar’s Dice screens</title>
 </head>
 <body>
 <div id="app"></div>
@@ -32,76 +32,55 @@ import '/src/cards.css';
 import '/src/wall.css';
 import '/src/neon.css';
 import '/src/plain.css';
-import { html, nothing, render } from 'lit-html';
-import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
-import { cup } from '/src/art/cups.js';
-import { clock, coach, gameBar, heading, whosIn } from '/src/kit/index.js';
-import { spoof } from '/src/games/spoof/index.js';
+import { html, render } from 'lit-html';
+import { cover } from '/src/art/covers.js';
+import { liarsDice as game } from '/src/games/liars-dice/index.js';
+import { act, createGame, skip } from '/src/games/liars-dice/rules.js';
 import { COLOURS } from '/src/profile.js';
 import { showTheme, startThemes } from '/src/themes.js';
 import { lightPage } from '/src/ui/backdrop.js';
-import './liars-dice-mockups.css';
+import { hideSplash } from '/src/ui/splash.js';
 
 const ask = new URLSearchParams(location.search);
 startThemes();
 
-// ---- draft dice: [face, edge, edge width, dots, corner, pig] ----
-const DICE = {
-  pop: ['#fff', '#111', 6, '#111', 10, '#ff8fb8'], pub: ['url(#ld-ivory)', '#5b3513', 3, '#3a1c08', 17, '#b5563f'], cards: ['#fffdf5', '#1d1a17', 3, '#a3221f', 8, '#f2b5a7'],
-  wall: ['#f8edd0', '#8a6a2c', 4, '#2f4a3a', 14, '#b0615a'], neon: ['#0b0f13', '#7fe9ff', 4, '#d8fbff', 16, '#ff7ac0'], plain: ['#fff', '#d9cfdc', 3, '#2a1230', 20, '#ff7fa8'],
-};
-const DOTS = { 2: [[28, 72], [72, 28]], 3: [[26, 74], [50, 50], [74, 26]], 4: [[29, 29], [71, 29], [29, 71], [71, 71]], 5: [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]], 6: [[29, 25], [71, 25], [29, 50], [71, 50], [29, 75], [71, 75]] };
-const die = (n, cls = '') => {
-  const [face, edge, width, dots, corner, pig] = DICE[document.documentElement.dataset.look] ?? DICE.plain, neon = document.documentElement.dataset.look === 'neon';
-  const line = `stroke="${neon ? pig : dots}" stroke-width="4" stroke-linejoin="round"`, fill = neon ? 'none' : pig;
-  const snout = `<path d="M23 40 20 17 43 27Z M77 40 80 17 57 27Z" fill="${fill}" ${line}/><circle cx="50" cy="53" r="31" fill="${fill}" ${line}/><circle cx="38" cy="44" r="4.5" fill="${neon ? pig : dots}"/><circle cx="62" cy="44" r="4.5" fill="${neon ? pig : dots}"/>
-    <ellipse cx="50" cy="63" rx="16" ry="11" fill="${neon ? 'none' : '#ffffff80'}" ${line}/><circle cx="44" cy="63" r="3.500" fill="${neon ? pig : dots}"/><circle cx="56" cy="63" r="3.500" fill="${neon ? pig : dots}"/>`;
-  return html`${unsafeHTML(`<svg class="die ${cls}" viewBox="0 0 100 100" role="img" aria-label="${n === 1 ? 'Pig' : n}"><defs><linearGradient id="ld-ivory" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8e3"/><stop offset="1" stop-color="#dcc08c"/></linearGradient></defs>
-    <rect x="4" y="4" width="92" height="92" rx="${corner}" fill="${face}" stroke="${edge}" stroke-width="${width}"/>${n === 1 ? snout : DOTS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9.500" fill="${dots}"/>`).join('')}</svg>`)}`;
-};
-const WORDS = 'No One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty Twenty-one'.split(' ');
-const words = (n, f) => `${WORDS[n].toLowerCase()} ${f}${n === 1 ? '' : 's'}`;
+/** Draws one moment. The size check calls this again and again, which is much quicker than loading the page. */
+window.show = (screen, look, count, start = false, long = false) => {
+  hideSplash();
+  showTheme(look, screen === 'card' ? undefined : game);
+  const app = document.getElementById('app');
+  if (screen === 'card') { render(html`<main class="screen yellow"><div class="games several"><button class="game" data-suit=${game.suit} data-letter="L" style="--card:${game.colour}">${cover(game)}<h2>${game.name}</h2><p>${game.blurb}</p><ul class="tags"><li>3–5 players</li></ul></button></div></main>`, app); return lightPage(); }
+  if (screen === 'guide') { render(html`<main class="screen white">${game.guide('classic', game.settings('classic', 'medium', count))}</main>`, app); return lightPage(); }
 
-/** Draws one moment. The size check calls this again and again. */
-window.show = (screen, look, count, start = false) => {
-  showTheme(look, spoof);
-  // [name, colour, icon, dice], in turn order. Partway through, the last one is out. You are Sam, except when you're out.
-  const PEOPLE = [['Mia', 1, 2, [5, 5, 2]], ['Sam', 0, 5, [1, 5]], ['Christopher', 5, 0, [4, 2, 6]], ['Tom', 2, 6, [5]], ['Ava', 3, 3, []]].slice(0, count);
-  if (!start) PEOPLE.at(-1)[3] = [];
-  else PEOPLE.forEach((p, i) => { p[3] = [[5, 5, 2, 1, 3, 6, 4], [1, 5, 3, 6, 2, 5, 4], [4, 2, 6, 5, 3, 3, 1], [5, 3, 6, 2], [4, 2, 1, 5]][i].slice(0, { 3: 7, 4: 5, 5: 4 }[count]); });
-  const players = PEOPLE.map(([name, colour, icon], i) => ({ id: `p${i}`, name, colour, icon, hex: COLOURS[colour][1] }));
-  const ids = players.map((p) => p.id), scores = Object.fromEntries(ids.map((id, i) => [id, PEOPLE[i][3].length])), down = ids.filter((id) => !scores[id]);
-  const hits = PEOPLE.flatMap((p) => p[3]).filter((d) => d === 5 || d === 1).length, all = PEOPLE.flatMap((p) => p[3]).length;
-  const first = Math.max(1, Math.round(all / 5)), last = count - (start ? 1 : 2); // the last one in speaks, then Mia doubts them. They're exactly right
-  const imOut = screen === 'pick' || screen === 'out', mine = imOut ? count - 1 : 1, me = ids[mine];
-  const name = (i) => (i === mine ? 'You' : PEOPLE[i][0]);
-  const said = (n) => html`<span class="bidding"><b>${n}</b><i>×</i>${die(5)}</span>`;
-  const hint = html`<p class="hint">${all} dice left. Pigs count as any number.</p>`;
-  const myDice = () => html`<div class="card mine"><h2>Your dice</h2><div class="dice">${PEOPLE[1][3].map((d) => die(d))}</div></div>`;
-  const page = (colour, active, ...inside) => html`<main class="screen spoof liars ${colour} ${start ? 'lots' : ''}">
-    ${gameBar(start ? 'Round 1' : 'Round 9', null, () => {})}${whosIn({ order: ids, scores, players, me, active, down, note: (id) => (!scores[id] ? 'Out' : scores[id] === 1 ? 'die' : 'dice') })}${inside}</main>`;
-  const everyone = (show) => html`<ul class="hands">${players.map((p, i) => (PEOPLE[i][3].length ? html`<li>${cup(p)}<div><b>${name(i)}</b><div class="dice">${PEOPLE[i][3].map((d) => die(d, show(d)))}</div></div></li>` : nothing))}</ul>`;
-
-  const draw = {
-    watch: () => page('lilac', ['p2'], html`<div class="board">${heading(`${PEOPLE[2][0]}’s turn`)}<p>You said</p>${said(first + 1)}${hint}</div>
-      ${myDice()}<div class="grow"></div>${coach('Higher, or “Liar!”', 'If they doubt you, whoever’s wrong loses a die.')}`),
-    bid: () => page('green', ['p1'], html`<div class="board">${heading('Mia says')}${said(first)}
-        <div class="raises">${[[first, [6]], [first + 1, [2, 3, 4, 5, 6]]].map(([n, faces]) => html`<b>${n}<i>×</i></b>${[2, 3, 4, 5, 6].map((f) => (faces.includes(f)
-          ? html`<button aria-label=${words(n, f)} aria-pressed=${n === first + 1 && f === 5 ? 'true' : 'false'}>${die(f)}</button>` : html`<span></span>`))}`)}</div>${hint}</div>
-      ${myDice()}<div class="grow"></div>${clock(20000)}
-      <div class="actions pair"><button class="btn tall red">Liar!<small>Don’t believe it</small></button><button class="btn tall">${WORDS[first + 1]} 5s<small>Go higher</small></button></div>`),
-    pick: () => page('lilac', [me], html`<div class="board">${heading('Mia says “Liar!”')}<p>${PEOPLE[last][0]} said</p>${said(hits)}${hint}</div>
-      <div class="grow"></div>${clock(8000)}
-      <div class="card readit"><h2>Win your way back</h2><div class="sides">${[[last, 'It’s true'], [0, 'It’s a lie']].map(([i, text], k) => html`<button aria-pressed=${k ? 'false' : 'true'}>${cup(players[i])}<span><b>${PEOPLE[i][0]}</b>${text}</span></button>`)}</div><p>Pick who’s right and you’re back in, with one die.</p></div>`),
-    result: () => page('lilac', [], html`<div class="board" role="status">${heading(`${WORDS[hits]} 5s!`)}${everyone((d) => (d === 5 || d === 1 ? 'hit' : 'miss'))}</div>
-      ${coach('Mia loses a die', `${name(last)} said ${hits}, and there were.${start ? '' : ` ${PEOPLE[count - 1][0]} knew it, so they’re back in!`}`)}<div class="grow"></div><div class="actions"><button class="btn">On to round ${start ? 2 : 10}</button></div>`),
-    out: () => page('lilac', ['p1'], html`<div class="board">${heading('Sam’s turn')}<p>Mia said</p>${said(first)}</div><div class="card seen">${everyone(() => '')}</div><div class="grow"></div>
-      ${coach('You’re out, so you see it all', 'Watch them lie. Don’t give it away.')}`),
-  };
-  render(draw[screen](), document.getElementById('app'));
+  // [name, colour, icon, dice partway through, dice at the start], in the order they sit. The last one is out partway through. You are Sam, unless the moment is about being out.
+  const PEOPLE = [['Mia', 1, 2, [2, 5, 5], [1, 2, 3, 4, 5, 5, 6]], ['Sam', 0, 5, [1, 5], [1, 2, 3, 4, 5, 5, 6]], ['Christopher', 5, 0, [2, 4, 6], [1, 2, 3, 3, 4, 5, 6]], ['Tom', 2, 6, [5], [2, 3, 5, 6]], ['Ava', 3, 3, [], [1, 2, 4, 5]]].slice(0, count);
+  const each = { 3: 7, 4: 5, 5: 4 }[count], ids = PEOPLE.map((_, i) => `p${i}`), last = ids.at(-1);
+  const dice = Object.fromEntries(ids.map((id, i) => [id, start ? PEOPLE[i][4].slice(0, each) : i === count - 1 ? [] : PEOPLE[i][3]]));
+  const hand = Object.fromEntries(ids.map((id) => [id, dice[id].length])), total = ids.reduce((sum, id) => sum + hand[id], 0);
+  const players = ids.map((id, i) => ({ id, name: long ? 'Wwwwwwwwwwww' : PEOPLE[i][0], colour: PEOPLE[i][1], icon: PEOPLE[i][2], hex: COLOURS[PEOPLE[i][1]][1] }));
+  const five = Object.values(dice).flat().filter((d) => d === 5 || d === 1).length, open = Math.max(1, Math.round(total / 5));
+  const out = ['back', 'seen', 'out'].includes(screen), me = out ? last : 'p1';
+  const base = { ...createGame(ids, { mode: 'classic', length: start ? 'long' : 'medium' }), round: start ? 1 : 9, dice, hand, total, back: ['seen', 'over'].includes(screen) ? [last] : [], scores: Object.fromEntries(ids.map((id, i) => [id, 9 + i])) };
+  const said = (id, n, face = 5, turn = 'p1') => ({ ...base, turn, said: { id, count: n, face, late: false } });
+  const doubted = (n) => { const g = said('p2', n, 5, 'p0'); return act(g, 'p0', 'liar', g.beat); };
+  const g = {
+    first: () => ({ ...base, turn: 'p1' }), watch: () => said('p1', open + 1, 5, 'p2'), next: () => ({ ...base, turn: 'p0' }), higher: () => said('p0', open, 2), top: () => said('p0', total, 6),
+    out: () => said('p1', open + 1, 5, 'p2'), seen: () => said('p0', open), back: () => doubted(five), wait: () => doubted(five),
+    opening: () => { const r = doubted(five); return r.phase === 'backing' ? skip(r) : r; }, true: () => { let r = doubted(five); if (r.phase === 'backing') r = act(r, last, 'pick:true', r.beat); return r; }, lie: () => { const r = doubted(five + 1); return r.phase === 'backing' ? skip(r) : r; },
+    news: () => { // as much as there can be to say: someone goes out for good and someone else is back in
+      const less = { ...base, dice: { ...dice, p2: [2] }, hand: { ...hand, p2: 1 }, back: count > 3 ? ['p2'] : [], stray: [5], turn: 'p0', said: { id: 'p2', count: 8, face: 5, late: false } };
+      let r = act(less, 'p0', 'liar', less.beat); if (r.phase === 'backing') r = act(r, last, 'pick:lie', r.beat); return r;
+    },
+    over: () => ({ ...base, phase: 'over', winner: 'p0', round: 17, scores: Object.fromEntries(ids.map((id, i) => [id, i ? 17 - (i - 1) * 4 : 17])) }),
+  }[screen]();
+  const draw = (state) => render(game.view({ state: game.visible(state, me), me, pub: 'The White Swan', players, isHost: true, act() {}, command() {}, openGuide() {}, redraw: () => draw(state) }), app);
+  draw({ ...base, turn: 'p0' }); // a phone that was there sees the dice go up one by one, unless it's set to less motion
+  draw(g);
+  if (screen !== 'opening') hideSplash();
+  if (['first', 'higher'].includes(screen)) [...document.querySelectorAll('.raises button')].at(-2)?.click();
   lightPage();
 };
-window.show(ask.get('screen') ?? 'bid', ask.get('look') ?? 'pop', Number(ask.get('players') ?? 5), ask.get('start') === 'yes');
+window.show(ask.get('screen') ?? 'higher', ask.get('look') ?? 'pop', Number(ask.get('players') ?? 5), ask.get('start') === 'yes');
 document.fonts.ready.then(() => { document.body.dataset.ready = 'yes'; });
 </script>
 </body>

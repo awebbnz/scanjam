@@ -1,6 +1,7 @@
 // Paints the wallpapers, pictures, pigs, card pictures and gilt pieces of the wallpaper style, stroke by stroke.
 // It runs in a browser page opened by scripts/wallpapers.mjs, which saves each one as an image, so phones never do.
 // All of it is our own. Nothing is traced or copied from another wallpaper.
+import { PAIR } from '/src/art/dice-shape.js';
 import { flatPicture, flatTrophy } from '/src/art/flat.js';
 
 const seeded = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -113,6 +114,36 @@ function rosette(c, r, s) {
   for (let i = 0; i < 16; i++) { c.save(); c.rotate(i * 0.3927); paint(c, r, 'M0 0L24 -5.500Q27 0 24 5.500Z', [0, -6, 26, 12], '#a83a2c', ['#e58468', '#c4523c', '#7d2620'], 0, 7, 14, 0.5); c.restore(); }
   paint(c, r, 'M-12 0a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z', [-12, -12, 24, 24], '#ecd9ae', ['#fff8e4', '#f0dfb6', '#c4a263'], 0.4, 6, 40, 0.5); c.strokeStyle = '#7d5a20'; c.lineWidth = 1.2; c.stroke(new Path2D('M-12 0a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z')); c.restore();
 }
+/** A pair of bone dice with gilt edges, one of them showing its pig. */
+function paintDice(c, r, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s); c.translate(-104, -76); c.lineJoin = c.lineCap = 'round';
+  const line = (d, colour, width) => { c.strokeStyle = colour; c.lineWidth = width; c.stroke(new Path2D(d)); };
+  for (const [d, box] of [[PAIR[1], [102, 48, 80, 80]], [PAIR[0], [18, 14, 100, 100]]]) {
+    c.save(); c.translate(4, 6); c.globalAlpha = 0.4; c.fillStyle = '#120a04'; c.fill(new Path2D(d.body)); c.restore();
+    paint(c, r, d.body, box, '#efe0bd', ['#fffaf0', '#fbf1dc', '#f0e2c2', '#d9c49a', '#b3976a'], (u, v) => 0.7 + (u - v) * 0.5, 10, 210, 0.45);
+    line(d.body, '#6e5122', 5); line(d.body, '#d9b565', 2.6);
+    for (const p of d.pips ?? []) { c.fillStyle = '#2f4a3a'; c.fill(new Path2D(p)); }
+    if (d.head) {
+      paint(c, r, `${d.ears}Z`, [28, 20, 80, 40], '#cf8a80', ['#f0c0b0', '#cf8a80', '#a9625f'], 1.2, 6, 30, 0.5); line(d.ears, '#6b3434', 2.4);
+      paint(c, r, d.head, [40, 38, 60, 60], '#e2a698', ['#fbe0cd', '#f5cab6', '#e9ae9c', '#d08a7e', '#b0685f'], 0.6, 8, 110, 0.5); line(d.head, '#6b3434', 2.4);
+      paint(c, r, d.muzzle, [55, 62, 34, 24], '#f0c2b2', ['#fbe3d6', '#efbfae', '#d3958a'], 0.2, 6, 34, 0.5); line(d.muzzle, '#6b3434', 2.2);
+      c.fillStyle = '#2b1a1a'; for (const p of [...d.eyes, ...d.nostrils]) c.fill(new Path2D(p));
+    }
+  }
+  c.restore();
+}
+/** A foxglove: a spire of bells, biggest at the bottom, all hanging to one side or the other. */
+function foxglove(c, r, s, flip = 1) {
+  c.save(); c.scale(s * flip, s); stem(c, r, [[0, 60], [2, 10], [0, -40], [4, -84]], 3, '#5e7a4c', '#a9c088');
+  for (let i = 0; i < 4; i++) { c.fillStyle = '#8fa86c'; c.beginPath(); c.ellipse(4 + (i % 2 ? 3 : -3), -76 - i * 4, 3.4 - i * 0.4, 4.6 - i * 0.6, 0, 0, 7); c.fill(); }
+  for (let i = 0; i < 11; i++) {
+    const k = 0.45 + i * 0.065; c.save(); c.translate(1 + (i % 2 ? 2 : -2), -72 + i * 10.5); c.rotate((i % 2 ? -1 : 1) * (0.72 - i * 0.012)); c.scale(k, k);
+    paint(c, r, 'M-4 0C-9 10-9 20-14 33C-10 40 10 40 14 33C9 20 9 10 4 0Z', [-14, 0, 28, 38], '#c5709a', ['#8f4574', '#b55e8c', '#d488ab', '#efb6c8'], 1.57, 9, 34, 0.55);
+    c.fillStyle = '#f7dfe2'; c.beginPath(); c.ellipse(0, 33.500, 11.5, 4, 0, 0, 7); c.fill(); c.fillStyle = '#7d2f5c'; for (const [a, b] of [[-5, 33], [1, 35], [5, 32.5]]) { c.beginPath(); c.arc(a, b, 1.3, 0, 7); c.fill(); }
+    c.fillStyle = '#6f8b58'; c.beginPath(); c.ellipse(0, 0, 5.5, 3.6, 0, 0, 7); c.fill(); c.restore();
+  }
+  c.restore();
+}
 function magpie(c, r, x, y, s, flip) {
   c.save(); c.translate(x, y); c.scale(flip ? -s : s, s);
   paint(c, r, 'M-20 8C-50 22-84 44-104 66C-98 72-88 70-80 64C-56 50-26 36-4 24Z', [-104, 5, 104, 66], '#12202e', ['#1e4a63', '#123b4a', '#0d1a26', '#2b6b74'], 2.6, 10, 90, 0.6);
@@ -134,6 +165,13 @@ const PAPERS = {
     vines(add, r, [[78, 28, 0.5], [272, 30, 3.4]], ['#7a7a3c', '#b9b56a'], (x, y, a, i) => { const p = r() < 0.6 ? P : Q; add(x, y, (c, q) => (i % 4 === 1 ? blossom(c, q, 1) : clover(c, q, a, 0.95 + q() * 0.25, p))); });
     add(176, 165, (c, q) => paintRacer(c, q, 0, 0, 0.72)); add(356, 440, (c, q) => paintRacer(c, q, 0, 0, 0.72));
     for (const [x, y] of [[352, 170], [170, 420]]) add(x, y, (c, q) => rosette(c, q, 0.95));
+  } },
+  // Liar's Dice: foxgloves, for slyness, and dice, on aubergine.
+  foxglove: { ground: '#33263d', draw(add) {
+    const r = seeded(71), P = { dark: '#3d5a48', mid: '#567660', light: '#87a585', glow: '#c9d8b4' }, Q = { dark: '#4c4668', mid: '#655d85', light: '#9389ab', glow: '#cdc4d8' };
+    vines(add, r, [[92, 26, 2.2], [288, 30, 5.1]], ['#5e6b4c', '#a5b088'], (x, y, a) => { const p = r() < 0.55 ? P : Q; add(x, y, (c, q) => leaf(c, q, 0, 0, a, 44 + q() * 12, 21, p)); });
+    for (const [x, y, s, flip] of [[36, 130, 0.95, 1], [196, 300, 1.05, -1], [364, 330, 0.95, 1], [236, 40, 0.95, 1], [110, 500, 1, -1]]) add(x, y, (c, q) => foxglove(c, q, s, flip));
+    add(172, 158, (c, q) => paintDice(c, q, 0, 0, 0.62)); add(330, 475, (c, q) => paintDice(c, q, 0, 0, 0.62));
   } },
   // Everywhere outside a game: willow and small flowers, in two greens on cream.
   willow: { ground: '#f1ead7', draw(add) {
@@ -187,7 +225,7 @@ export function wallpaper(name) {
 /** One painted picture on its own, for a frame. */
 export function painting(name, w, h, zoom = 1) {
   const canvas = Object.assign(document.createElement('canvas'), { width: w * 3, height: h * 3 }), c = canvas.getContext('2d'), r = seeded(77); c.scale(3, 3);
-  const g = c.createRadialGradient(w * 0.4, h * 0.3, 5, w / 2, h / 2, w * 0.75), [a, b] = { pig: ['#c9b58c', '#4f4a33'], pint: ['#6d6a48', '#1b2a22'], cup: ['#7d8f94', '#1c2b3a'], racer: ['#b4bd86', '#35492f'] }[name];
+  const g = c.createRadialGradient(w * 0.4, h * 0.3, 5, w / 2, h / 2, w * 0.75), [a, b] = { pig: ['#c9b58c', '#4f4a33'], pint: ['#6d6a48', '#1b2a22'], cup: ['#7d8f94', '#1c2b3a'], racer: ['#b4bd86', '#35492f'], dice: ['#a995b4', '#2c2136'] }[name];
   g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, w, h);
   for (let i = 0; i < w * h / 45; i++) { const x = r() * w, y = r() * h, t = Math.hypot(x / w - 0.4, y / h - 0.3) + (r() - 0.5) * 0.2, k = r() * 6.3; brush(c, r, [x, y], [x + Math.cos(k) * 6, y + Math.sin(k) * 6], [x + Math.cos(k) * 13, y + Math.sin(k) * 13], 5, mix(a, b, Math.max(0, Math.min(1, t * 1.2))), 0.4); }
   for (let i = 0; i < w / 2; i++) { const x = r() * w; brush(c, r, [x, h * 0.86 + r() * h * 0.14], [x + 12, h * 0.9], [x + 26, h * 0.88 + r() * h * 0.1], 5, r() < 0.5 ? '#5b3f25' : '#7a5a35', 0.5); }
@@ -195,6 +233,7 @@ export function painting(name, w, h, zoom = 1) {
   c.fillStyle = '#120a04'; c.globalAlpha = 0.35; c.beginPath(); c.ellipse(4, 52, 78, 9, 0, 0, 7); c.fill(); c.globalAlpha = 1;
   if (name === 'pig') paintPig(c, r, 0, 0, 1);
   else if (name === 'racer') paintRacer(c, r, 0, 0, 1);
+  else if (name === 'dice') paintDice(c, r, 0, 0, 1);
   else { c.translate(-100, -75);
     if (name === 'pint') {
       paint(c, r, PINT.beer, [58, 46, 84, 84], '#b06d1c', ['#ffd67a', '#e9a83c', '#c57f22', '#8a4d14'], 1.55, 10, 150, 0.5); c.save(); c.clip(new Path2D(PINT.beer)); for (let i = 0; i < 8; i++) brush(c, r, [70 + i, 54], [73, 90], [77 + i * 0.6, 124], 3, '#fff1c4', 0.4); for (let i = 0; i < 9; i++) brush(c, r, [126 + i, 54], [124 + i, 90], [120 + i * 0.6, 124], 3, '#5a2c0a', 0.4); c.restore();

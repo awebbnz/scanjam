@@ -101,8 +101,9 @@ export class HostRoom {
     if (!choice?.mode) return;
     const { game: gameId, mode } = choice;
     const game = games[gameId];
-    const ids = this.data.players.filter((p) => p.online).map((p) => p.id).slice(0, game.max);
+    const ids = this.data.players.filter((p) => p.online).map((p) => p.id);
     if (ids.length < game.min) return;
+    if (ids.length > game.max) { this.showGames(); return; } // more people came in since the last game, so pick one that fits
     this.data.game = { id: gameId, state: game.create(ids, { mode, length: this.data.length, first: this.data.played, random: this.random }) };
     this.data.played += 1;
     this.data.screen = 'game';
