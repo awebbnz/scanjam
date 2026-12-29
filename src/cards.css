@@ -140,6 +140,11 @@
   .reads button { background: var(--linen), #fffdf5; border-radius: 6px; box-shadow: 0 0 0 1px #6b5b3f, 0 2px 0 #c4b592, 0 3px 4px #0004; } .reads button:nth-child(odd) { color: var(--red); } .reads [aria-pressed=true], .reads button[aria-pressed=true]:nth-child(odd) { background: var(--ink); color: var(--gold); box-shadow: inset 0 0 0 2.5px var(--ink), inset 0 0 0 3.7px var(--gold), 0 4px 5px #0006; }
   .cups .plus { background: var(--red); color: var(--cream); border-radius: 5px; font-size: 17px; } .sofar { color: var(--red); }
 
+  /* Liar's Dice */
+  .lots .mine { gap: 7px; } .lots .mine h2 { font-size: 15px; } .lots .mine .dice { gap: 3px; } .lots .mine .die { width: 28px; }
+  .raises { width: calc(100% - 16px); } .raises [aria-pressed=true] { background: var(--red); border-color: var(--ink); border-radius: 8px; }
+  .sides button { background: var(--linen), #fffdf5; border-radius: 6px; box-shadow: 0 0 0 1px #6b5b3f, 0 2px 0 #c4b592, 0 3px 4px #0004; } .liars .board:has(.hands)::before, .liars .board:has(.hands)::after { display: none; }
+
   /* Hot to Trot */
   .pigrace { --turf: #dcead0; --rail: 1.5px solid #1b1a17; --mark: #c4161c; } .pigrace .board { padding: 18px 20px; } .pigrace .board::before, .pigrace .board::after { display: none; } .pigrace .backers .mini { width: 18px; height: 24px; }
   .pigrace .actions.pair:has(:nth-child(3)) { gap: 18px; padding-inline: 4px; } .pigrace .actions.pair:has(:nth-child(3)) .btn { font-size: 20px; }
@@ -192,6 +197,7 @@
 /* Short phones. Decoration goes first, then padding, then the size of headings. */
 @media (max-height: 700px) {
   [data-look=cards] {
+    .liars .board { padding-block: 13px; gap: 3px; } .liars .board h1 { font-size: 21px; } .liars .claim { font-size: 34px; } .liars .claim .die { width: 34px; } .raises { row-gap: 2px; } .raises button { min-height: 44px; padding: 2px; } .raises [aria-pressed=true] { scale: 1; } .liars .hands { gap: 3px; } .liars .hands .hider { width: 30px; } .liars .board > .hint { padding-inline: 0; font-size: 16px; } .liars .seen { padding-block: 5px; } .liars .seen .hands { gap: 2px; }
     .screen > h1:not(.logo), .sign h1 { padding: 12px 26px 13px; font-size: 25px; } .sign h1 { padding-inline: 46px; } .sign.red h1 { font-size: 34px; }
     :is(.card, .game, .guide, .board, .crowd, .headline, .king, .logo), .screen > h1:not(.logo), .sign h1, main > .pigs:not(.solo), :is(.invite, .coach)::before { outline-width: 1.3px; outline-style: solid; outline-offset: -6px; }
     :is(.sign, .game, .board, .king)::before, :is(.sign, .game, .board, .king)::after { font-size: 18px; line-height: 18px; height: 33px; background-size: 13px; width: 18px; } :is(.sign, .game, .board, .king)::before { top: 10px; left: 10px; } :is(.sign, .game, .board, .king)::after { bottom: 10px; right: 10px; }
@@ -211,6 +217,7 @@
 }
 @media (max-height: 600px) {
   [data-look=cards] {
+    .liars .hands { gap: 1px; } .liars .hands .hider { width: 23px; } .liars .coach h2 { font-size: 18px; } .liars .coach p { font-size: 15px; line-height: 1.2; } .liars .board { padding-block: 9px; } .liars .board h1 { font-size: 20px; padding-inline: 0; } .liars .board::before, .liars .board::after { display: none; }
     .screen > h1:not(.logo), .sign h1 { padding: 8px 24px 9px; font-size: 22px; } .sign h1 { padding-inline: 40px; } .sign.red h1 { font-size: 27px; } .screen > h1.join:not(.logo) { --most: 20px; min-height: 60px; padding-block: 5px; }
     .btn { min-height: 50px; } .pair .btn { min-height: 58px; font-size: 20px; } .board { padding: 12px 12px; } .crowded .board::before, .crowded .board::after, .sign::before, .sign::after { display: none; }
     form > label, legend { font-size: 16px; padding-block: 1px 2px; } legend { margin-bottom: 3px; } .swatches { padding: 3px 4px; } .swatches label { height: 44px; } .swatches i { width: 30px; height: 38px; } .swatches input:checked + i { translate: none; }

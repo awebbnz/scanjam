@@ -24,7 +24,7 @@ Remaining choices are made without check-ins, unless one would cost money, need 
 1. **Home**: open a pub or join one. The host enters their name and the pub's name, and picks a colour and an icon.
 2. **Lobby** (host): pub sign, QR code, four-character room code, players appearing as they join, and a swipeable game length. Guests see the length too.
 3. **Join** (guest): scanning opens this screen with the room filled in. Enter a name, pick a colour and an icon.
-4. **Pick a game** from the launcher, then a **game type** (host picks, others see it). A game with only one type skips that step. The type's rules page shows on every phone until the host starts.
+4. **Pick a game** from the launcher, then a **game type** (host picks, others see it). A game with only one type skips that step. A game that the pub has too few or too many people for is greyed out and says so: "Needs 3 players" or "For up to 5 players". The type's rules page shows on every phone until the host starts.
 5. **Play**, then **winner**, then play again or return to the games.
 
 ## The pub

@@ -6,6 +6,7 @@ import { look } from '../ui/look.js';
 import { comicCover } from './comic-pieces.js';
 import { cupAndCoins, pint } from './court-cards.js';
 import { courtPig } from './court-pigs.js';
+import { twoDice } from './dice.js';
 import { flatCupAndCoins, flatPig, flatPint } from './flat.js';
 import { papered, portrait, roundel } from './gilt.js';
 import { pigSVG } from './pigs.js';
@@ -14,12 +15,12 @@ import { championMedal, medal } from './table.js';
 import { sign } from './tubes.js';
 
 const COVERS = {
-  pop: { hogwash: () => comicCover('hogwash'), 'one-more-round': () => comicCover('one-more-round'), spoof: () => comicCover('spoof'), 'hot-to-trot': () => comicCover('hot-to-trot') },
-  pub: { hogwash: () => medal('hogwash'), 'one-more-round': () => medal('one-more-round'), spoof: () => medal('spoof'), 'hot-to-trot': () => medal('hot-to-trot') },
-  cards: { hogwash: () => courtPig('feet', 'pink', 'width="100%"'), 'one-more-round': pint, spoof: cupAndCoins, 'hot-to-trot': raceCover },
-  wall: { hogwash: () => papered('hogwash'), 'one-more-round': () => papered('one-more-round'), spoof: () => papered('spoof'), 'hot-to-trot': () => papered('hot-to-trot') },
-  neon: { hogwash: () => sign('hogwash'), 'one-more-round': () => sign('one-more-round'), spoof: () => sign('spoof'), 'hot-to-trot': () => sign('hot-to-trot') },
-  plain: { hogwash: () => flatPig('feet', 'pink', 'width="100%"'), 'one-more-round': flatPint, spoof: flatCupAndCoins, 'hot-to-trot': raceCover },
+  pop: { hogwash: () => comicCover('hogwash'), 'one-more-round': () => comicCover('one-more-round'), spoof: () => comicCover('spoof'), 'hot-to-trot': () => comicCover('hot-to-trot'), 'liars-dice': () => comicCover('liars-dice') },
+  pub: { hogwash: () => medal('hogwash'), 'one-more-round': () => medal('one-more-round'), spoof: () => medal('spoof'), 'hot-to-trot': () => medal('hot-to-trot'), 'liars-dice': () => medal('liars-dice') },
+  cards: { hogwash: () => courtPig('feet', 'pink', 'width="100%"'), 'one-more-round': pint, spoof: cupAndCoins, 'hot-to-trot': raceCover, 'liars-dice': twoDice },
+  wall: { hogwash: () => papered('hogwash'), 'one-more-round': () => papered('one-more-round'), spoof: () => papered('spoof'), 'hot-to-trot': () => papered('hot-to-trot'), 'liars-dice': () => papered('liars-dice') },
+  neon: { hogwash: () => sign('hogwash'), 'one-more-round': () => sign('one-more-round'), spoof: () => sign('spoof'), 'hot-to-trot': () => sign('hot-to-trot'), 'liars-dice': () => sign('liars-dice') },
+  plain: { hogwash: () => flatPig('feet', 'pink', 'width="100%"'), 'one-more-round': flatPint, spoof: flatCupAndCoins, 'hot-to-trot': raceCover, 'liars-dice': twoDice },
 };
 export const cover = (game) => {
   const own = COVERS[look()]?.[game.id];
@@ -29,7 +30,7 @@ export const cover = (game) => {
 /** The picture of a style where the host picks one. The pub's is a small medal and Wallpaper's a small painting, so the other styles don't fetch their pigs. */
 export const sampleOf = (style) => html`${unsafeHTML(style === 'pub' ? medal('hogwash') : style === 'wall' ? roundel('hogwash') : pigSVG('feet', 'pink', 'width="100%"', style))}`;
 
-const SHOUTS = { hogwash: 'Oink!', 'one-more-round': 'Cheers!', spoof: 'Clink!', 'hot-to-trot': 'Snort!' };
+const SHOUTS = { hogwash: 'Oink!', 'one-more-round': 'Cheers!', spoof: 'Clink!', 'hot-to-trot': 'Snort!', 'liars-dice': 'Honest!' };
 /** What the winner of the game that's on gets: the game's own picture, unless the style has something better. */
 export const prize = (art) => {
   const { game } = document.documentElement.dataset;

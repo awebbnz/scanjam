@@ -1,0 +1,40 @@
+/* Liar's Dice's layout. Each style's own stylesheet adds its look. */
+.die { width: 48px; aspect-ratio: 1; display: block; overflow: visible; } .dice { display: flex; justify-content: center; gap: 8px; }
+.twodice { width: 128px; overflow: visible; } .pigs.solo .twodice { width: min(230px, 34vh); }
+.liars .board { gap: 6px; } .liars .board h1 { font-size: 27px; }
+.claim { display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 56px; line-height: 1; } .claim b, .claim i { font-family: var(--display); font-weight: 400; } .claim small { font-size: 17px; } .claim .die { width: 56px; } .claim i, .raises i { font-style: normal; font-size: .6em; }
+.liars .mine { padding-block: 9px; display: flex; align-items: center; justify-content: center; gap: 14px; } .mine h2 { font-size: 20px; white-space: nowrap; }
+
+/* What you could say: a row for each count, and a column for each number */
+.raises { display: grid; grid-template-columns: 44px repeat(5, minmax(0, 1fr)); gap: 7px; align-items: center; width: 100%; } .raises > b { font: 26px/1 var(--display); white-space: nowrap; }
+.raises button { min-width: 44px; min-height: 48px; padding: 4px; border-radius: 12px; background: #0000; display: grid; place-items: center; border: 3px solid transparent; } .raises .die { width: 38px; }
+.raises [aria-pressed=true] { background: var(--yellow, #ffd13b); border-color: currentColor; scale: 1.08; }
+
+/* Who's right? */
+.liars .readit h2 { padding-bottom: 5px; } .liars .readit p { padding-top: 7px; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .sides .hider { width: 40px; flex: none; } .sides span { min-width: 0; } .sides b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 18px/1.2 var(--display); }
+.sides button { min-height: 60px; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 12px; background: #f1ebf2; color: #2a1230; font-size: 16px; text-align: left; }
+
+/* Everyone's dice */
+.hands { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; width: 100%; } .hands li { display: flex; align-items: center; gap: 8px; } .hands .hider { width: 40px; flex: none; } .hands li > div { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.hands b { font: 18px/1.1 var(--display); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hands .dice { gap: 5px; flex: none; } .hands .die { width: 34px; } .hands .miss { opacity: .32; }
+.die.down { border: 2.5px dashed currentColor; border-radius: 22%; opacity: .45; }
+.liars .seen { padding: 9px 12px; } .liars .sofar { font-size: 34px; }
+.lots .mine { gap: 10px; } .lots .mine .dice { gap: 5px; } .lots .mine .die { width: 30px; } .lots .mine h2 { font-size: 17px; } .lots .hands .die { width: 24px; } .lots .hands .dice { gap: 3px; } .lots .hands b { font-size: 16px; }
+
+.how > li > .die { width: 52px; justify-self: center; } .how .claim { font-size: 30px; gap: 3px; } .how .claim .die { width: 30px; }
+.twist p:has(.die) { display: flex; align-items: center; gap: 12px; } .twist .die { width: 52px; flex: none; }
+
+@media (max-height: 700px) { .claim { font-size: 44px; } .claim .die { width: 44px; } .mine .die { width: 42px; } .hands .hider { width: 34px; } .hands .die { width: 30px; } .liars .board h1 { font-size: 24px; } }
+@media (max-height: 600px) {
+  .liars .board { gap: 4px; } .liars .board h1 { font-size: 21px; } .liars .board > .hint, .liars .whosin small { display: none; } .claim { font-size: 34px; } .claim .die { width: 34px; }
+  .liars .coach.long { padding-block: 5px; gap: 1px; } .liars .coach.long p { font-size: 15px; line-height: 1.15; }
+  .liars .mine { padding-block: 4px; } .mine .die { width: 34px; } .mine h2 { font-size: 17px; } .liars .seen { padding: 4px 10px; } .liars .sofar { font-size: 26px; }
+  .raises { row-gap: 2px; } .raises .die { width: 32px; } .raises button { min-height: 44px; padding: 2px; } .sides button { min-height: 48px; padding: 2px 6px; }
+  .hands { gap: 2px; } .hands .hider { width: 28px; } .hands .die { width: 24px; } .lots .hands .die { width: 20px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rolling .die { animation: roll .55s cubic-bezier(.3, .1, .5, 1) backwards; } .rolling .die:nth-child(even) { animation-duration: .7s; } .rolling .die:nth-child(3n) { animation-duration: .62s; }
+  .hands .hit { animation: land .25s ease-out; }
+}
+@keyframes roll { from { transform: translate(60px, -46px) rotate(-420deg); opacity: 0; } 70% { transform: translate(0, 0) rotate(20deg); opacity: 1; } }

@@ -73,6 +73,7 @@ Version 2, approved, built and published on 28 December 2026. The approved pictu
 | Game pictures, winner | Struck brass medals. A game with no medal shows its own picture | `medal()`, `championMedal()` |
 | Pigs | Cast in polished brass and dark bronze | `pigs.webp`, `castPig()` |
 | Spoof's cups | Turned, in the player's colour, with a brass rim | `turnedCup()` |
+| Liar's Dice's dice | Ivory, with drilled spots and a pig on the 1 | `src/art/dice.js` |
 | One More Round's cards | Ivory, with engraved pictures tinted by hand | `src/art/pub-cards.js` |
 | Big moments | A medal on a ribbon, or an engraved plate when points are lost | `splash()` |
 | Lettering | Cinzel for titles, Alegreya Sans for text. Both have open licences | `src/main.js` |

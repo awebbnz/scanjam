@@ -446,6 +446,101 @@ for (const [style, look, popup] of [['Pub board game', 'pub', '.splash :is(.awar
   for (const p of [host, mia]) { expect(await noSideScroll(p)).toBe(true); expect(p.errors).toEqual([]); }
 });
 
+const startDice = async (host, style) => {
+  if (style) {
+    await host.getByRole('button', { name: 'Style' }).click();
+    await host.getByRole('radio', { name: style }).click();
+    await host.getByRole('button', { name: 'Done' }).click();
+  }
+  await host.getByRole('button', { name: 'Choose a game' }).click();
+  await host.getByRole('button', { name: 'Choose Liar’s Dice' }).click(); // it has one type, so the rules are next
+  await expect(host.getByText('The last player with dice wins.')).toBeVisible();
+  await host.getByRole('button', { name: 'Start the game' }).click();
+};
+
+for (const style of ['Pop art', 'Pub board game', 'Deck of cards', 'Wallpaper', 'Neon', 'Plain']) test(`three phones play a whole game of Liar’s Dice in ${style}`, async ({ browser }) => {
+  test.setTimeout(120_000);
+  const all = await Promise.all([phone(browser), phone(browser, { viewport: { width: 375, height: 553 } }), phone(browser)]);
+  const [host, mia, tom] = all;
+  const link = await openRoom(host);
+  await join(mia, link, 'Mia');
+  await join(tom, link, 'Tom');
+  await host.getByRole('button', { name: 'Shorter' }).click();
+  await startDice(host, style);
+  await expect(mia.getByText('Round 1', { exact: true })).toBeVisible();
+
+  const tap = (button) => button.click({ timeout: 1000 }).catch(() => {}); // it can go as we reach for it
+  const over = host.getByRole('button', { name: 'Play again' });
+  const deadline = Date.now() + 100_000;
+  for (let i = 0; !(await over.isVisible()) && Date.now() < deadline; i++) {
+    for (const [j, p] of all.entries()) {
+      const next = p.getByRole('button', { name: /^(On to|See who won)/ }), side = p.locator('.sides button'), liar = p.getByRole('button', { name: /^Liar!/ }), raises = p.locator('.raises button');
+      if (await next.isVisible()) await tap(next);
+      else if (await side.first().isVisible()) await tap(side.nth((i + j) % 2));
+      else if (await liar.isVisible() && (i % 3 || !(await raises.count()))) await tap(liar);
+      else if (await raises.count()) {
+        await tap(raises.nth(i % 3));
+        await tap(p.locator('main .actions .btn').last());
+      }
+      expect(await noSideScroll(p)).toBe(true);
+      expect(await p.getByText('ran out of time').count()).toBe(0); // every tap counted
+    }
+  }
+  for (const p of all) await expect(p.getByText(/wins?!/)).toBeVisible();
+  expect(new Set(await Promise.all(all.map((p) => p.locator('.ranks').innerText()))).size).toBe(1);
+  await over.click();
+  await expect(mia.getByText('Round 1', { exact: true })).toBeVisible();
+  for (const p of all) expect(p.errors).toEqual([]);
+});
+
+test('Liar’s Dice shows the dice one person at a time, keeps them secret until then, and survives a reload', async ({ browser }) => {
+  const all = await Promise.all([phone(browser, { reducedMotion: 'no-preference' }), phone(browser), phone(browser)]);
+  const [host, mia, tom] = all;
+  const link = await openRoom(host);
+  await join(mia, link, 'Mia');
+  await join(tom, link, 'Tom');
+  await startDice(host);
+  const mine = (p) => p.locator('.mine .die').evaluateAll((dice) => dice.map((d) => d.getAttribute('aria-label')).join());
+  await expect(host.locator('.mine .die')).toHaveCount(6);
+  await expect(host.locator('.hands')).toHaveCount(0); // nobody else's are on the page
+  const before = await mine(mia);
+  await mia.reload();
+  await expect(mia.locator('.mine .die')).toHaveCount(6);
+  expect(await mine(mia)).toBe(before);
+
+  const whose = async () => { for (;;) for (const p of all) if (await p.locator('.raises').isVisible()) return p; };
+  const first = await whose();
+  await expect(first.getByRole('button', { name: 'Pick a number' })).toBeDisabled();
+  await first.getByRole('button', { name: 'Four 5s' }).click(); // 18 dice, so four
+  await first.getByRole('button', { name: 'Say four 5s' }).click();
+  await expect(first.locator('.raises')).toHaveCount(0);
+  const second = await whose();
+  await expect(second.locator('.raises button')).toHaveCount(6);
+  await expect(second.getByRole('button', { name: /^Go higher/ })).toBeDisabled();
+  await second.getByRole('button', { name: /^Liar!/ }).click();
+  await expect(host.getByText('so far')).toBeVisible();
+  await expect(host.locator('.whosin b')).toHaveText(['6', '6', '6']); // the dice left don't give it away
+  await expect(host.getByRole('heading', { name: /5s?!$/ })).toBeVisible();
+  await expect(mia.getByRole('heading', { name: /loses? a die$/ })).toBeVisible();
+  await expect(host.locator('.hands .die')).toHaveCount(18);
+  await mia.reload();
+  await expect(mia.getByRole('heading', { name: /loses? a die$/ })).toBeVisible();
+  for (const p of all) expect(p.errors).toEqual([]);
+});
+
+test('a game for up to five can’t start with six, and says so', async ({ browser }) => {
+  const all = await Promise.all(Array.from({ length: 6 }, () => phone(browser)));
+  const [host, ...guests] = all, link = await openRoom(host);
+  for (const [i, guest] of guests.entries()) await join(guest, link, `Guest ${i + 1}`);
+  await host.getByRole('button', { name: 'Choose a game' }).click();
+  const dice = host.getByRole('button', { name: 'Choose Liar’s Dice' });
+  await expect(dice).toBeDisabled();
+  await expect(dice).toContainText('For up to 5 players');
+  await expect(host.getByRole('button', { name: 'Choose Spoof' })).toBeEnabled();
+  await guests[4].close();
+  await expect(dice).toBeEnabled({ timeout: 20_000 });
+});
+
 test('several games share the launcher, and one runs in its own style', async ({ browser }) => {
   const [host, mia, tom] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
   const link = await openRoom(host, 'Sam', 'The White Swan', '/?sample');

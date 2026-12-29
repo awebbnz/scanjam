@@ -9,6 +9,7 @@ import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { createServer } from 'vite';
 import * as hog from '../src/games/hogwash/rules.js';
+import * as liars from '../src/games/liars-dice/rules.js';
 import * as omr from '../src/games/one-more-round/rules.js';
 import * as pigRace from '../src/games/hot-to-trot/rules.js';
 import * as spoof from '../src/games/spoof/rules.js';
@@ -39,6 +40,10 @@ const pigs = play('hogwash', hog, 'classic'), bets = play('hogwash', hog, 'scrat
 const roll = (a, b, touching) => { const s = hog.scoreRoll(a, b, touching); return { ...s, pigs: [a, b], touching, times: 1 }; };
 const night = play('one-more-round', omr, 'classic'), alone = play('one-more-round', omr, 'sneak');
 const cups = play('spoof', spoof, 'classic');
+const bluff = play('liars-dice', liars, 'classic'), bluffLong = play('liars-dice', liars, 'classic', 'long');
+/** Partway through: Ava is out, and Mia said something. */
+const HANDS = { dice: { p1: [1, 5], p2: [2, 5, 5], p3: [2, 4, 6], p4: [5], p5: [] }, hand: scores(2, 3, 3, 1, 0), total: 9, round: 9 };
+const doubted = (count, dice = HANDS) => (g) => liars.act({ ...g, ...dice, turn: 'p3', said: { id: 'p2', count, face: 5, late: false } }, 'p3', 'liar', g.beat);
 const races = play('hot-to-trot', pigRace, 'classic');
 /** A race as far as its halfway stop, its finish or an extra race, with everyone on a pig in turn. */
 const raced = (steps, players = FIVE, more = {}) => (g) => {
@@ -60,7 +65,7 @@ const SCREENS = {
   lobby: room('lobby'), 'lobby-guest': { ...room('lobby'), guest: true }, 'lobby-two': room('lobby', { players: FIVE.slice(0, 2) }), 'lobby-eight': room('lobby', { players: EIGHT, pub: LONG_PUB }),
   styles: { ...room('lobby'), click: ['Style'] }, games: room('pick'), 'games-guest': { ...room('pick'), guest: true },
   'modes-hogwash': room('modes', { game: 'hogwash' }), 'modes-round': room('modes', { game: 'one-more-round' }), 'modes-spoof': room('modes', { game: 'spoof' }), 'modes-pigs': room('modes', { game: 'hot-to-trot' }),
-  'rules-hogwash': room('rules', { game: 'hogwash', mode: 'scratchings' }), 'rules-round': room('rules', { game: 'one-more-round', mode: 'sneak' }), 'rules-pigs': room('rules', { game: 'hot-to-trot', mode: 'classic' }), 'rules-spoof': room('rules', { game: 'spoof', mode: 'classic' }),
+  'rules-hogwash': room('rules', { game: 'hogwash', mode: 'scratchings' }), 'rules-round': room('rules', { game: 'one-more-round', mode: 'sneak' }), 'rules-pigs': room('rules', { game: 'hot-to-trot', mode: 'classic' }), 'rules-spoof': room('rules', { game: 'spoof', mode: 'classic' }), 'rules-dice': room('rules', { game: 'liars-dice', mode: 'classic' }), 'rules-dice-eight': room('rules', { game: 'liars-dice', mode: 'classic' }, EIGHT),
 
   'spoof-hide': cups({ round: 3, scores: FIVE_SCORES }), 'spoof-hidden': cups({ round: 3, scores: FIVE_SCORES, coins: scores(2, 1, null, null, 3) }),
   'spoof-guess': { ...cups((g) => ({ ...total(FIVE)(g), phase: 'guessing', line: ['p2', 'p1', 'p3', 'p4', 'p5'], turn: 1, target: 'p2', guesses: { p2: 10 } })), click: ['8'] },
@@ -71,6 +76,11 @@ const SCREENS = {
   'spoof-spot-on': cups(count(FIVE, { p1: 8, p2: 10, p3: 6, p4: 7 })), 'spoof-closest': cups(count(FIVE, { p1: 12, p2: 9, p3: 5, p4: 11 })), 'spoof-result-eight': cups(count(EIGHT, { p1: 13, p2: 9, p3: 11, p4: 16, p5: 14, p6: 15, p7: 17 }), EIGHT),
   'spoof-result-two': cups(count(FIVE.slice(0, 2), { p1: 2 }), FIVE.slice(0, 2)), 'spoof-over': cups({ phase: 'over', winner: 'p2', scores: scores(21, 34, 18, 17, 15) }), 'spoof-over-eight': cups({ phase: 'over', winner: 'p1', round: 6, scores: EIGHT_SCORES }, EIGHT, { pub: LONG_PUB }),
   'spoof-guide': { ...cups({ round: 3, scores: FIVE_SCORES, coins: scores(2, 1, null, null, 3) }), click: ['How scoring works'] },
+
+  'dice-first': { ...bluff({ turn: 'p1' }), click: ['Three 5s'] }, 'dice-higher': { ...bluff({ ...HANDS, turn: 'p1', said: { id: 'p5', count: 2, face: 3, late: true } }), click: ['Three 5s'] }, 'dice-most': bluffLong({ turn: 'p1', said: { id: 'p3', count: 4, face: 2, late: false } }, FIVE.slice(0, 3)),
+  'dice-wait': bluff({ ...HANDS, turn: 'p2', said: { id: 'p1', count: 3, face: 4, late: false } }), 'dice-out': bluff({ ...HANDS, dice: { ...HANDS.dice, p1: [] }, hand: scores(0, 3, 3, 1, 1), turn: 'p2' }), 'dice-seen': bluff({ ...HANDS, dice: { ...HANDS.dice, p1: [] }, hand: scores(0, 3, 3, 1, 1), back: ['p1'], turn: 'p2' }),
+  'dice-back': bluff((g) => doubted(3, { ...HANDS, dice: { ...HANDS.dice, p1: [], p5: [1, 5] }, hand: scores(0, 3, 3, 1, 2) })(g)), 'dice-true': bluff((g) => liars.skip(doubted(5)(g))), 'dice-lie': bluff((g) => liars.act(doubted(6)(g), 'p5', 'pick:lie', g.beat + 1)),
+  'dice-over': bluff({ phase: 'over', winner: 'p2', scores: scores(17, 17, 13, 9, 6) }), 'dice-guide': { ...bluff({ turn: 'p1' }), click: ['How scoring works'] },
 
   'pigs-back': races({ race: 3, scores: FIVE_SCORES }), 'pigs-back-eight': races({ race: 7, scores: EIGHT_SCORES }, EIGHT), 'pigs-backed': races({ race: 3, scores: FIVE_SCORES, picks: picks(1, 2, null, null, 0) }),
   'pigs-half': races(raced(1)), 'pigs-half-eight': races(raced(1, EIGHT), EIGHT), 'pigs-half-free': races(raced(1, FIVE, { free: ['p1'] })), 'pigs-switch': { ...races(raced(1)), click: ['Switch Pay 3 New pig'] },

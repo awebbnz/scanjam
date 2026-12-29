@@ -1,0 +1,87 @@
+<!doctype html>
+<!-- Liar's Dice at any moment, drawn by the real game from src/games/liars-dice. Nothing here is on the live site.
+     To look: npm run dev, then /docs/mockups/liars-dice-mockups.html?screen=higher&look=pop&players=5&start=no
+     screen: first, watch, next, higher, top, back, wait, opening, true, lie, news, out, seen, over, card, guide.
+     look: pop, pub, cards, wall, neon, plain. players: 3 to 5. start=yes shows the longest game's first round, when everyone has the most dice.
+     To save the pictures and check every size: node docs/mockups/liars-dice-mockups.mjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liar’s Dice screens</title>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import '@fontsource/lilita-one/latin-400.css';
+import '@fontsource-variable/nunito/wght.css';
+import '@fontsource/bangers/latin-400.css';
+import '@fontsource/cinzel/latin-700.css';
+import '@fontsource/cinzel/latin-800.css';
+import '@fontsource/alegreya-sans/latin-700.css';
+import '@fontsource/abril-fatface/latin-400.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource/goudy-bookletter-1911/latin-400.css';
+import '@fontsource/eb-garamond/latin-600.css';
+import '@fontsource/tilt-neon/latin-400.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '/src/style.css';
+import '/src/pop.css';
+import '/src/pub.css';
+import '/src/cards.css';
+import '/src/wall.css';
+import '/src/neon.css';
+import '/src/plain.css';
+import { html, render } from 'lit-html';
+import { cover } from '/src/art/covers.js';
+import { liarsDice as game } from '/src/games/liars-dice/index.js';
+import { act, createGame, skip } from '/src/games/liars-dice/rules.js';
+import { COLOURS } from '/src/profile.js';
+import { showTheme, startThemes } from '/src/themes.js';
+import { lightPage } from '/src/ui/backdrop.js';
+import { hideSplash } from '/src/ui/splash.js';
+
+const ask = new URLSearchParams(location.search);
+startThemes();
+
+/** Draws one moment. The size check calls this again and again, which is much quicker than loading the page. */
+window.show = (screen, look, count, start = false, long = false) => {
+  hideSplash();
+  showTheme(look, screen === 'card' ? undefined : game);
+  const app = document.getElementById('app');
+  if (screen === 'card') { render(html`<main class="screen yellow"><div class="games several"><button class="game" data-suit=${game.suit} data-letter="L" style="--card:${game.colour}">${cover(game)}<h2>${game.name}</h2><p>${game.blurb}</p><ul class="tags"><li>3–5 players</li></ul></button></div></main>`, app); return lightPage(); }
+  if (screen === 'guide') { render(html`<main class="screen white">${game.guide('classic', game.settings('classic', 'medium', count))}</main>`, app); return lightPage(); }
+
+  // [name, colour, icon, dice partway through, dice at the start], in the order they sit. The last one is out partway through. You are Sam, unless the moment is about being out.
+  const PEOPLE = [['Mia', 1, 2, [2, 5, 5], [1, 2, 3, 4, 5, 5, 6]], ['Sam', 0, 5, [1, 5], [1, 2, 3, 4, 5, 5, 6]], ['Christopher', 5, 0, [2, 4, 6], [1, 2, 3, 3, 4, 5, 6]], ['Tom', 2, 6, [5], [2, 3, 5, 6]], ['Ava', 3, 3, [], [1, 2, 4, 5]]].slice(0, count);
+  const each = { 3: 7, 4: 5, 5: 4 }[count], ids = PEOPLE.map((_, i) => `p${i}`), last = ids.at(-1);
+  const dice = Object.fromEntries(ids.map((id, i) => [id, start ? PEOPLE[i][4].slice(0, each) : i === count - 1 ? [] : PEOPLE[i][3]]));
+  const hand = Object.fromEntries(ids.map((id) => [id, dice[id].length])), total = ids.reduce((sum, id) => sum + hand[id], 0);
+  const players = ids.map((id, i) => ({ id, name: long ? 'Wwwwwwwwwwww' : PEOPLE[i][0], colour: PEOPLE[i][1], icon: PEOPLE[i][2], hex: COLOURS[PEOPLE[i][1]][1] }));
+  const five = Object.values(dice).flat().filter((d) => d === 5 || d === 1).length, open = Math.max(1, Math.round(total / 5));
+  const out = ['back', 'seen', 'out'].includes(screen), me = out ? last : 'p1';
+  const base = { ...createGame(ids, { mode: 'classic', length: start ? 'long' : 'medium' }), round: start ? 1 : 9, dice, hand, total, back: ['seen', 'over'].includes(screen) ? [last] : [], scores: Object.fromEntries(ids.map((id, i) => [id, 9 + i])) };
+  const said = (id, n, face = 5, turn = 'p1') => ({ ...base, turn, said: { id, count: n, face, late: false } });
+  const doubted = (n) => { const g = said('p2', n, 5, 'p0'); return act(g, 'p0', 'liar', g.beat); };
+  const g = {
+    first: () => ({ ...base, turn: 'p1' }), watch: () => said('p1', open + 1, 5, 'p2'), next: () => ({ ...base, turn: 'p0' }), higher: () => said('p0', open, 2), top: () => said('p0', total, 6),
+    out: () => said('p1', open + 1, 5, 'p2'), seen: () => said('p0', open), back: () => doubted(five), wait: () => doubted(five),
+    opening: () => { const r = doubted(five); return r.phase === 'backing' ? skip(r) : r; }, true: () => { let r = doubted(five); if (r.phase === 'backing') r = act(r, last, 'pick:true', r.beat); return r; }, lie: () => { const r = doubted(five + 1); return r.phase === 'backing' ? skip(r) : r; },
+    news: () => { // as much as there can be to say: someone goes out for good and someone else is back in
+      const less = { ...base, dice: { ...dice, p2: [2] }, hand: { ...hand, p2: 1 }, back: count > 3 ? ['p2'] : [], stray: [5], turn: 'p0', said: { id: 'p2', count: 8, face: 5, late: false } };
+      let r = act(less, 'p0', 'liar', less.beat); if (r.phase === 'backing') r = act(r, last, 'pick:lie', r.beat); return r;
+    },
+    over: () => ({ ...base, phase: 'over', winner: 'p0', round: 17, scores: Object.fromEntries(ids.map((id, i) => [id, i ? 17 - (i - 1) * 4 : 17])) }),
+  }[screen]();
+  const draw = (state) => render(game.view({ state: game.visible(state, me), me, pub: 'The White Swan', players, isHost: true, act() {}, command() {}, openGuide() {}, redraw: () => draw(state) }), app);
+  draw({ ...base, turn: 'p0' }); // a phone that was there sees the dice go up one by one, unless it's set to less motion
+  draw(g);
+  if (screen !== 'opening') hideSplash();
+  if (['first', 'higher'].includes(screen)) [...document.querySelectorAll('.raises button')].at(-2)?.click();
+  lightPage();
+};
+window.show(ask.get('screen') ?? 'higher', ask.get('look') ?? 'pop', Number(ask.get('players') ?? 5), ask.get('start') === 'yes');
+document.fonts.ready.then(() => { document.body.dataset.ready = 'yes'; });
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 import { html, nothing } from 'lit-html';
 import { keyed } from 'lit-html/directives/keyed.js';
 import { cup, fewCoins } from '../../art/cups.js';
-import { calm, clock, coach, gameBar, heading, howItWorks, iconArt, naming, splash, whosIn, winnerScreen } from '../../kit/index.js';
+import { clock, coach, gameBar, heading, howItWorks, iconArt, naming, oneByOne, splash, whosIn, winnerScreen } from '../../kit/index.js';
 import { CLOSEST, deadline, guesser, guessing, isDone, isExtra, isOld, isTogether, LIFT_MS, limit, MODES, MOST, most, pays, range, READ, SPOT_ON, upNext } from './rules.js';
 import './style.css';
 
@@ -12,30 +12,15 @@ const PINK = { name: 'Mia', hex: '#ff9ebd', icon: 2 }, BLUE = { name: 'Tom', hex
 
 // What only this phone knows.
 let picked = null; // the number about to be said: { beat, n }
-let up = null; // cups lifted so far. null until this page has seen a round, Infinity once they're all up
-let timer = null;
-
-/** Lifts the cups one at a time. The result is already in, so this only decides what shows. */
-function lift(g, redraw) {
-  if (g.phase !== 'result') {
-    clearTimeout(timer);
-    timer = null;
-    up = 0;
-  } else if (up === null) up = Infinity; // the page was opened after they went up
-  else if (up !== Infinity && !timer) {
-    if (up < g.order.length && !calm.matches) timer = setTimeout(() => { timer = null; up++; redraw(); }, LIFT_MS);
-    else {
-      up = Infinity;
-      if (g.result.off === 0) splash({ lines: ['Spot', 'on!'], note: isExtra(g) ? '' : isOld(g) ? 'One coin gone' : `+${SPOT_ON * pays(g)}`, tone: 'great' });
-    }
-  }
-}
+const lift = oneByOne(LIFT_MS); // the cups
 
 const roundName = (g) => (isExtra(g) ? 'Extra round' : g.round === g.rounds ? `Last round${pays(g) > 1 ? `: pays ${TIMES[pays(g)]}` : ''}` : `Round ${g.round} of ${g.rounds}`);
 const coins = (n) => `${n} ${n === 1 ? 'coin' : 'coins'}`;
 
 export function view({ state: g, me, pub, players, isHost, act, command, redraw, openGuide }) {
-  lift(g, redraw);
+  const up = lift(g.phase === 'result', g.order.length, redraw, () => {
+    if (g.result.off === 0) splash({ lines: ['Spot', 'on!'], note: isExtra(g) ? '' : isOld(g) ? 'One coin gone' : `+${SPOT_ON * pays(g)}`, tone: 'great' });
+  });
   const { name, list, does } = naming(players, me);
   const you = (id) => (id === me ? 'you' : name(id)); // mid-sentence
   const who = (id) => players.find((p) => p.id === id) ?? { name: '?', hex: '#fff' };

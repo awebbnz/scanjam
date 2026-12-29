@@ -12,10 +12,12 @@ For anyone, or any new session, picking this up. Last updated 29 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round**, **Spoof** and **Hot to Trot**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round**, **Spoof**, **Hot to Trot** and **Liar's Dice**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
+- **Liar's Dice** was published on 29 December 2026, before real people had played it. See [its page](games/liars-dice.md). It's the first game with a smaller group: 3 to 5 players.
+- **Too many people**: a game is greyed out when the pub holds more than it allows, with "For up to 5 players". Before, it started without the extras.
 - **Also next**: play Hot to Trot, Spoof and One More Round on real phones (see [Next](#next)).
-- **New name**, 29 December 2026: ScanJam is now **Scan ’N Jam**. The web address and the project's name haven't changed. Pop art has a new home screen, with a pig that [moves with the phone, and gets covered in jam when tapped](THEMES.md#pop-art). The other five styles have the new name and keep their pig. Built on the branch `claude/launcher-tweaks`, and not yet tried on a real phone.
-- **New game types**, 29 December 2026: All at Once and Old School in [Spoof](games/spoof.md#game-types), Dirty Tricks and Share the Prize in [Hot to Trot](games/hot-to-trot.md#game-types). Not yet played by real people. Every game now has at least three types.
+- **New name**, 29 December 2026: ScanJam is now **Scan ’N Jam**. The web address and the project's name haven't changed. Pop art has a new home screen, with a pig that [moves with the phone, and gets covered in jam when tapped](THEMES.md#pop-art). The other five styles have the new name and keep their pig. Published before it had been tried on a real phone.
+- **New game types**, 29 December 2026: All at Once and Old School in [Spoof](games/spoof.md#game-types), Dirty Tricks and Share the Prize in [Hot to Trot](games/hot-to-trot.md#game-types). Not yet played by real people. Every game but Liar's Dice has at least three types.
 - **Hot to Trot** was published on 28 December 2026, before it had been tried on a real phone. See [its page](games/hot-to-trot.md).
 - **No style is waiting to be built.** Neon was published before it had been tried on a real phone, so do that first. See [styles/neon.md](styles/neon.md).
 
@@ -47,7 +49,9 @@ A phone that can run one game can run them all. `src/baseline.js` holds the one 
 
 A game can't touch phone features itself. `test/games.test.js` fails if it tries. If a game needs something new, add it to the baseline or give it a fallback in shared code, and record the decision here.
 
-Other limits every game works within: 2 to 8 players, a 375x553 screen, one hand, no sound needed, and someone dropping out at any moment.
+Each game sets its own smallest and biggest group, whatever makes it most fun, within the 2 to 8 a pub holds. That was the owner's decision on 29 December 2026.
+
+Other limits every game works within: a 375x553 screen, one hand, no sound needed, and someone dropping out at any moment.
 
 ## Shared parts
 
@@ -63,6 +67,7 @@ Built once, and right in every style. Import from `src/kit/index.js`.
 | `heading(text, class)` | Big lettering |
 | `naming(players, me)` | Names in a sentence, with "You" for the reader: `name(id)`, `list(ids)` and `does(ids, 'goes', 'go')` |
 | `howItWorks(steps)` | The steps of a game in its rules: a picture, a title and a line each |
+| `oneByOne(ms)` | Shows a result one step at a time, once, and all at once on a reload or with less motion. Used by Spoof and Liar's Dice |
 | `coach(title, text)` | The card that explains what's happening |
 | `clock(ms)` | A bar that runs down |
 | `splash({ lines, note, tone })`, `hideSplash()` | The pop-up for a big moment. Tones: mini, small, good, great, bad, awful. A comic splash page in Pop art, a medal or an engraved plate in Pub board game (none for mini), a card turning over in Deck of cards, a painting on a wire in Wallpaper (none for mini or small), a neon sign in Neon, nothing in Plain |
@@ -88,7 +93,7 @@ Add a part to the kit when a second game needs it, not before. Still inside Hogw
 3. List it in `src/games/index.js`. The full contract is written there.
 4. Run `npm test`. `test/games.test.js` checks it automatically: every part exists, every group size and length works, junk from other phones is ignored, it can always be moved on, and it uses only shared parts.
 5. Add tests for its rules in `test/`, and one full game in `e2e/play.spec.js`.
-6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs, `scripts/simulate-one-more-round.mjs` for choices made in secret, `scripts/simulate-spoof.mjs` for guesses made in turn, `scripts/simulate-hot-to-trot.mjs` for prizes worked out from exact odds, and `scripts/simulate-types.mjs` for comparing game types.
+6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs, `scripts/simulate-one-more-round.mjs` for choices made in secret, `scripts/simulate-spoof.mjs` for guesses made in turn, `scripts/simulate-hot-to-trot.mjs` for prizes worked out from exact odds, `scripts/simulate-types.mjs` for comparing game types, and `scripts/simulate-liars-dice.mjs` for trying out rules before a game is built, then checking the real ones.
 7. Check its screens at 375x553, 390x664, 390x844 and 486x886 in every style it supports.
 
 **The sample game**, Lone Wolf, is a template and a test. It never reaches the live site. To see it, run `npm run dev` and add `?sample` to the address. It supports only Plain, to exercise a game that lacks the pub's style.
@@ -117,6 +122,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 - Spoof with real people: the time limits, how fast the cups lift, and whether it feels like more than luck.
 - Hot to Trot with real people: whether a race feels too slow or too quick at 0.75 seconds a move, whether 15 seconds is enough for each choice, and whether so much luck stays fun over seven races. On a real phone: whether the pigs move smoothly, above all in Neon.
 - The four newest game types with real people: whether Dirty Tricks causes laughs or sulks, whether Share the Prize is clear, whether All at Once has enough clues, and whether Old School drags in a big group.
+- Liar's Dice with real people: how long a turn takes (the length rests on it), whether "at least three 5s" makes sense at the first try, and whether someone who's out gives the dice away.
 - One More Round with real people: whether 15 seconds is enough to pick, 5 is enough to read the reveal, and the calls get used.
 - Version 2 of Pub board game on any real phone: smoothness, whether the QR code scans from the screen, and how the tinted leather looks on an older one. A computer reads the code from a picture of the lobby at all four sizes.
 - Deck of cards on a real, older phone: whether the rules scroll smoothly, and whether the QR code scans from the screen. A computer reads the code from a picture of the lobby at all three sizes.
@@ -133,33 +139,33 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 3. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
 4. **Play Hot to Trot on real phones**, in a big group if possible. What to watch for is on [its page](games/hot-to-trot.md).
 5. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
+6. **Play Liar's Dice on real phones** with 3 to 5 people. Time a few turns: 7 to 11 seconds gives the length aimed for. The number of dice (`DICE` in its `rules.js`) is what to change if not.
 
 ### Reusing what's there
 
 | Already made | Where | Could suit |
 |---|---|---|
 | Coins, coin pile, tip jar, winner's cup, in every style | `src/art/pieces.js` | Any game with a pot |
-| Upturned cups in a player's colour and icon, with 0 to 4 coins under them | `src/art/cups.js` | Liar's Dice |
+| Upturned cups in a player's colour and icon, with 0 to 4 coins under them | `src/art/cups.js` | Any game with something hidden |
 | Taking turns to guess, each number only once | `src/games/spoof/` (`.numbers`) | Closest Wins |
 | Pigs in six poses and two colours, in every style | `src/art/pigs.js` | Any game with pigs |
 | The same pigs facing right, in numbered racing cloths | `src/art/racers.js` | Any race |
-| A result decided at once by the host, then played out step by step on each phone | `play()` in `src/games/hot-to-trot/view.js`, `lift()` in Spoof's | Anything with a slow reveal |
+| A result decided at once by the host, then played out step by step on each phone | `play()` in `src/games/hot-to-trot/view.js`, `oneByOne()` in the kit | Anything with a slow reveal |
 | Cards with ten pictures, and a card back | `src/art/pub-cards.js` | Any card game |
 | Secret picks against a clock, with the reveal once everyone's in | `src/games/one-more-round/rules.js` (`picks`, `visible`, `deadline`) | Closest Wins, Most Likely To |
-| Bets with a time limit | `src/games/hogwash/rules.js` (Pork Scratchings) | Liar's Dice |
-
-Dice haven't been drawn yet. Liar's Dice would need them in each style.
+| Bets with a time limit | `src/games/hogwash/rules.js` (Pork Scratchings) | Closest Wins |
+| Dice with a pig on the 1, in every style | `src/art/dice.js` | Any dice game |
 
 ## Games to consider
 
-Suggested on 27 December 2026, ranked by how well they fit: one decision per turn, secrets kept on each phone, and a big shared reveal. How fun they are is untested until people play. One More Round, Spoof and Hot to Trot are built. The rest are only ideas.
+Suggested on 27 December 2026, ranked by how well they fit: one decision per turn, secrets kept on each phone, and a big shared reveal. How fun they are is untested until people play. One More Round, Spoof, Hot to Trot and Liar's Dice are built. The rest are only ideas.
 
 | Game | How it works | What keeps everyone involved | Notes |
 |---|---|---|---|
 | **1. One More Round** (push your luck) | Everyone secretly picks: stay for one more, or go home with their coins | Everyone decides at once, so nobody waits | Built |
 | **2. Spoof** (traditional pub game) | Everyone hides 0 to 3 coins, then takes turns guessing the total. The exact or closest guess wins | Every guess gives away a clue. Rounds take about a minute | Built |
 | **3. Hot to Trot** | Back a pig, then watch the race one move at a time. Switch or double your bet at halfway | Everyone watches the same race | Built |
-| **4. Liar's Dice** (traditional) | Roll hidden dice, then take turns raising a bid such as "five 4s", or call the last player a liar | Anyone could be caught next. Players who are out can bet on who's lying | Keep it short, because people get knocked out |
+| **4. Liar's Dice** (traditional) | Roll hidden dice, then take turns to say how many there are of a number, going higher, or say "Liar!" | A right pick brings you back in once | [Built](games/liars-dice.md) for 3 to 5 players and about 20 to 25 minutes |
 | **5. Closest Wins** | Everyone guesses a number, such as "how many pubs are in the UK?", then bets on whose guess is closest | You can win without knowing the answer | Needs a good supply of checked questions. Wits & Wagers is a published game like this, so use our own name, wording and art |
 | **6. Most Likely To** | Everyone votes on which friend fits a prompt, and scores for matching the majority | It's about the people in the room | Suits friends better than strangers. Prompts need care |
 
