@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- Mock-ups for Liar's Dice, before it's built. The shared parts are the real ones. The dice, layout and moments are drafts that live only here.
+     To look: npm run dev, then /docs/mockups/liars-dice-mockups.html?screen=bid&look=pop&players=5
+     screen: watch, bid, vote, result. look: pop, pub, cards, wall, neon, plain. players: 3 to 8.
+     To save the pictures and check every size: node docs/mockups/liars-dice-mockups.mjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liar’s Dice mock-ups</title>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import '@fontsource/lilita-one/latin-400.css';
+import '@fontsource-variable/nunito/wght.css';
+import '@fontsource/bangers/latin-400.css';
+import '@fontsource/cinzel/latin-700.css';
+import '@fontsource/cinzel/latin-800.css';
+import '@fontsource/alegreya-sans/latin-700.css';
+import '@fontsource/abril-fatface/latin-400.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource/goudy-bookletter-1911/latin-400.css';
+import '@fontsource/eb-garamond/latin-600.css';
+import '@fontsource/tilt-neon/latin-400.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '/src/style.css';
+import '/src/pop.css';
+import '/src/pub.css';
+import '/src/cards.css';
+import '/src/wall.css';
+import '/src/neon.css';
+import '/src/plain.css';
+import { html, nothing, render } from 'lit-html';
+import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
+import { cup } from '/src/art/cups.js';
+import { clock, coach, gameBar, heading, whosIn } from '/src/kit/index.js';
+import { spoof } from '/src/games/spoof/index.js';
+import { COLOURS } from '/src/profile.js';
+import { showTheme, startThemes } from '/src/themes.js';
+import { lightPage } from '/src/ui/backdrop.js';
+import './liars-dice-mockups.css';
+
+const ask = new URLSearchParams(location.search);
+startThemes();
+
+// ---- draft dice: [face, edge, edge width, dots, corner, pig] ----
+const DICE = {
+  pop: ['#fff', '#111', 6, '#111', 10, '#ff8fb8'], pub: ['url(#ld-ivory)', '#5b3513', 3, '#3a1c08', 17, '#b5563f'], cards: ['#fffdf5', '#1d1a17', 3, '#a3221f', 8, '#f2b5a7'],
+  wall: ['#f8edd0', '#8a6a2c', 4, '#2f4a3a', 14, '#b0615a'], neon: ['#0b0f13', '#7fe9ff', 4, '#d8fbff', 16, '#ff7ac0'], plain: ['#fff', '#d9cfdc', 3, '#2a1230', 20, '#ff7fa8'],
+};
+const DOTS = { 2: [[28, 72], [72, 28]], 3: [[26, 74], [50, 50], [74, 26]], 4: [[29, 29], [71, 29], [29, 71], [71, 71]], 5: [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]], 6: [[29, 25], [71, 25], [29, 50], [71, 50], [29, 75], [71, 75]] };
+const die = (n, cls = '') => {
+  const [face, edge, width, dots, corner, pig] = DICE[document.documentElement.dataset.look] ?? DICE.plain, neon = document.documentElement.dataset.look === 'neon';
+  const line = `stroke="${neon ? pig : dots}" stroke-width="4" stroke-linejoin="round"`, fill = neon ? 'none' : pig;
+  const snout = `<path d="M23 40 20 17 43 27Z M77 40 80 17 57 27Z" fill="${fill}" ${line}/><circle cx="50" cy="53" r="31" fill="${fill}" ${line}/><circle cx="38" cy="44" r="4.5" fill="${neon ? pig : dots}"/><circle cx="62" cy="44" r="4.5" fill="${neon ? pig : dots}"/>
+    <ellipse cx="50" cy="63" rx="16" ry="11" fill="${neon ? 'none' : '#ffffff80'}" ${line}/><circle cx="44" cy="63" r="3.500" fill="${neon ? pig : dots}"/><circle cx="56" cy="63" r="3.500" fill="${neon ? pig : dots}"/>`;
+  return html`${unsafeHTML(`<svg class="die ${cls}" viewBox="0 0 100 100" role="img" aria-label="${n === 1 ? 'Pig' : n}"><defs><linearGradient id="ld-ivory" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8e3"/><stop offset="1" stop-color="#dcc08c"/></linearGradient></defs>
+    <rect x="4" y="4" width="92" height="92" rx="${corner}" fill="${face}" stroke="${edge}" stroke-width="${width}"/>${n === 1 ? snout : DOTS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9.500" fill="${dots}"/>`).join('')}</svg>`)}`;
+};
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+
+/** Draws one moment. The size check calls this again and again. */
+window.show = (screen, look, count) => {
+  showTheme(look, spoof);
+  // [name, colour, icon, score, dice], in turn order. You are Sam.
+  const PEOPLE = [['Mia', 1, 2, 9, [5, 5, 2]], ['Sam', 0, 5, 7, [1, 5, 3]], ['Christopher', 5, 0, 6, [4, 2, 6]], ['Tom', 2, 6, 5, [5, 3, 6]], ['Ava', 3, 3, 3, [4, 2, 1]], ['Priya', 4, 7, 8, [2, 4, 6]], ['Leo', 6, 4, 6, [5, 3, 3]], ['Wwwwwwwwwwww', 7, 1, 4, [6, 4, 2]]].slice(0, count);
+  if (count > 6) PEOPLE.forEach((p, i) => p[4].splice(i === 4 ? 1 : 2, 1)); // two each
+  if (count < 5) PEOPLE.forEach((p, i) => p[4].push(i ? 4 : 2)); // four each
+  const players = PEOPLE.map(([name, colour, icon], i) => ({ id: `p${i}`, name, colour, icon, hex: COLOURS[colour][1] }));
+  const ids = players.map((p) => p.id), scores = Object.fromEntries(ids.map((id, i) => [id, PEOPLE[i][3]]));
+  const real = PEOPLE.flatMap((p) => p[4]).filter((d) => d === 5 || d === 1).length, all = PEOPLE.flatMap((p) => p[4]).length;
+  const bidder = count > 3 ? 3 : 0, caller = (bidder + 1) % count === 1 ? 2 : (bidder + 1) % count; // you're always watching the call
+  const first = Math.ceil(count / 2), size = real; // the call is about a bid that's exactly right
+  const said = (n) => html`<span class="bidding"><b>${n}</b><i>×</i>${die(5)}</span>`;
+  const mine = (label) => html`<div class="card mine"><h2>${label}</h2><div class="dice">${PEOPLE[1][4].map((d) => die(d))}</div></div>`;
+  const page = (colour, active, title, ...inside) => html`<main class="screen spoof liars ${colour} ${count > 5 ? 'crowded' : ''}">
+    ${gameBar('Round 3 of 6', null, () => {})}${whosIn({ order: ids, scores, players, me: 'p1', active })}${inside}</main>`;
+
+  const draw = {
+    watch: () => page('lilac', ['p2'], '', html`<div class="board">${heading('Christopher’s turn')}<p>You said</p>${said(first + 1)}<p class="hint">${all} dice in all. Pigs count as any number.</p></div>
+      ${mine('Your dice')}<div class="grow"></div>${coach('Higher, or “Liar!”', 'Christopher goes higher, or says you’re lying.')}`),
+    bid: () => page('green', ['p1'], '', html`<div class="board">${heading('Mia says')}${said(first)}
+        <div class="raises">${[[first, [6]], [first + 1, [2, 3, 4, 5, 6]]].map(([n, faces]) => html`<b>${n}<i>×</i></b>${[2, 3, 4, 5, 6].map((f) => (faces.includes(f)
+          ? html`<button aria-label="${WORDS[n]} ${f}s" aria-pressed=${n === first + 1 && f === 5 ? 'true' : 'false'}>${die(f)}</button>` : html`<span></span>`))}`)}</div><p class="hint">${all} dice in all. Pigs count as any number.</p></div>
+      ${mine('Your dice')}<div class="grow"></div>${clock(20000)}
+      <div class="actions pair"><button class="btn tall red">Liar!<small>Don’t believe it</small></button><button class="btn tall">Say ${WORDS[first + 1]} 5s<small>Go higher</small></button></div>`),
+    vote: () => page('lilac', ids.filter((_, i) => i !== bidder && i !== caller), '', html`<div class="board">${heading(`${PEOPLE[caller][0]} says “Liar!”`)}<p>${PEOPLE[bidder][0]} said</p>${said(size)}<p class="hint">${all} dice in all. Pigs count as any number.</p></div>
+      ${mine('Your dice')}<div class="grow"></div>${clock(8000)}
+      <div class="card readit"><h2>Who’s right?</h2><div class="sides">${[[bidder, 'It’s true'], [caller, 'It’s a lie']].map(([i, text], k) => html`<button aria-pressed=${k ? 'false' : 'true'}>${cup(players[i])}<span><b>${PEOPLE[i][0]}</b>${text}</span></button>`)}</div><p>Win 1 if you’re right.</p></div>`),
+    result: () => page('green', [], '', html`<div class="board" role="status">${heading(`${WORDS[real][0].toUpperCase()}${WORDS[real].slice(1)} 5s!`)}<ul class="hands">${players.map((p, i) => html`<li>${cup(p)}<div><b>${i === 1 ? 'You' : p.name}</b><div class="dice">${PEOPLE[i][4].map((d) => die(d, d === 5 || d === 1 ? 'hit' : 'miss'))}</div></div></li>`)}</ul></div>
+      ${coach(`${PEOPLE[bidder][0]} told the truth: +4`, `They said ${size}. You backed them: +1.`)}<div class="grow"></div><div class="actions"><button class="btn">On to round 4</button></div>`),
+  };
+  render(draw[screen](), document.getElementById('app'));
+  lightPage();
+};
+window.show(ask.get('screen') ?? 'bid', ask.get('look') ?? 'pop', Number(ask.get('players') ?? 5));
+document.fonts.ready.then(() => { document.body.dataset.ready = 'yes'; });
+</script>
+</body>
+</html>

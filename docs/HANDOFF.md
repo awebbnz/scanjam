@@ -87,7 +87,7 @@ Add a part to the kit when a second game needs it, not before. Still inside Hogw
 3. List it in `src/games/index.js`. The full contract is written there.
 4. Run `npm test`. `test/games.test.js` checks it automatically: every part exists, every group size and length works, junk from other phones is ignored, it can always be moved on, and it uses only shared parts.
 5. Add tests for its rules in `test/`, and one full game in `e2e/play.spec.js`.
-6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs, `scripts/simulate-one-more-round.mjs` for choices made in secret, `scripts/simulate-spoof.mjs` for guesses made in turn, `scripts/simulate-hot-to-trot.mjs` for prizes worked out from exact odds, and `scripts/simulate-types.mjs` for comparing game types.
+6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs, `scripts/simulate-one-more-round.mjs` for choices made in secret, `scripts/simulate-spoof.mjs` for guesses made in turn, `scripts/simulate-hot-to-trot.mjs` for prizes worked out from exact odds, `scripts/simulate-types.mjs` for comparing game types, and `scripts/simulate-liars-dice.mjs` for trying out rules before a game is built.
 7. Check its screens at 375x553, 390x664, 390x844 and 486x886 in every style it supports.
 
 **The sample game**, Lone Wolf, is a template and a test. It never reaches the live site. To see it, run `npm run dev` and add `?sample` to the address. It supports only Plain, to exercise a game that lacks the pub's style.
@@ -131,6 +131,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 3. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
 4. **Play Hot to Trot on real phones**, in a big group if possible. What to watch for is on [its page](games/hot-to-trot.md).
 5. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
+6. **Liar's Dice**: agree the six decisions on [its page](games/liars-dice.md), then build it.
 
 ### Reusing what's there
 
@@ -146,18 +147,18 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 | Secret picks against a clock, with the reveal once everyone's in | `src/games/one-more-round/rules.js` (`picks`, `visible`, `deadline`) | Closest Wins, Most Likely To |
 | Bets with a time limit | `src/games/hogwash/rules.js` (Pork Scratchings) | Liar's Dice |
 
-Dice haven't been drawn yet. Liar's Dice would need them in each style.
+Dice exist only as first drafts, in `docs/mockups/liars-dice-mockups.html`. Liar's Dice needs finished ones in each style.
 
 ## Games to consider
 
-Suggested on 27 December 2026, ranked by how well they fit: one decision per turn, secrets kept on each phone, and a big shared reveal. How fun they are is untested until people play. One More Round, Spoof and Hot to Trot are built. The rest are only ideas.
+Suggested on 27 December 2026, ranked by how well they fit: one decision per turn, secrets kept on each phone, and a big shared reveal. How fun they are is untested until people play. One More Round, Spoof and Hot to Trot are built, and Liar's Dice is designed. The rest are only ideas.
 
 | Game | How it works | What keeps everyone involved | Notes |
 |---|---|---|---|
 | **1. One More Round** (push your luck) | Everyone secretly picks: stay for one more, or go home with their coins | Everyone decides at once, so nobody waits | Built |
 | **2. Spoof** (traditional pub game) | Everyone hides 0 to 3 coins, then takes turns guessing the total. The exact or closest guess wins | Every guess gives away a clue. Rounds take about a minute | Built |
 | **3. Hot to Trot** | Back a pig, then watch the race one move at a time. Switch or double your bet at halfway | Everyone watches the same race | Built |
-| **4. Liar's Dice** (traditional) | Roll hidden dice, then take turns raising a bid such as "five 4s", or call the last player a liar | Anyone could be caught next. Players who are out can bet on who's lying | Keep it short, because people get knocked out |
+| **4. Liar's Dice** (traditional) | Roll hidden dice, then take turns to say how many there are of a number, going higher, or say "Liar!" | Everyone else picks who's right. Nobody is knocked out | [Designed](games/liars-dice.md), with mock-ups. Not built |
 | **5. Closest Wins** | Everyone guesses a number, such as "how many pubs are in the UK?", then bets on whose guess is closest | You can win without knowing the answer | Needs a good supply of checked questions. Wits & Wagers is a published game like this, so use our own name, wording and art |
 | **6. Most Likely To** | Everyone votes on which friend fits a prompt, and scores for matching the majority | It's about the people in the room | Suits friends better than strangers. Prompts need care |
 
