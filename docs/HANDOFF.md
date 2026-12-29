@@ -15,7 +15,7 @@ For anyone, or any new session, picking this up. Last updated 29 December 2026.
 - Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round**, **Spoof**, **Hot to Trot** and **Liar's Dice**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
 - **Liar's Dice** was published on 29 December 2026, before real people had played it. See [its page](games/liars-dice.md). It's the first game with a smaller group: 3 to 5 players.
 - **Too many people**: a game is greyed out when the pub holds more than it allows, with "For up to 5 players". Before, it started without the extras.
-- **Being designed**: [Higher / Lower](games/higher-lower.md). There's a mock-up to play, and choices for the owner.
+- **Being designed**: [Higher / Lower](games/higher-lower.md). The owner has agreed it, and it's being built on the branch `claude/higher-lower`.
 - **Also next**: play Hot to Trot, Spoof and One More Round on real phones (see [Next](#next)).
 - **New name**, 29 December 2026: ScanJam is now **Scan ’N Jam**. The web address and the project's name haven't changed. Pop art has a new home screen, with a pig that [moves with the phone, and gets covered in jam when tapped](THEMES.md#pop-art). The other five styles have the new name and keep their pig. Published before it had been tried on a real phone.
 - **New game types**, 29 December 2026: All at Once and Old School in [Spoof](games/spoof.md#game-types), Dirty Tricks and Share the Prize in [Hot to Trot](games/hot-to-trot.md#game-types). Not yet played by real people. Every game but Liar's Dice has at least three types.
@@ -167,7 +167,7 @@ Suggested on 27 December 2026, ranked by how well they fit: one decision per tur
 | **2. Spoof** (traditional pub game) | Everyone hides 0 to 3 coins, then takes turns guessing the total. The exact or closest guess wins | Every guess gives away a clue. Rounds take about a minute | Built |
 | **3. Hot to Trot** | Back a pig, then watch the race one move at a time. Switch or double your bet at halfway | Everyone watches the same race | Built |
 | **4. Liar's Dice** (traditional) | Roll hidden dice, then take turns to say how many there are of a number, going higher, or say "Liar!" | A right pick brings you back in once | [Built](games/liars-dice.md) for 3 to 5 players and about 20 to 25 minutes |
-| **5. Higher / Lower** (was Closest Wins) | Build a number from shared tiles to answer a question, then vote higher or lower on one item after another until most of the group is wrong | Everyone votes at once, and the run belongs to the group | [Mocked up](games/higher-lower.md), with a version to play. Not agreed or built. Needs a good supply of checked questions |
+| **5. Higher / Lower** (was Closest Wins) | Build a number from shared tiles to answer a question, then vote higher or lower on one item after another until most of the group is wrong | Everyone votes at once, and the run belongs to the group | [Mocked up](games/higher-lower.md), with a version to play. Being built |
 | **6. Most Likely To** | Everyone votes on which friend fits a prompt, and scores for matching the majority | It's about the people in the room | Suits friends better than strangers. Prompts need care |
 
 Avoid:

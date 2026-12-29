@@ -3,7 +3,7 @@ export const SIZES = [['hundred', 100], ['thousand', 1e3], ['million', 1e6], ['b
 export const MOST_TILES = 4;
 export const BUILD_MS = 30_000;
 export const voteMs = (step) => Math.max(4, 10 - step) * 1000; // step 0 is the first item after the question
-export const CLOSEST = [5, 3, 1]; // points for first, second and third
+export const CLOSEST = [10, 6, 3]; // points for first, second and third
 export const HOT = 5; // from this many in a row, a right vote is worth 2
 
 /** The tiles in the middle, as { tile: how many }. Numbers are drawn at random, so some are missing. Every size word

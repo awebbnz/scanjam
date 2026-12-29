@@ -126,7 +126,7 @@ function view() {
   if (g.phase === 'rules') {
     return html`<main class="screen white hilo"><div class="guide">${heading('Higher / Lower')}<p class="lead goal">Guess a number. Then keep the run going.</p>
       <ul class="how">
-        <li><b class="big">1</b><div><h2>Build a number</h2><p>Everyone gets the same question, and grabs tiles from the middle to make an answer. There aren’t enough of the good ones. Closest gets 5 points, then 3, then 1.</p></div></li>
+        <li><b class="big">1</b><div><h2>Build a number</h2><p>Everyone gets the same question, and grabs tiles from the middle to make an answer. There aren’t enough of the good ones. Closest gets 10 points, then 6, then 3.</p></div></li>
         <li><b class="big">2</b><div><h2>Higher or lower?</h2><p>Then something new: is its number higher or lower than the last one? Vote before the time runs out. It gets shorter each go. A right vote is 1 point, or 2 once you’re ${HOT} in a row.</p></div></li>
         <li><b class="big">3</b><div><h2>Keep it going</h2><p>The run ends when more than half of you get one wrong. Then it’s a new question. There are ${ROUNDS} rounds, and the last is worth double.</p></div></li>
       </ul>
