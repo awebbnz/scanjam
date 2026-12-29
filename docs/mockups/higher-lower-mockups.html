@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- Higher / Lower at any moment, drawn by the real game from src/games/higher-lower. Nothing here is on the live site.
+     To look: npm run dev, then /docs/mockups/higher-lower-mockups.html?screen=build&look=pop&players=5&long=no
+     screen: empty, build, missed, full, done, built, vote, voted, hot, right, wrong, ended, sweep, ready, level, watch, still, settled, late, latevote, over, card, guide.
+     look: pop, pub, cards, wall, neon, plain. players: 3 to 8. long=yes shows the longest names, questions and numbers.
+     To save the pictures and check every size: node docs/mockups/higher-lower-mockups.mjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Higher / Lower screens</title>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import '@fontsource/lilita-one/latin-400.css';
+import '@fontsource-variable/nunito/wght.css';
+import '@fontsource/bangers/latin-400.css';
+import '@fontsource/cinzel/latin-700.css';
+import '@fontsource/cinzel/latin-800.css';
+import '@fontsource/alegreya-sans/latin-700.css';
+import '@fontsource/abril-fatface/latin-400.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource/goudy-bookletter-1911/latin-400.css';
+import '@fontsource/eb-garamond/latin-600.css';
+import '@fontsource/tilt-neon/latin-400.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '/src/style.css';
+import '/src/pop.css';
+import '/src/pub.css';
+import '/src/cards.css';
+import '/src/wall.css';
+import '/src/neon.css';
+import '/src/plain.css';
+import { html, render } from 'lit-html';
+import { cover } from '/src/art/covers.js';
+import { SUBJECTS } from '/src/games/higher-lower/facts.js';
+import { higherLower as game } from '/src/games/higher-lower/index.js';
+import { act, createGame, skip, truth } from '/src/games/higher-lower/rules.js';
+import { COLOURS } from '/src/profile.js';
+import { showTheme, startThemes } from '/src/themes.js';
+import { lightPage } from '/src/ui/backdrop.js';
+import { hideSplash } from '/src/ui/splash.js';
+
+const ask = new URLSearchParams(location.search);
+startThemes();
+const longest = (list, of) => [...list].sort((a, b) => of(b).length - of(a).length)[0];
+const every = SUBJECTS.flatMap((s) => s.facts);
+const facts = (id) => SUBJECTS.find((s) => s.id === id).facts;
+const pick = (id, start) => facts(id).find((f) => f.item.toLowerCase().includes(start));
+
+/** Draws one moment. The size check calls this again and again, which is much quicker than loading the page. */
+window.show = (screen, look, count, long = false) => {
+  hideSplash();
+  showTheme(look, screen === 'card' ? undefined : game);
+  const app = document.getElementById('app');
+  if (screen === 'card') { render(html`<main class="screen yellow"><div class="games several"><button class="game" data-suit=${game.suit} data-letter="H" style="--card:${game.colour}">${cover(game)}<h2>${game.name}</h2><p>${game.blurb}</p><ul class="tags"><li>${game.min}–${game.max} players</li></ul></button></div></main>`, app); return lightPage(); }
+  if (screen === 'guide') { render(html`<main class="screen white">${game.guide('classic', game.settings('classic', 'medium', count))}</main>`, app); return lightPage(); }
+
+  const PEOPLE = [['Sam', 0, 5], ['Mia', 1, 2], ['Christopher', 5, 0], ['Tom', 2, 6], ['Ava', 3, 3], ['Jo', 4, 1], ['Priya', 6, 4], ['Leo', 7, 7]].slice(0, count);
+  const TILES = [['4', 'hundred'], ['3', '8', 'thousand'], ['2', '0', 'thousand'], ['1', 'million'], ['9', 'billion'], ['5', '6'], [], ['7', 'hundred', 'thousand', 'million']]; // the last is as big as it gets
+  const ids = PEOPLE.map((_, i) => `p${i}`), me = screen.startsWith('late') ? 'late' : 'p0';
+  const players = ids.map((id, i) => ({ id, name: long ? 'Wwwwwwwwwwww' : PEOPLE[i][0], colour: PEOPLE[i][1], icon: PEOPLE[i][2], hex: COLOURS[PEOPLE[i][1]][1] }));
+  const far = SUBJECTS[1], fast = SUBJECTS[3], use = long ? fast : far;
+  const moon = pick('far', 'the moon'), around = pick('far', 'once around'), sun = pick('far', 'the sun'), nile = pick('far', 'nile');
+  const wide = { item: longest(every, (f) => f.item).item, ask: longest(every, (f) => f.ask).ask, value: 107_000 }, probe = longest(fast.facts, (f) => f.item);
+  const items = long ? [wide, { ...wide, value: 692_000 }, { ...probe, value: 899_900_000 }, { ...wide, value: 692_000 }, probe] : [moon, around, sun, nile, moon];
+  const line = [...items, ...items, ...items].slice(0, 10).map(({ item, value }) => ({ item, value }));
+  let seed = 7; const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const start = createGame(ids, { mode: 'classic', length: 'medium', random });
+  const base = { ...start, subject: { name: use.name, unit: use.unit, more: use.more, less: use.less }, ask: items[0].ask, items: line, scores: Object.fromEntries(ids.map((id, i) => [id, [21, 24, 18, 12, 15, 9, 6, 27][i] * (long ? 4 : 1)])) };
+  const holding = (own) => ({ ...base, tiles: Object.fromEntries(ids.map((id, i) => [id, i ? TILES[i] : own])), tries: Object.fromEntries(ids.map((id) => [id, 4])) });
+  const right = ['4', 'hundred', 'thousand'], built = () => skip(holding(right));
+  const at = (step, more = {}) => ({ ...built(), ready: [], phase: 'vote', beat: 9, step, gained: {}, votes: {}, right: [], ...more });
+  const voted = (g, wrong = []) => ids.reduce((s, id) => { const yes = truth(g), no = yes === 'higher' ? 'lower' : 'higher'; return act(s, id, `vote:${wrong.includes(id) ? no : yes}`, g.beat); }, g);
+  const some = (g) => ids.slice(0, 3).reduce((s, id) => (id === 'p1' ? s : act(s, id, 'vote:higher', g.beat)), g);
+  const level = { level: ['p0', 'p1'], round: 4 };
+  const g = {
+    empty: () => holding([]), build: () => holding(['4', 'hundred']), missed: () => ({ ...holding(['4', 'hundred']), missed: { p0: { tile: 'thousand', n: 4 } } }), full: () => holding(long ? ['9', '9', '9', 'million'] : ['4', '0', '0', 'thousand']),
+    done: () => ({ ...holding(right), done: ['p0', 'p1'] }), late: () => holding([]), built, vote: () => at(0), voted: () => some(at(1)), hot: () => some(at(6, { round: long ? 4 : 2 })), latevote: () => at(1),
+    right: () => voted(at(1), ['p1']), wrong: () => voted(at(1), ['p0']), ended: () => voted(at(6), ids.slice(0, Math.floor(count / 2) + 1)), sweep: () => voted(at(8, { round: 4 })),
+    ready: () => { const r = voted(at(2), ids.slice(0, Math.floor(count / 2) + 1)); return act(r, 'p0', 'next', r.beat); },
+    level: () => at(0, level), watch: () => at(1, { ...level, level: ['p1', 'p2'] }), still: () => voted(at(1, level)), settled: () => voted(at(1, level), ['p1']),
+    over: () => ({ ...base, phase: 'over', winner: 'p1', best: 7 }),
+  }[screen]();
+  const draw = (state) => render(game.view({ state: game.visible(state, me), me, pub: 'The White Swan', players, isHost: true, act() {}, command() {}, openGuide() {}, redraw: () => draw(state) }), app);
+  draw(g);
+  hideSplash();
+  lightPage();
+};
+window.show(ask.get('screen') ?? 'build', ask.get('look') ?? 'pop', Number(ask.get('players') ?? 5), ask.get('long') === 'yes');
+document.fonts.ready.then(() => { document.body.dataset.ready = 'yes'; });
+</script>
+</body>
+</html>

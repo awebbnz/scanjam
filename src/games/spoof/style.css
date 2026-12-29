@@ -1,11 +1,7 @@
 /* Spoof's layout. Each style's own stylesheet adds its look. */
 .hider { display: block; overflow: visible; } .hide > .hider { width: min(190px, 25vh); align-self: center; } .pigs.solo .hider { width: min(170px, 20vh); }
 .spoof .board { gap: 10px; } .spoof .board h1 { font-size: 27px; }
-.numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.numbers > * { width: calc((100% - 30px) / 6); height: 48px; border-radius: 12px; background: #fff; color: #2a1230; font: 23px/1 var(--display); padding: 0; display: flex; align-items: center; justify-content: center; gap: 3px; }
 .numbers .said { background: var(--who); font-size: 19px; } .numbers .said svg { width: 17px; height: 17px; } .numbers .said small { font: 15px/1 var(--display); }
-.numbers .cant { background: #ffffff2e; color: #ffffffa6; text-decoration: line-through; }
-.numbers [aria-pressed=true] { background: var(--yellow); outline: 4px solid #fff; outline-offset: 1px; }
 .numbers.look > * { height: 38px; } /* nothing to press, so it can be shorter */
 
 .hides { display: grid; grid-template-columns: repeat(var(--many, 4), minmax(0, 1fr)); gap: 10px; }
@@ -29,7 +25,7 @@
 .reads [aria-pressed=true] { background: #2a1230; color: #fff; }
 
 .twocups { display: flex; justify-content: center; } .twocups .hider { width: 56px; }
-.how .hider { width: 58px; } [data-look] .how .numbers > * { width: 52px; flex: none; background-color: #ffd13b; } [data-look=plain] .how .numbers > * { background-color: #2a1230; }
+.how .hider { width: 58px; }
 
 @media (max-height: 700px) {
   .screen.spoof.hide > .hider { width: 21vh; } .screen.spoof .numbers:has(> :nth-child(19)) { row-gap: 4px; } .crowded .cups .hider { width: 50px; }

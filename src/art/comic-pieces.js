@@ -1,4 +1,5 @@
 // The pop art coins, tip jar, cups, players and game covers. Same boxes as the varnished ones in pieces.js.
+import { arrows } from './arrows.js';
 import { INK, inked, RED, YELLOW } from './comic.js';
 import { comicPig } from './comic-pigs.js';
 import { twoDice } from './dice.js';
@@ -56,6 +57,7 @@ const COVERS = {
   hogwash: () => comicPig('feet', 'pink', ''),
   'hot-to-trot': () => raceCover(),
   'liars-dice': twoDice,
+  'higher-lower': arrows,
   'one-more-round': () => cover(inked([
     [path('M58 30H142L131 130H69Z', '#bfeeff'), '', null],
     [path('M61 48H139L130 126H70Z', '#ffb400'), path('M72 62L77 114H85L81 62Z', '#fff'), 'comic-amber'],

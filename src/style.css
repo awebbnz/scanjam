@@ -125,6 +125,11 @@ legend { padding: 0 0 10px; }
 .waiting { opacity: .55; }
 .pigs.touching .pig { margin: 0 -22px; } .pigs.touching .pig + .pig { transform: rotate(-14deg) translateY(-12%); }
 .coach { display: flex; flex-direction: column; gap: 4px; } .coach h2 { font-size: 20px; } .coach p { font-size: 17px; }
+.numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.numbers > * { width: calc((100% - 30px) / 6); height: 48px; border-radius: 12px; background: #fff; color: #2a1230; font: 23px/1 var(--display); padding: 0; display: flex; align-items: center; justify-content: center; gap: 3px; }
+.numbers .cant { background: #ffffff2e; color: #ffffffa6; text-decoration: line-through; }
+.numbers [aria-pressed=true] { background: var(--yellow); outline: 4px solid #fff; outline-offset: 1px; }
+[data-look] .how .numbers > * { width: 52px; flex: none; background-color: #ffd13b; } [data-look=plain] .how .numbers > * { background-color: #2a1230; }
 .toss legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .toss p { font-size: 16px; padding-top: 6px; text-align: center; }
 .options { display: flex; justify-content: center; align-items: center; gap: 4px; font-size: 16px; }

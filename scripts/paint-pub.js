@@ -1,5 +1,6 @@
 // Paints the walnut, leather, brass, medals and pigs of the pub board game style, one dot at a time.
 // It runs in a browser page opened by scripts/textures.mjs, which saves each one as an image, so phones never do.
+import { DOWN, UP } from '/src/art/arrow-shape.js';
 import { PAIR } from '/src/art/dice-shape.js';
 
 const PIG = {
@@ -68,6 +69,7 @@ const SHAPES = {
   racer: { body: [mirror(PIG.body), mirror(PIG.ear), CLOTH], tail: mirror(PIG.tail), cut: [mirror(PIG.lines), CLOTH, 'M84 60L98 50V98M84 98H112'], eye: [200 - PIG.eye[0], PIG.eye[1]], at: [100, 74] },
   pint: { body: [PINT.beer, PINT.glass, PINT.foam], cut: [PINT.lines, 'M66 36C72 30 78 34 78 38M98 30C104 24 112 28 112 34M124 38C130 32 138 36 136 40', 'M62 52C80 58 120 58 138 52'], at: [100, 72] },
   dice: { body: PAIR.map((d) => d.body), cut: [PAIR[0].ears, PAIR[0].head, PAIR[0].muzzle, ...PAIR[0].eyes, ...PAIR[0].nostrils], holes: PAIR[1].pips, at: [104, 72] },
+  arrows: { body: [DOWN.body, UP.body], cut: [UP.ears, UP.head, UP.muzzle, ...UP.eyes, ...UP.nostrils], at: [101, 68] },
   cup: { body: [CUP.body, CUP.rim], coins: CUP.coins, cut: ['M68 72H132M78 14 72 66'], at: [106, 66], move: [-8, 16] },
 };
 /** A struck brass medal with the picture standing out from it, or none. words go round the rim. */

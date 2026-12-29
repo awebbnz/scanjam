@@ -79,6 +79,9 @@
   /* Liar's Dice */
   .sides button { background: var(--tile); border-radius: 16px; }
 
+  /* Higher / Lower */
+  .hilo .hilo-pool .word { font-size: 16px; }
+
   /* Hot to Trot */
   .pigrace { --turf: #2f7a58; --rail: 0; --mark: var(--ink); }
 

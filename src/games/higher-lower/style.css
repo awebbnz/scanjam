@@ -1,0 +1,31 @@
+/* Higher / Lower's layout. Each style's own stylesheet adds its look. The tiles are the shared .numbers, five to a row. */
+.hilo .board h1 { font-size: 25px; text-wrap: balance; } .hilo .actions .btn:disabled { opacity: .75; }
+.hilo-arrows { width: 134px; overflow: visible; } .pigs.solo .hilo-arrows { width: min(230px, 34vh); }
+
+/* The middle, and your answer */
+.hilo-middle { padding: 13px 13px 7px; } .hilo-middle .hint { padding-top: 5px; text-align: center; }
+[data-look] .hilo .hilo-pool { gap: 9px 8px; } [data-look] .hilo .hilo-pool > * { width: calc((100% - 32px) / 5); height: 48px; position: relative; } [data-look] .hilo .hilo-words { margin-top: 9px; gap: 6px; } [data-look] .hilo .hilo-pool .word { width: calc((100% - 18px) / 4); font-size: 17px; }
+.hilo-pool small { position: absolute; right: -6px; top: -8px; z-index: 2; padding: 3px 5px; border-radius: 99px; background: #2a1230; color: #fff; font: 800 15px/1 Nunito Variable, sans-serif; text-shadow: none; }
+[data-look] .hilo .hilo-pool .cant { opacity: .5; }
+.hilo-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; } .hilo-slots > * { height: 54px; border-radius: 10px; display: grid; place-items: center; min-width: 0; padding: 0; } .hilo-slots span { border: 2.5px dashed currentColor; opacity: .4; }
+.hilo-slots button { background: #fffdf5; color: #2a1230; border: 2.5px solid #2a1230; font: 28px/1 var(--display); } .hilo-slots .word { font-size: 16px; } .hilo-slots .soon { opacity: .55; }
+.hilo-makes { font-size: 17px; min-height: 27px; } .hilo-makes b { font: 23px/1.1 var(--display); }
+
+/* Everyone's answers */
+.hilo-guesses { display: grid; gap: 5px; width: 100%; } .hilo-guesses li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 34px; gap: 7px; align-items: center; min-height: 36px; text-align: left; font-size: 16px; padding: 2px 7px; border-radius: 8px; }
+.hilo-guesses b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 17px/1.2 var(--display); } .hilo-guesses li > span { text-align: right; white-space: nowrap; font-size: 16px; } .hilo-guesses em { font: 21px/1 var(--display); text-align: right; } .hilo-guesses .me { background: #8882; box-shadow: inset 0 0 0 1.5px currentColor; }
+
+/* Higher or lower */
+.hilo-duel { gap: 9px; } .hilo-streak { font-weight: 800; align-self: center; padding: 3px 13px; border-radius: 99px; background: #0002; } .hilo-streak.hot { background: #c9182a; color: #fff; }
+.hilo-was { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 10px; background: #0000001c; text-align: left; font-size: 17px; line-height: 1.2; } .hilo-was b { font: 23px/1.1 var(--display); white-space: nowrap; }
+.hilo-now { display: grid; gap: 4px; justify-items: center; padding: 6px 0; } .hilo-now .answer { font: 46px/1 var(--display); } .hilo .hilo-now h1 { font-size: 29px; } .hilo-now small { font-size: 16px; }
+.hilo-votes .btn i { font-style: normal; font-size: .8em; margin-right: 6px; } .hilo-votes .faded { opacity: .35; }
+.hilo-mark { font: 27px/1 var(--display); text-align: center; white-space: nowrap; }
+
+@media (max-height: 700px) { .hilo .board h1 { font-size: 22px; } .hilo-now .answer { font-size: 38px; } .hilo-guesses li { min-height: 31px; } .hilo-many .hilo-guesses { gap: 1px; } }
+@media (max-height: 600px) {
+  [data-look] .hilo .hilo-pool { gap: 5px; } [data-look] .hilo .hilo-words { margin-top: 5px; } [data-look] .hilo .hilo-pool > * { height: 44px; } .hilo-slots > * { height: 44px; } .hilo-middle { padding: 7px 10px 3px; } .hilo-middle .hint { padding-top: 2px; }
+  .hilo .board h1 { font-size: 20px; } .hilo-was { padding: 4px 10px; } .hilo-duel { gap: 5px; } .hilo-now { gap: 0; padding: 0; } .hilo-now .answer { font-size: 32px; } .hilo-streak { padding: 1px 12px; } .hilo-guesses { gap: 1px; } .hilo-guesses li { min-height: 27px; padding-block: 0; }
+  .hilo:has(.coach) .hilo-middle .hint { display: none; }
+  .hilo:has(.coach):is(:has(.actions), :has([role=status])) :is(.hilo-now, .whosin) small { display: none; }
+}

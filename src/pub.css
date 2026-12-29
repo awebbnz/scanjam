@@ -132,6 +132,9 @@
   .lots .mine { gap: 8px; } .lots .mine h2 { font-size: 15px; } .lots .mine .dice { gap: 3px; } .lots .mine .die { width: 28px; }
   .raises [aria-pressed=true] { background: #3a1a0a; border-color: #f6e7bf; } .sides button { background: var(--key); box-shadow: var(--key-edge); color: #2b1804; border-radius: 5px; } .hands b { font: 700 18px/1.1 'Alegreya Sans', sans-serif; } .hands .miss { opacity: .3; }
 
+  /* Higher / Lower: the size words are too wide for the brass lettering */
+  .hilo .hilo-pool .word, .hilo-slots .word { font: 700 17px/1 'Alegreya Sans', sans-serif; } .hilo-slots button { border-color: #3b2407; border-radius: 5px; } .hilo-was { background: #0004; }
+
   /* Hot to Trot */
   .pigrace { --turf: linear-gradient(#2f6b45, #20502f); --rail: 2px solid #d9b05e; --mark: #ffe08a; } .pigrace .backers .pawn { width: auto; height: 24px; }
   .pigrace .actions.pair:has(:nth-child(3)) .btn { font-size: 17px; }

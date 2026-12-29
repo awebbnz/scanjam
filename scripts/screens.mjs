@@ -8,6 +8,7 @@
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { createServer } from 'vite';
+import * as hilo from '../src/games/higher-lower/rules.js';
 import * as hog from '../src/games/hogwash/rules.js';
 import * as liars from '../src/games/liars-dice/rules.js';
 import * as omr from '../src/games/one-more-round/rules.js';
@@ -44,6 +45,11 @@ const bluff = play('liars-dice', liars, 'classic'), bluffLong = play('liars-dice
 /** Partway through: Ava is out, and Mia said something. */
 const HANDS = { dice: { p1: [1, 5], p2: [2, 5, 5], p3: [2, 4, 6], p4: [5], p5: [] }, hand: scores(2, 3, 3, 1, 0), total: 9, round: 9 };
 const doubted = (count, dice = HANDS) => (g) => liars.act({ ...g, ...dice, turn: 'p3', said: { id: 'p2', count, face: 5, late: false } }, 'p3', 'liar', g.beat);
+const guess = play('higher-lower', hilo, 'classic');
+/** Some tiles each, then as far as a vote, with the votes of whoever is named. */
+const HELD = [['4', 'hundred'], ['3', '8', 'thousand'], ['2', 'million'], [], ['9', 'billion'], ['7'], ['5', '6'], ['1', 'thousand']];
+const held = (g) => ({ ...g, tiles: Object.fromEntries(g.order.map((id, i) => [id, HELD[i]])), scores: Object.fromEntries(g.order.map((id, i) => [id, [21, 24, 18, 17, 15, 104, 9, 0][i]])) });
+const votes = (step, right, more = {}) => (g) => { const v = { ...hilo.skip(hilo.skip(held(g))), step, ...more }, up = hilo.truth(v); return { ...v, votes: Object.fromEntries(g.order.slice(1).map((id) => [id, right.includes(id) ? up : 'late'])) }; };
 const races = play('hot-to-trot', pigRace, 'classic');
 /** A race as far as its halfway stop, its finish or an extra race, with everyone on a pig in turn. */
 const raced = (steps, players = FIVE, more = {}) => (g) => {
@@ -65,7 +71,7 @@ const SCREENS = {
   lobby: room('lobby'), 'lobby-guest': { ...room('lobby'), guest: true }, 'lobby-two': room('lobby', { players: FIVE.slice(0, 2) }), 'lobby-eight': room('lobby', { players: EIGHT, pub: LONG_PUB }),
   styles: { ...room('lobby'), click: ['Style'] }, games: room('pick'), 'games-guest': { ...room('pick'), guest: true },
   'modes-hogwash': room('modes', { game: 'hogwash' }), 'modes-round': room('modes', { game: 'one-more-round' }), 'modes-spoof': room('modes', { game: 'spoof' }), 'modes-pigs': room('modes', { game: 'hot-to-trot' }),
-  'rules-hogwash': room('rules', { game: 'hogwash', mode: 'scratchings' }), 'rules-round': room('rules', { game: 'one-more-round', mode: 'sneak' }), 'rules-pigs': room('rules', { game: 'hot-to-trot', mode: 'classic' }), 'rules-spoof': room('rules', { game: 'spoof', mode: 'classic' }), 'rules-dice': room('rules', { game: 'liars-dice', mode: 'classic' }), 'rules-dice-eight': room('rules', { game: 'liars-dice', mode: 'classic' }, EIGHT),
+  'rules-hogwash': room('rules', { game: 'hogwash', mode: 'scratchings' }), 'rules-round': room('rules', { game: 'one-more-round', mode: 'sneak' }), 'rules-pigs': room('rules', { game: 'hot-to-trot', mode: 'classic' }), 'rules-spoof': room('rules', { game: 'spoof', mode: 'classic' }), 'rules-dice': room('rules', { game: 'liars-dice', mode: 'classic' }), 'rules-hilo': room('rules', { game: 'higher-lower', mode: 'classic' }), 'rules-dice-eight': room('rules', { game: 'liars-dice', mode: 'classic' }, EIGHT),
 
   'spoof-hide': cups({ round: 3, scores: FIVE_SCORES }), 'spoof-hidden': cups({ round: 3, scores: FIVE_SCORES, coins: scores(2, 1, null, null, 3) }),
   'spoof-guess': { ...cups((g) => ({ ...total(FIVE)(g), phase: 'guessing', line: ['p2', 'p1', 'p3', 'p4', 'p5'], turn: 1, target: 'p2', guesses: { p2: 10 } })), click: ['8'] },
@@ -81,6 +87,11 @@ const SCREENS = {
   'dice-wait': bluff({ ...HANDS, turn: 'p2', said: { id: 'p1', count: 3, face: 4, late: false } }), 'dice-out': bluff({ ...HANDS, dice: { ...HANDS.dice, p1: [] }, hand: scores(0, 3, 3, 1, 1), turn: 'p2' }), 'dice-seen': bluff({ ...HANDS, dice: { ...HANDS.dice, p1: [] }, hand: scores(0, 3, 3, 1, 1), back: ['p1'], turn: 'p2' }),
   'dice-back': bluff((g) => doubted(3, { ...HANDS, dice: { ...HANDS.dice, p1: [], p5: [1, 5] }, hand: scores(0, 3, 3, 1, 2) })(g)), 'dice-true': bluff((g) => liars.skip(doubted(5)(g))), 'dice-lie': bluff((g) => liars.act(doubted(6)(g), 'p5', 'pick:lie', g.beat + 1)),
   'dice-over': bluff({ phase: 'over', winner: 'p2', scores: scores(17, 17, 13, 9, 6) }), 'dice-guide': { ...bluff({ turn: 'p1' }), click: ['How scoring works'] },
+
+  'hilo-build': guess(held), 'hilo-build-eight': guess(held, EIGHT), 'hilo-missed': guess((g) => ({ ...held(g), missed: { p1: { tile: 'thousand', n: 3 } } })), 'hilo-done': guess((g) => ({ ...held(g), done: ['p1', 'p2'] })),
+  'hilo-built': guess((g) => hilo.skip(held(g))), 'hilo-built-eight': guess((g) => hilo.skip(held(g)), EIGHT), 'hilo-vote': guess(votes(1, ['p2'])), 'hilo-vote-eight': guess(votes(6, ['p2'], { round: 4 }), EIGHT),
+  'hilo-seen': guess((g) => hilo.skip(votes(1, ['p2', 'p3', 'p4'])(g))), 'hilo-ended': guess((g) => hilo.skip(votes(6, ['p2'])(g))), 'hilo-ended-eight': guess((g) => hilo.skip(votes(6, ['p2'], { round: 4 })(g)), EIGHT), 'hilo-level': guess(votes(1, [], { level: ['p2', 'p3'] })),
+  'hilo-over': guess({ phase: 'over', winner: 'p2', best: 7, scores: FIVE_SCORES }), 'hilo-over-eight': guess({ phase: 'over', winner: 'p6', best: 9, scores: EIGHT_SCORES }, EIGHT, { pub: LONG_PUB }), 'hilo-guide': { ...guess(held), click: ['How scoring works'] },
 
   'pigs-back': races({ race: 3, scores: FIVE_SCORES }), 'pigs-back-eight': races({ race: 7, scores: EIGHT_SCORES }, EIGHT), 'pigs-backed': races({ race: 3, scores: FIVE_SCORES, picks: picks(1, 2, null, null, 0) }),
   'pigs-half': races(raced(1)), 'pigs-half-eight': races(raced(1, EIGHT), EIGHT), 'pigs-half-free': races(raced(1, FIVE, { free: ['p1'] })), 'pigs-switch': { ...races(raced(1)), click: ['Switch Pay 3 New pig'] },

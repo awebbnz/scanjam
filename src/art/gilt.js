@@ -5,6 +5,7 @@ import coverHogwash from './wallpapers/cover-hogwash.webp';
 import coverRound from './wallpapers/cover-one-more-round.webp';
 import coverRacing from './wallpapers/cover-hot-to-trot.webp';
 import coverSpoof from './wallpapers/cover-spoof.webp';
+import coverArrows from './wallpapers/cover-higher-lower.webp';
 import coverDice from './wallpapers/cover-liars-dice.webp';
 import pieceSheet from './wallpapers/pieces.webp';
 import pigSheet from './wallpapers/pigs.webp';
@@ -12,15 +13,17 @@ import portraitHogwash from './wallpapers/portrait-hogwash.webp';
 import portraitRound from './wallpapers/portrait-one-more-round.webp';
 import portraitRacing from './wallpapers/portrait-hot-to-trot.webp';
 import portraitSpoof from './wallpapers/portrait-spoof.webp';
+import portraitArrows from './wallpapers/portrait-higher-lower.webp';
 import portraitDice from './wallpapers/portrait-liars-dice.webp';
 import stripRacing from './wallpapers/strip-clover.webp';
 import stripHogwash from './wallpapers/strip-oak.webp';
 import stripRound from './wallpapers/strip-hops.webp';
 import stripSpoof from './wallpapers/strip-honesty.webp';
+import stripArrows from './wallpapers/strip-wisteria.webp';
 import stripDice from './wallpapers/strip-foxglove.webp';
 
 // ---- paintings ----
-const PAINTINGS = { hogwash: [coverHogwash, portraitHogwash, stripHogwash], 'one-more-round': [coverRound, portraitRound, stripRound], spoof: [coverSpoof, portraitSpoof, stripSpoof], 'hot-to-trot': [coverRacing, portraitRacing, stripRacing], 'liars-dice': [coverDice, portraitDice, stripDice] };
+const PAINTINGS = { hogwash: [coverHogwash, portraitHogwash, stripHogwash], 'one-more-round': [coverRound, portraitRound, stripRound], spoof: [coverSpoof, portraitSpoof, stripSpoof], 'hot-to-trot': [coverRacing, portraitRacing, stripRacing], 'liars-dice': [coverDice, portraitDice, stripDice], 'higher-lower': [coverArrows, portraitArrows, stripArrows] };
 /** A game's painting in a round frame. */
 export const roundel = (game) => `<img class="roundel" src="${PAINTINGS[game][0]}" alt="">`;
 /** The same on a strip of the game's own wallpaper, for its card in the list. */

@@ -528,6 +528,106 @@ test('Liar’s Dice shows the dice one person at a time, keeps them secret until
   for (const p of all) expect(p.errors).toEqual([]);
 });
 
+async function startHigher(host, style = 'Pop art') {
+  if (style !== 'Pop art') {
+    await host.getByRole('button', { name: 'Style' }).click();
+    await host.getByRole('radio', { name: style }).click();
+    await host.getByRole('button', { name: 'Done' }).click();
+  }
+  await host.getByRole('button', { name: 'Choose a game' }).click();
+  await host.getByRole('button', { name: 'Choose Higher / Lower' }).click(); // it has one type, so the rules are next
+  await expect(host.getByRole('heading', { name: 'Making a number' })).toBeVisible();
+  await host.getByRole('button', { name: 'Start the game' }).click();
+}
+
+for (const style of ['Pop art', 'Pub board game', 'Deck of cards', 'Wallpaper', 'Neon', 'Plain']) test(`three phones play a whole game of Higher / Lower in ${style}`, async ({ browser }) => {
+  test.setTimeout(120_000);
+  const all = await Promise.all([phone(browser), phone(browser, { viewport: { width: 375, height: 553 } }), phone(browser)]);
+  const [host, mia, tom] = all;
+  const link = await openRoom(host);
+  await join(mia, link, 'Mia');
+  await join(tom, link, 'Tom');
+  await host.getByRole('button', { name: 'Shorter' }).click();
+  await startHigher(host, style);
+  await expect(mia.locator('.hilo-pool button')).toHaveCount(14);
+  const over = host.getByRole('button', { name: 'Play again' }), tap = (button) => button.click({ timeout: 1000 }).catch(() => {});
+  const deadline = Date.now() + 100_000;
+  while (!(await over.isVisible()) && Date.now() < deadline) {
+    for (const p of all) {
+      const next = p.getByRole('button', { name: /^(Now, higher|On to|Settle|See who won)/ }), done = p.getByRole('button', { name: 'That’s my answer' }), empty = p.getByRole('button', { name: 'Grab some tiles' }), higher = p.locator('.hilo-votes .btn').first();
+      if (await next.isVisible()) await tap(next);
+      else if (await done.isVisible()) await tap(done);
+      else if (await empty.isVisible()) await tap(p.locator('.hilo-pool button:enabled').first());
+      else if (await higher.isVisible() && (await higher.getAttribute('aria-pressed', { timeout: 1000 }).catch(() => 'true')) === 'false') await tap(p === tom ? p.locator('.hilo-votes .btn').last() : higher);
+      expect(await noSideScroll(p)).toBe(true);
+    }
+  }
+  for (const p of all) await expect(p.getByText(/wins?!/).first()).toBeVisible();
+  const scores = await Promise.all(all.map((p) => p.locator('.ranks').innerText()));
+  expect(new Set(scores).size).toBe(1);
+  for (const p of all) expect(p.errors).toEqual([]);
+});
+
+test('two phones going for the last tile in Higher / Lower: one gets it, and the other is told', async ({ browser }) => {
+  const all = await Promise.all([phone(browser), phone(browser), phone(browser)]);
+  const [host, mia, tom] = all;
+  const link = await openRoom(host);
+  await join(mia, link, 'Mia');
+  await join(tom, link, 'Tom');
+  await startHigher(host);
+  // With three people there are two of each size word. The host takes one, so there's one left.
+  const word = (p) => p.locator('.hilo-pool').getByRole('button', { name: /^million/ }), mine = (p) => p.locator('.hilo-slots button:not(.soon)');
+  await word(host).click();
+  for (const p of [mia, tom]) await expect(word(p)).toHaveAccessibleName('million, 1 left');
+  await expect(mia.locator('.hilo-slots button')).toHaveCount(0); // nobody sees what anyone else has
+  await Promise.all([mia, tom].map((p) => word(p).dispatchEvent('click')));
+  await expect(async () => expect(await mine(mia).count() + await mine(tom).count()).toBe(1)).toPass();
+  const [won, lost] = (await mine(mia).count()) ? [mia, tom] : [tom, mia];
+  await expect(lost.getByText('Someone got that one first.')).toBeVisible();
+  await expect(lost.locator('.hilo-slots button')).toHaveCount(0);
+  await expect(won.getByText('First tap gets it.', { exact: true })).toBeVisible();
+  for (const p of all) await expect(word(p)).toBeDisabled();
+
+  // Put back, it's there for anyone.
+  await won.getByRole('button', { name: 'Put back million' }).click();
+  await word(lost).click();
+  await expect(mine(lost)).toHaveText('million');
+  await expect(lost.getByText('First tap gets it.', { exact: true })).toBeVisible();
+  for (const p of all) expect(p.errors).toEqual([]);
+});
+
+test('Higher / Lower keeps answers and votes secret, survives a reload, and lets in latecomers next time', async ({ browser }) => {
+  const all = await Promise.all([phone(browser), phone(browser), phone(browser)]);
+  const [host, mia, tom] = all;
+  const link = await openRoom(host);
+  await join(mia, link, 'Mia');
+  await join(tom, link, 'Tom');
+  await startHigher(host);
+  await mia.locator('.hilo-pool').getByRole('button', { name: /^thousand/ }).click();
+  await expect(mia.locator('.hilo-slots button:not(.soon)')).toHaveText('thousand');
+  await mia.reload();
+  await expect(mia.locator('.hilo-slots button')).toHaveText('thousand');
+  await mia.locator('.hilo-pool').getByRole('button', { name: /^hundred/ }).click(); // taps still count after a reload
+  await expect(mia.locator('.hilo-slots button:not(.soon)')).toHaveText(['hundred', 'thousand']);
+  for (const p of [host, tom]) await p.locator('.hilo-pool button:enabled').first().click();
+  for (const p of all) await p.getByRole('button', { name: 'That’s my answer' }).click();
+  await expect(host.locator('.hilo-guesses li')).toHaveCount(3);
+  await expect(host.locator('.hilo-guesses')).toContainText('100,000');
+  for (const p of all) await p.getByRole('button', { name: 'Now, higher or lower?' }).click();
+
+  await expect(mia.locator('.hilo-now .answer')).toHaveText('?');
+  await mia.getByRole('button', { name: /Higher/ }).click();
+  await expect(host.locator('.whosin small')).toHaveText(['…', 'In', '…']); // that they've voted, not which way
+  await host.reload();
+  await expect(host.locator('.hilo-now .answer')).toBeVisible({ timeout: 20_000 });
+  const late = await phone(browser);
+  await late.goto(link);
+  await late.getByLabel('Your name').fill('Zed');
+  await late.getByRole('button', { name: 'Go in' }).click();
+  await expect(late.getByText(/You’re in the next game|Waiting|got it/).first()).toBeVisible({ timeout: 20_000 });
+  for (const p of [...all, late]) expect(p.errors).toEqual([]);
+});
+
 test('a game for up to five can’t start with six, and says so', async ({ browser }) => {
   const all = await Promise.all(Array.from({ length: 6 }, () => phone(browser)));
   const [host, ...guests] = all, link = await openRoom(host);

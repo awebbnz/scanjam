@@ -18,7 +18,7 @@
 [data-look=neon] .lilac { --glow: #7d8cff; --second: #ff3f8e; --top: #4a55b0; }
 [data-look=neon] .tomato { --glow: #ff3030; --second: #dfe9ff; --top: #c02a2a; }
 [data-look=neon] .pink { --glow: #ffa51f; --second: #ff3f6e; --top: var(--sign); }
-[data-look=neon][data-game=one-more-round] { --sign: #35d6ff; } [data-look=neon][data-game=spoof] { --sign: #3dffb0; } [data-look=neon][data-game=hot-to-trot] { --sign: #ffc23d; } [data-look=neon][data-game=liars-dice] { --sign: #a98bff; }
+[data-look=neon][data-game=one-more-round] { --sign: #35d6ff; } [data-look=neon][data-game=spoof] { --sign: #3dffb0; } [data-look=neon][data-game=hot-to-trot] { --sign: #ffc23d; } [data-look=neon][data-game=liars-dice] { --sign: #a98bff; } [data-look=neon][data-game=higher-lower] { --sign: #c8f53a; }
 
 /* Set again wherever the light changes, because a variable made of others is worked out where it's written */
 [data-look=neon] :is(.screen, .sign, .mat, .splash) {
@@ -162,6 +162,9 @@
   /* Liar's Dice */
   .liars :is(.mine, .seen) { background: #0a0d10; color: #e9f1f5; border-radius: 8px; box-shadow: 0 0 0 1.5px #3b474f; } .raises [aria-pressed=true] { background: color-mix(in srgb, var(--glow) 40%, #0a0d10); border-color: #fff; }
   .sides button { background: var(--key); color: #fff; border-radius: 6px; box-shadow: var(--key-edge); font-size: 17px; } .hands .miss { opacity: .25; }
+
+  /* Higher / Lower */
+  .hilo-middle { background: #0a0d10; color: #e9f1f5; border-radius: 8px; box-shadow: 0 0 0 1.5px #3b474f; } .hilo .hilo-pool .word, .hilo-slots .word { font-size: 15px; } .hilo-slots button { background: color-mix(in srgb, var(--glow) 40%, #0a0d10); color: #fff; border-color: #fff; border-radius: 6px; } .hilo-was { background: #ffffff14; }
 
   /* Hot to Trot */
   .pigrace { --turf: #0c1417; --rail: 2px solid #3dffb0; --mark: #ffc23d; } .pigrace .backers .lamp { width: 22px; height: 22px; } .run .hop, .place { background: #0a0d10; color: #ffc23d; box-shadow: 0 0 0 2px #ffc23d; }

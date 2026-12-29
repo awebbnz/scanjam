@@ -1,6 +1,7 @@
 // Paints the wallpapers, pictures, pigs, card pictures and gilt pieces of the wallpaper style, stroke by stroke.
 // It runs in a browser page opened by scripts/wallpapers.mjs, which saves each one as an image, so phones never do.
 // All of it is our own. Nothing is traced or copied from another wallpaper.
+import { DOWN, UP } from '/src/art/arrow-shape.js';
 import { PAIR } from '/src/art/dice-shape.js';
 import { flatPicture, flatTrophy } from '/src/art/flat.js';
 
@@ -132,6 +133,33 @@ function paintDice(c, r, x, y, s) {
   }
   c.restore();
 }
+/** Two painted wooden arrows with gilt edges: up, with its pig, and down. */
+function paintArrows(c, r, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s); c.translate(-101, -70); c.lineJoin = c.lineCap = 'round';
+  const line = (d, colour, width) => { c.strokeStyle = colour; c.lineWidth = width; c.stroke(new Path2D(d)); };
+  for (const [d, box, base, colours] of [[DOWN, [108, 40, 86, 86], '#a8432f', ['#d9826a', '#bf5a42', '#a8432f', '#7f2c22']], [UP, [6, 4, 130, 130], '#4d7a5c', ['#a9cba4', '#7ba884', '#5a8a69', '#3f6a50', '#2e5140']]]) {
+    c.save(); c.translate(4, 6); c.globalAlpha = 0.4; c.fillStyle = '#120a04'; c.fill(new Path2D(d.body)); c.restore();
+    paint(c, r, d.body, box, base, colours, (u, v) => 1.5 + (u - v) * 0.3, 10, 230, 0.45); line(d.body, '#6e5122', 5); line(d.body, '#d9b565', 2.6);
+  }
+  paint(c, r, `${UP.ears}Z`, [40, 38, 60, 40], '#cf8a80', ['#f0c0b0', '#cf8a80', '#a9625f'], 1.2, 6, 30, 0.5); line(UP.ears, '#6b3434', 2.4);
+  paint(c, r, UP.head, [44, 52, 58, 58], '#e2a698', ['#fbe0cd', '#f5cab6', '#e9ae9c', '#d08a7e', '#b0685f'], 0.6, 8, 110, 0.5); line(UP.head, '#6b3434', 2.4);
+  paint(c, r, UP.muzzle, [56, 76, 34, 24], '#f0c2b2', ['#fbe3d6', '#efbfae', '#d3958a'], 0.2, 6, 34, 0.5); line(UP.muzzle, '#6b3434', 2.2);
+  c.fillStyle = '#2b1a1a'; for (const p of [...UP.eyes, ...UP.nostrils]) c.fill(new Path2D(p));
+  c.restore();
+}
+/** Wisteria: a hanging bunch, wide at the top and pointed at the bottom, paler where it's newest. */
+function wisteria(c, r, s, lean = 0) {
+  c.save(); c.scale(s, s); c.rotate(lean); stem(c, r, [[0, -58], [1, -20], [0, 30], [2, 66]], 2.4, '#6b7a4c', '#a9b880');
+  const buds = [];
+  for (let i = 0; i < 13; i++) { const t = i / 12, wide = 25 * (1 - t) ** 0.75 + 2; for (let k = 0; k < Math.max(1, Math.round(wide / 6)); k++) buds.push([(k - (Math.max(1, Math.round(wide / 6)) - 1) / 2) * 11.5 + (i % 2 ? 3 : -3) + (r() - 0.5) * 3, -52 + i * 9.6, t]); }
+  for (const [x, y, t] of buds) {
+    const k = 0.92 - t * 0.42; c.save(); c.translate(x, y); c.rotate((r() - 0.5) * 0.6); c.scale(k, k);
+    paint(c, r, 'M0 -8C8 -10 13 -3 10 4C7 9 -7 9 -10 4C-13 -3 -8 -10 0 -8Z', [-12, -10, 24, 20], '#a79bd0', ['#ded7f2', '#c0b5e2', '#9f92cb'], 1.2, 6, 14, 0.55);
+    paint(c, r, 'M0 0C6 0 8 6 5 11C2 14 -2 14 -5 11C-8 6 -6 0 0 0Z', [-8, 0, 16, 14], '#6f5fae', ['#8f80c6', '#6f5fae', '#54468f'], 1.5, 5, 9, 0.55);
+    c.fillStyle = '#f3e3a8'; c.beginPath(); c.arc(0, -1, 2, 0, 7); c.fill(); c.restore();
+  }
+  c.restore();
+}
 /** A foxglove: a spire of bells, biggest at the bottom, all hanging to one side or the other. */
 function foxglove(c, r, s, flip = 1) {
   c.save(); c.scale(s * flip, s); stem(c, r, [[0, 60], [2, 10], [0, -40], [4, -84]], 3, '#5e7a4c', '#a9c088');
@@ -172,6 +200,13 @@ const PAPERS = {
     vines(add, r, [[92, 26, 2.2], [288, 30, 5.1]], ['#5e6b4c', '#a5b088'], (x, y, a) => { const p = r() < 0.55 ? P : Q; add(x, y, (c, q) => leaf(c, q, 0, 0, a, 44 + q() * 12, 21, p)); });
     for (const [x, y, s, flip] of [[36, 130, 0.95, 1], [196, 300, 1.05, -1], [364, 330, 0.95, 1], [236, 40, 0.95, 1], [110, 500, 1, -1]]) add(x, y, (c, q) => foxglove(c, q, s, flip));
     add(172, 158, (c, q) => paintDice(c, q, 0, 0, 0.62)); add(330, 475, (c, q) => paintDice(c, q, 0, 0, 0.62));
+  } },
+  // Higher / Lower: wisteria, which climbs up and hangs down, and arrows, on pale duck-egg blue.
+  wisteria: { ground: '#cddcd8', draw(add) {
+    const r = seeded(59), P = { dark: '#5f7f4c', mid: '#7f9f62', light: '#a9c084', glow: '#e3ecc2' }, Q = { dark: '#7f9a78', mid: '#9cb592', light: '#bfd0b0', glow: '#ecf2da' };
+    vines(add, r, [[96, 28, 1.1], [290, 26, 4.2]], ['#7d6a4a', '#b8a278'], (x, y, a) => { const p = r() < 0.6 ? P : Q; add(x, y, (c, q) => leaf(c, q, 0, 0, a, 42 + q() * 12, 17, p)); });
+    for (const [x, y, s, lean] of [[40, 120, 1, 0.05], [204, 292, 1.1, -0.05], [364, 322, 1, 0.04], [232, 44, 0.95, 0.03], [112, 486, 1.05, -0.04]]) add(x, y, (c, q) => wisteria(c, q, s, lean));
+    add(176, 158, (c, q) => paintArrows(c, q, 0, 0, 0.62)); add(330, 474, (c, q) => paintArrows(c, q, 0, 0, 0.62));
   } },
   // Everywhere outside a game: willow and small flowers, in two greens on cream.
   willow: { ground: '#f1ead7', draw(add) {
@@ -225,7 +260,7 @@ export function wallpaper(name) {
 /** One painted picture on its own, for a frame. */
 export function painting(name, w, h, zoom = 1) {
   const canvas = Object.assign(document.createElement('canvas'), { width: w * 3, height: h * 3 }), c = canvas.getContext('2d'), r = seeded(77); c.scale(3, 3);
-  const g = c.createRadialGradient(w * 0.4, h * 0.3, 5, w / 2, h / 2, w * 0.75), [a, b] = { pig: ['#c9b58c', '#4f4a33'], pint: ['#6d6a48', '#1b2a22'], cup: ['#7d8f94', '#1c2b3a'], racer: ['#b4bd86', '#35492f'], dice: ['#a995b4', '#2c2136'] }[name];
+  const g = c.createRadialGradient(w * 0.4, h * 0.3, 5, w / 2, h / 2, w * 0.75), [a, b] = { pig: ['#c9b58c', '#4f4a33'], pint: ['#6d6a48', '#1b2a22'], cup: ['#7d8f94', '#1c2b3a'], racer: ['#b4bd86', '#35492f'], dice: ['#a995b4', '#2c2136'], arrows: ['#9fb6c4', '#27405a'] }[name];
   g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, w, h);
   for (let i = 0; i < w * h / 45; i++) { const x = r() * w, y = r() * h, t = Math.hypot(x / w - 0.4, y / h - 0.3) + (r() - 0.5) * 0.2, k = r() * 6.3; brush(c, r, [x, y], [x + Math.cos(k) * 6, y + Math.sin(k) * 6], [x + Math.cos(k) * 13, y + Math.sin(k) * 13], 5, mix(a, b, Math.max(0, Math.min(1, t * 1.2))), 0.4); }
   for (let i = 0; i < w / 2; i++) { const x = r() * w; brush(c, r, [x, h * 0.86 + r() * h * 0.14], [x + 12, h * 0.9], [x + 26, h * 0.88 + r() * h * 0.1], 5, r() < 0.5 ? '#5b3f25' : '#7a5a35', 0.5); }
@@ -234,6 +269,7 @@ export function painting(name, w, h, zoom = 1) {
   if (name === 'pig') paintPig(c, r, 0, 0, 1);
   else if (name === 'racer') paintRacer(c, r, 0, 0, 1);
   else if (name === 'dice') paintDice(c, r, 0, 0, 1);
+  else if (name === 'arrows') paintArrows(c, r, 0, 0, 1);
   else { c.translate(-100, -75);
     if (name === 'pint') {
       paint(c, r, PINT.beer, [58, 46, 84, 84], '#b06d1c', ['#ffd67a', '#e9a83c', '#c57f22', '#8a4d14'], 1.55, 10, 150, 0.5); c.save(); c.clip(new Path2D(PINT.beer)); for (let i = 0; i < 8; i++) brush(c, r, [70 + i, 54], [73, 90], [77 + i * 0.6, 124], 3, '#fff1c4', 0.4); for (let i = 0; i < 9; i++) brush(c, r, [126 + i, 54], [124 + i, 90], [120 + i * 0.6, 124], 3, '#5a2c0a', 0.4); c.restore();

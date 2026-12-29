@@ -1,8 +1,9 @@
 // The neon style's own drawings: everything is bent glass tube. The glow is wide, faint strokes and not a blur, so it costs a phone
 // nothing to keep. The wall behind is src/art/neon/scene.js, or its saved pictures.
+import { DOWN, UP } from './arrow-shape.js';
 import { PAIR } from './dice-shape.js';
 
-const PINK = '#ff4f9a', ORANGE = '#ff9a3d', AMBER = '#ffc23d', CYAN = '#35d6ff', GREEN = '#3dffb0', RED = '#ff4242', CREAM = '#ffe3c4', VIOLET = '#a98bff';
+const PINK = '#ff4f9a', ORANGE = '#ff9a3d', AMBER = '#ffc23d', CYAN = '#35d6ff', GREEN = '#3dffb0', RED = '#ff4242', CREAM = '#ffe3c4', VIOLET = '#a98bff', LIME = '#c8f53a';
 const HALO = [[5.4, 0.045], [4.1, 0.06], [3, 0.09], [2.1, 0.16], [1.5, 0.3]]; // how much wider than the tube, and how faint
 
 const stroke = (d, wide, colour, more = '') => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${+wide.toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
@@ -46,6 +47,7 @@ const SIGNS = {
   // The pig from Hogwash's sign, facing the other way with a racing cloth and a number
   'hot-to-trot': () => all(standing('M45 60v3')(ORANGE, PINK), 5, 'translate(200 0) scale(-1 1)') + all([['M70 32C90 27 108 27 124 31C129 50 129 70 126 88C108 92 88 92 71 88C67 70 67 50 70 32Z', AMBER, 4], ['M89 51L99 43V76M89 76H109', '#fff1d0', 4]]),
   'liars-dice': () => { const [a, b] = PAIR; return all([[a.body, VIOLET], [a.ears, PINK, 4], [a.head, PINK, 4], [a.muzzle, PINK, 3.4], ...a.eyes.map((d) => [d, '#fff1d0', 2.6]), [b.body, CYAN], ...b.pips.map((d) => [d, '#fff1d0', 2.6])]); },
+  'higher-lower': () => all([[UP.body, LIME], [UP.ears, PINK, 4], [UP.head, PINK, 4], [UP.muzzle, PINK, 3.2], ...UP.eyes.map((d) => [d, '#fff1d0', 2.6]), [DOWN.body, RED]]),
 };
 export const sign = (game) => (SIGNS[game] ? `<svg viewBox="0 0 200 140" style="overflow:visible" aria-hidden="true">${SIGNS[game]()}</svg>` : null);
 

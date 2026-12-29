@@ -24,6 +24,7 @@
 //   art()                                the picture on its card
 //   view({ state, me, pub, players, isHost, act, command, redraw, openGuide, shaking, tossPicker })
 //   guide(mode, settings)                the rules, on every phone before the start and under ?
+import { higherLower } from './higher-lower/index.js';
 import { hogwash } from './hogwash/index.js';
 import { liarsDice } from './liars-dice/index.js';
 import { oneMoreRound } from './one-more-round/index.js';
@@ -34,4 +35,4 @@ import { spoof } from './spoof/index.js';
 // The sample is a template and a test of the launcher. Add ?sample to the address in `npm run dev`.
 const withSample = import.meta.env?.DEV && globalThis.location?.search === '?sample';
 
-export const games = Object.fromEntries([hogwash, oneMoreRound, spoof, hotToTrot, liarsDice, ...(withSample ? [sample] : [])].map((game) => [game.id, game]));
+export const games = Object.fromEntries([hogwash, oneMoreRound, spoof, hotToTrot, liarsDice, higherLower, ...(withSample ? [sample] : [])].map((game) => [game.id, game]));

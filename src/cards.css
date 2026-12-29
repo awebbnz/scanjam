@@ -145,6 +145,9 @@
   .raises { width: calc(100% - 16px); } .raises [aria-pressed=true] { background: var(--red); border-color: var(--ink); border-radius: 8px; }
   .sides button { background: var(--linen), #fffdf5; border-radius: 6px; box-shadow: 0 0 0 1px #6b5b3f, 0 2px 0 #c4b592, 0 3px 4px #0004; } .liars .board:has(.hands)::before, .liars .board:has(.hands)::after { display: none; }
 
+  /* Higher / Lower */
+  .hilo .hilo-pool .word, .hilo-slots .word { font: 600 15px/1 'Source Serif 4 Variable', serif; letter-spacing: -.02em; } .hilo-middle { padding-inline: 9px; } .hilo .board:has(.hilo-guesses)::before, .hilo .board:has(.hilo-guesses)::after { display: none; } .hilo-slots button { border-radius: 6px; border-width: 1.5px; } .hilo-votes .btn i { display: none; }
+
   /* Hot to Trot */
   .pigrace { --turf: #dcead0; --rail: 1.5px solid #1b1a17; --mark: #c4161c; } .pigrace .board { padding: 18px 20px; } .pigrace .board::before, .pigrace .board::after { display: none; } .pigrace .backers .mini { width: 18px; height: 24px; }
   .pigrace .actions.pair:has(:nth-child(3)) { gap: 18px; padding-inline: 4px; } .pigrace .actions.pair:has(:nth-child(3)) .btn { font-size: 20px; }

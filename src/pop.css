@@ -169,6 +169,9 @@
   .raises [aria-pressed=true] { background: var(--red); border-color: var(--ink); border-radius: 0; } .hands { gap: 2px; }
   .sides button { background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 0; box-shadow: 3px 3px 0 var(--ink); } .liars .sofar { font-size: 36px; }
 
+  /* Higher / Lower */
+  .hilo .hilo-pool .word { font-size: 18px; } .hilo-slots button { border-radius: 0; border: 3px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); } .hilo-slots span { border-radius: 0; } .hilo-votes .btn i { text-shadow: none; }
+
   /* Hot to Trot */
   .pigrace { --turf: #9be15d; --rail: 3px solid #111; --mark: #f0242e; } .run { border-radius: 0; } .pigrace .whosin small { display: block; } .lane .who b { font-size: 21px; }
 
