@@ -1,6 +1,6 @@
 # Liar's Dice
 
-Status: **built, not published**, 29 December 2026. The owner agreed the rules below. No real people have played it yet.
+Status: **published**, 29 December 2026. The owner agreed the rules below. No real people have played it yet.
 
 This is the second design. The first was a game of points for 2 to 8 people that took about 6 minutes. The owner then asked for a game of about 20 to 25 minutes, with a smaller group if that's more fun.
 

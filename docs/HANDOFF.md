@@ -12,11 +12,11 @@ For anyone, or any new session, picking this up. Last updated 29 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round**, **Spoof** and **Hot to Trot**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
-- **Liar's Dice** is built on the branch `claude/more-game-types`, in all six styles, and not published. See [its page](games/liars-dice.md). It's the first game with a smaller group: 3 to 5 players.
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round**, **Spoof**, **Hot to Trot** and **Liar's Dice**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
+- **Liar's Dice** was published on 29 December 2026, before real people had played it. See [its page](games/liars-dice.md). It's the first game with a smaller group: 3 to 5 players.
 - **Too many people**: a game is greyed out when the pub holds more than it allows, with "For up to 5 players". Before, it started without the extras.
 - **Also next**: play Hot to Trot, Spoof and One More Round on real phones (see [Next](#next)).
-- **New game types**, 29 December 2026: All at Once and Old School in [Spoof](games/spoof.md#game-types), Dirty Tricks and Share the Prize in [Hot to Trot](games/hot-to-trot.md#game-types). Not yet played by real people. Every game now has at least three types.
+- **New game types**, 29 December 2026: All at Once and Old School in [Spoof](games/spoof.md#game-types), Dirty Tricks and Share the Prize in [Hot to Trot](games/hot-to-trot.md#game-types). Not yet played by real people. Every game but Liar's Dice has at least three types.
 - **Hot to Trot** was published on 28 December 2026, before it had been tried on a real phone. See [its page](games/hot-to-trot.md).
 - **No style is waiting to be built.** Neon was published before it had been tried on a real phone, so do that first. See [styles/neon.md](styles/neon.md).
 
@@ -137,7 +137,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 3. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
 4. **Play Hot to Trot on real phones**, in a big group if possible. What to watch for is on [its page](games/hot-to-trot.md).
 5. **Play One More Round on real phones**, ideally with 5 or more people, whenever that's possible. Note anything slow, unclear or unfair on [its page](games/one-more-round.md), then adjust the time limits at the top of its `rules.js`.
-6. **Liar's Dice**: publish it once the owner says so, then play it on real phones with 3 to 5 people. Time a few turns: 7 to 11 seconds gives the length aimed for. The number of dice (`DICE` in its `rules.js`) is what to change if not.
+6. **Play Liar's Dice on real phones** with 3 to 5 people. Time a few turns: 7 to 11 seconds gives the length aimed for. The number of dice (`DICE` in its `rules.js`) is what to change if not.
 
 ### Reusing what's there
 
@@ -163,7 +163,7 @@ Suggested on 27 December 2026, ranked by how well they fit: one decision per tur
 | **1. One More Round** (push your luck) | Everyone secretly picks: stay for one more, or go home with their coins | Everyone decides at once, so nobody waits | Built |
 | **2. Spoof** (traditional pub game) | Everyone hides 0 to 3 coins, then takes turns guessing the total. The exact or closest guess wins | Every guess gives away a clue. Rounds take about a minute | Built |
 | **3. Hot to Trot** | Back a pig, then watch the race one move at a time. Switch or double your bet at halfway | Everyone watches the same race | Built |
-| **4. Liar's Dice** (traditional) | Roll hidden dice, then take turns to say how many there are of a number, going higher, or say "Liar!" | A right pick brings you back in once | [Built](games/liars-dice.md) for 3 to 5 players and about 20 to 25 minutes. Not published |
+| **4. Liar's Dice** (traditional) | Roll hidden dice, then take turns to say how many there are of a number, going higher, or say "Liar!" | A right pick brings you back in once | [Built](games/liars-dice.md) for 3 to 5 players and about 20 to 25 minutes |
 | **5. Closest Wins** | Everyone guesses a number, such as "how many pubs are in the UK?", then bets on whose guess is closest | You can win without knowing the answer | Needs a good supply of checked questions. Wits & Wagers is a published game like this, so use our own name, wording and art |
 | **6. Most Likely To** | Everyone votes on which friend fits a prompt, and scores for matching the majority | It's about the people in the room | Suits friends better than strangers. Prompts need care |
 
