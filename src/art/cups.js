@@ -1,5 +1,5 @@
 // An upturned cup in a player's colour with their icon on it, for hiding coins under. When it lifts,
-// the coins are in a row on the table. One drawing, finished differently for each style.
+// the coins, up to four, are in a row on the table. One drawing, finished differently for each style.
 import { html } from 'lit-html';
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js';
 import { look } from '../ui/look.js';
@@ -33,16 +33,16 @@ const STYLES = {
 const LETTERS = { '&': '&amp;', '<': '&lt;' }; // a name can start with anything
 const face = ({ icon, name }) => iconShape(icon) ?? `<text x="12" y="20.5" text-anchor="middle" font-size="24" style="font-family:var(--display)">${LETTERS[name[0]] ?? name[0]}</text>`;
 
-const PLACES = [[], [50], [33, 67], [18, 50, 82]];
+const PLACES = [[], [50], [33, 67], [18, 50, 82], [11, 37, 63, 89]];
 const NONE = '<ellipse cx="50" cy="82" rx="26" ry="9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-dasharray="7 6" opacity=".75"/>';
 /** A player's cup. coins is null while it's down, then how many were under it. */
 export function cup(player, coins = null) {
   const s = STYLES[look()] ?? STYLES.plain;
   const at = coins === null ? 'translate(-8 -10) scale(1.16)' : 'translate(4 -12) rotate(10 50 50) scale(.68)';
   return html`${unsafeHTML(`<svg class="hider" style="--who:${player.hex}" viewBox="-4 -6 108 110" aria-hidden="true"><g class="${coins === null ? '' : 'lid'}" transform="${at}">${s.body(player.hex, face(player))}</g>${
-    coins === null ? '' : coins ? PLACES[coins].map((x) => (s.trail?.(x, 78, 13) ?? '') + s.coin(x, 78, 13)).join('') : NONE}</svg>`)}`;
+    coins === null ? '' : coins ? PLACES[coins].map((x) => [x, 78, coins > 3 ? 10.5 : 13]).map((at) => (s.trail?.(...at) ?? '') + s.coin(...at)).join('') : NONE}</svg>`)}`;
 }
 /** Just the coins, for choosing how many to hide. */
 export const fewCoins = (n) => html`${unsafeHTML(`<svg viewBox="0 0 64 56" aria-hidden="true">${
-  n ? [[], [[32, 28]], [[17, 28], [47, 28]], [[17, 40], [47, 40], [32, 16]]][n].map(([x, y]) => (STYLES[look()] ?? STYLES.plain).coin(x, y, 12)).join('')
+  n ? [[], [[32, 28]], [[17, 28], [47, 28]], [[17, 40], [47, 40], [32, 16]], [[17, 42], [47, 42], [17, 14], [47, 14]]][n].map(([x, y]) => (STYLES[look()] ?? STYLES.plain).coin(x, y, 12)).join('')
     : '<circle cx="32" cy="28" r="13" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5 4.5" opacity=".6"/>'}</svg>`)}`;

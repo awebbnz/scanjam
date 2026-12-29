@@ -124,7 +124,7 @@
   .ranks { padding: 5px 18px; border-radius: 4px; } .ranks li { min-height: 46px; } .ranks li + li { border-top: 1px solid var(--line); } .ranks b { font-size: 24px; } .ranks b:first-child { font-size: 21px; }
 
   /* Spoof: painted tiles. Yours is in the deep colour with a gilt edge */
-  .numbers { gap: 8px 7px; } .numbers > * { width: calc((100% - 35px) / 6); border-radius: 3px; font-size: 24px; color: var(--ink); background: var(--tile); box-shadow: var(--tile-edge); } .numbers > :nth-child(3n) { background-position: 40px 70px, 0 0; } .numbers > :nth-child(4n + 1) { background-position: 90px 20px, 0 0; }
+  .numbers { gap: 8px 6px; } .numbers > * { width: calc((100% - 30px) / 6); border-radius: 3px; font-size: 24px; color: var(--ink); background: var(--tile); box-shadow: var(--tile-edge); } .numbers > :nth-child(3n) { background-position: 40px 70px, 0 0; } .numbers > :nth-child(4n + 1) { background-position: 90px 20px, 0 0; }
   .numbers .said { background: var(--dab), var(--who); font-size: 20px; } .numbers .cant { background: none; color: #2d231a9c; text-decoration: none; box-shadow: 0 0 0 1px #6e512259; }
   .numbers [aria-pressed=true], .reads [aria-pressed=true], .how .numbers > span { background: var(--chosen); color: #fff3cf; box-shadow: var(--chosen-edge); outline: 0; } .numbers [aria-pressed=true] { z-index: 1; position: relative; }
   .hide .headline { padding: 15px 18px 17px; } .hide .headline .mid { font-size: 33px; } .hide .headline .lead { font-size: 19px; padding-top: 4px; }

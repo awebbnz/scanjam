@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.stubGlobal('matchMedia', () => ({ matches: false })); // the screens ask about motion as they load
+vi.stubGlobal('location', { search: '?sample' }); // the sample is the only game with one type
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} });
 const { HostRoom } = await import('../src/net/host-room.js');
 const { MAX_PLAYERS } = await import('../src/profile.js');
@@ -129,10 +130,11 @@ describe('playing', () => {
   it('goes straight to the rules of a game with only one type', () => {
     const { room, join, last } = setup();
     join('g1');
-    room.showModes('spoof');
-    expect(last('g1').room).toMatchObject({ screen: 'rules', choice: { game: 'spoof', mode: 'classic' } });
+    join('g2'); // it needs three
+    room.showModes('sample');
+    expect(last('g1').room).toMatchObject({ screen: 'rules', choice: { game: 'sample', mode: 'classic' } });
     room.startGame();
-    expect(last('g1').room.game).toMatchObject({ id: 'spoof', state: { phase: 'hiding', round: 1 } });
+    expect(last('g1').room.game).toMatchObject({ id: 'sample', state: { phase: 'picking', round: 1 } });
   });
   it('never sends the second pig before it is tossed', () => {
     const { room, join, last } = setup();

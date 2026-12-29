@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { act, after, asleep, BACK_MS, chances, costOf, COST, createGame, deadline, deciding, HALF_MS, inFront, LAST, legMs, pricesFrom, remove, skip, START_COINS, STARTS, TRACK, TROUGH, upNext, visible, worth } from '../src/games/hot-to-trot/rules.js';
+import { act, after, asleep, BACK_MS, chances, costOf, COST, createGame, deadline, deciding, HALF_MS, inFront, LAST, legMs, leadIn, MODES, MOVE_MS, pricesFrom, remove, skip, START_COINS, STARTS, TRACK, TRIP, TRIP_MS, TROUGH, upNext, visible, worth } from '../src/games/hot-to-trot/rules.js';
 
 const seeded = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-const game = (ids = ['a', 'b', 'c'], more = {}, seed = 3) => ({ ...createGame(ids, { mode: 'classic', length: 'medium', random: seeded(seed) }), ...more });
+const game = (ids = ['a', 'b', 'c'], more = {}, seed = 3) => ({ ...createGame(ids, { mode: more.mode ?? 'classic', length: 'medium', random: seeded(seed) }), ...more });
 const all = (g, actions, seed = 5) => { const random = seeded(seed); return Object.entries(actions).reduce((s, [id, action]) => act(s, id, action, g.beat, random), g); };
 const back = (g, picks) => all(g, Object.fromEntries(Object.entries(picks).map(([id, pig]) => [id, `back:${pig}`])));
 const next = (g) => all(g, Object.fromEntries(g.order.map((id) => [id, 'next'])));
@@ -185,5 +185,49 @@ describe('time, secrets and leaving', () => {
     expect(end.bets.c).toBeUndefined();
     expect(remove(act(act(end, 'a', 'next', end.beat), 'z', 'next', end.beat), 'b')).toMatchObject({ phase: 'over', winner: 'a' });
     expect(remove(g, 'z')).toBe(g);
+  });
+});
+
+describe('Dirty Tricks', () => {
+  const half = (seed = 3) => back(game(undefined, { mode: 'tricks' }, seed), { a: 0, b: 1, c: 2 });
+  it('sends a tripped pig back once, before the run home', () => {
+    for (let seed = 1; seed < 40; seed++) {
+      const g = half(seed), { places } = after(g.leg), end = all(g, { a: 'trip:3', b: 'trip:3', c: 'stick' });
+      const back = Math.min(TRIP, places[3]);
+      expect(end.leg.from).toEqual(places);
+      expect(end.leg.moves.filter(([, steps]) => steps < 0)).toEqual(back ? [[3, -back]] : []);
+      if (back) expect(after(end.leg, 1).places[3]).toBe(places[3] - back);
+      expect(after(end.leg).home).toHaveLength(2);
+      expect(end.bets.a).toEqual({ pig: 0, prize: g.prices[0], cost: MODES.tricks.cost.trip, kind: 'trip', trip: 3 });
+      expect(legMs(end)).toBe((leadIn(end) + end.leg.moves.length - (back ? 1 : 0)) * MOVE_MS + (back ? TRIP_MS : 0));
+    }
+  });
+  it('has no switching, and nobody can trip their own pig', () => {
+    const g = half();
+    for (const action of ['switch:3', 'trip:0', 'trip:4']) expect(act(g, 'a', action, g.beat)).toBe(g);
+    const classic = back(game(), { a: 0, b: 1, c: 2 });
+    expect(act(classic, 'a', 'trip:3', classic.beat)).toBe(classic);
+    expect(visible(act(g, 'a', 'trip:3', g.beat), 'b').choices.a).toBe('in');
+  });
+});
+
+describe('Share the Prize', () => {
+  it('splits a prize between everyone on the pig, rounding up, and doubles only your share', () => {
+    let seen = 0;
+    for (let seed = 1; seed < 60; seed++) {
+      const g = back(game(['a', 'b', 'c', 'd'], { mode: 'share' }, seed), { a: 0, b: 0, c: 0, d: 1 });
+      const end = all(g, { a: 'stick', b: 'double', c: 'stick', d: 'stick' }, seed), { home } = after(end.leg);
+      const pot = home[0] === 0 ? g.prices[0] : home[1] === 0 ? g.prices[0] / 2 : 0;
+      expect(end.bets.a.split).toBe(3);
+      expect([end.won.a, end.won.b, end.won.c]).toEqual([Math.ceil(pot / 3), Math.ceil(pot * 2 / 3), Math.ceil(pot / 3)]);
+      seen += pot > 0;
+    }
+    expect(seen).toBeGreaterThan(10);
+  });
+  it('counts who is on it after switching, and starts with bigger prizes in bigger groups', () => {
+    const g = back(game(['a', 'b'], { mode: 'share' }), { a: 0, b: 1 });
+    expect(all(g, { a: 'switch:1', b: 'stick' }).bets).toMatchObject({ a: { pig: 1, split: 2 }, b: { pig: 1, split: 2 } });
+    const total = (n) => createGame([...'abcdefgh'].slice(0, n), { mode: 'share', length: 'medium' }).prices.reduce((sum, p) => sum + p, 0);
+    expect(total(8)).toBeGreaterThan(total(2));
   });
 });

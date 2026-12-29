@@ -136,7 +136,7 @@ Drawn by the real game, with made-up races.
 - [Two players](../mockups/hot-to-trot-4-two-players.jpg)
 - [The game list and the winner in every style](../mockups/hot-to-trot-5-covers.jpg)
 
-`node docs/mockups/hot-to-trot-mockups.mjs` draws them again and checks 1,848 combinations: 11 moments, 2 to 8 players, six styles, at 375x553, 390x664, 390x844 and 486x886. All fit without scrolling, and every button is at least 44px. It draws Neon in its still version. The winner's screen is the shared one, which scrolls.
+`node docs/mockups/hot-to-trot-mockups.mjs` draws them again and checks 4,200 combinations: 11 moments of Classic, 6 of Dirty Tricks and 8 of Share the Prize, with 2 to 8 players, in six styles, at 375x553, 390x664, 390x844 and 486x886. All fit without scrolling, and every button is at least 44px. It draws Neon in its still version. The winner's screen is the shared one, which scrolls.
 
 ## How it's built
 
@@ -155,32 +155,47 @@ Drawn by the real game, with made-up races.
 
 ## Game types
 
-Only **Classic** is built. The rest are proposals from 29 December 2026. The owner hasn't chosen any.
+Three, built on 29 December 2026 at the owner's request. Everything above describes **Classic**. To add a type, edit `MODES` in `rules.js` and `ABOUT` in `view.js`.
 
-### Proposed: Dirty Tricks
+| Type | What's different |
+|---|---|
+| Classic | As above |
+| Dirty Tricks | At halfway you can trip a pig instead of switching |
+| Share the Prize | Each pig's prize is split between everyone on it |
 
-At halfway, **Trip** replaces Switch: pay 2 coins to send any other pig back 5 steps. A pig goes back only once, however many people trip it. Doubling costs 12, not 8. Everything else is as in Classic.
+### Dirty Tricks
 
-It gives people a way to affect each other, which Classic doesn't have.
+- **Trip**: pay 1 coin to send any other pig back 5 steps, or to the start if it isn't that far. You stay on your own pig. Doubling costs 12.
+- **A pig trips once**, however many people try, so a big group can't bury the leader.
+- **Trips come first in the run home**, one at a time and slowly (`TRIP_MS`), naming who did it. Until then they're secret, like any choice. With less motion turned on, tripped pigs are only marked at the finish.
 
-| Simulated, 7 races | 2 players | 5 players | 8 players |
+### Share the Prize
+
+- The prize is split evenly between everyone on the pig at the end, rounded up. Second still pays half, split the same way.
+- **Doubling** doubles only your share, and costs 12. **Switching** costs 5.
+- **Prizes start bigger in bigger groups**, by a sixth for each player after the first.
+- Everyone can see who is on what at halfway, so the choice is partly about where the others will go.
+
+### Balance of the newer types
+
+From `node scripts/simulate-types.mjs trot`, which plays the real rules with made-up players, at The usual. It isn't a forecast. The Classic column is from the same players, so these can be compared.
+
+| 5 players | Classic | Dirty Tricks | Share the Prize |
 |---|---|---|---|
-| Even share of wins | 50% | 20% | 13% |
-| Always stick | 47% | 22% | 16% |
-| Always double | 46% | 25% | 18% |
-| Always trip the pig in front | 51% | 15% | 7% |
-| Perfect judgement | 50% | 22% | 15% |
-| The pig in front at halfway fails to win | 58% | 65% | 67% |
-| Winner was in last place before the last race | 32% | 7% | 2% |
+| The lead changes, times a game | 2.1 | 2.0 | 1.9 |
+| Winner was in last place before the last race | 19% | 27% | 16% |
+| Stick / double / switch or trip | 33 / 35 / 32% | 54 / 25 / 21% | 57 / 18 / 26% |
+| Always stick (even share: 20%) | 10% | 10% | 16% |
+| Always double | 22% | 20% | 21% |
+| Always switch to, or trip, the pig in front | 4% | 13% | 7% |
 
-- Simulated players stick 53% of the time, trip 40% and double 6%. Doubling may still cost too much.
-- **Coming back from last place is harder** than in Classic with 5 or more (7%, against 11% for Classic in the same trial). That needs work before building.
+With 8 players, where an even share is 13%, always doubling wins 16% of Dirty Tricks and 15% of Share the Prize.
 
-### Proposed: Share the Prize
+What it settled:
 
-Each pig has one prize, split between everyone who ends up on it. Backing the favourite is only good if few others do.
+- **A trip costs 1.** At 2, only about 4% of choices were trips with 2 players. Now it's 30%.
+- **Doubling costs 12 in both.** At 10, always doubling won 20% of 8-player Dirty Tricks and 29% of Share the Prize.
 
-- It isn't balanced yet. In a big group, any steady habit beat the made-up players: with 8, always sticking or always doubling won 23% of games, against an even share of 13%. With 2, always moving to the pig in front won 60%.
-- Some of that may come from the made-up players crowding onto the same pigs, so it can't be settled without better ones.
+To watch: whether people enjoy being tripped, and whether Share the Prize is clear the first time.
 
-These figures come from a quick trial with made-up players, not from the game's real rules. Compare them with each other, not with the tables above. Work them out again when a type is built.
+[Pictures of both](../mockups/hot-to-trot-6-types.jpg).

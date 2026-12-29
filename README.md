@@ -1,6 +1,8 @@
 # ScanJam
 
-Party games for the phones already in the room. Open a pub, scan the QR code, play.
+Phones out, pub’s open, pigs on the loose.
+
+Party games for everyone in the room. Open a pub, scan the QR code, play.
 
 Play it: https://awebbnz.github.io/scanjam/
 

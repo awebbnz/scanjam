@@ -14,7 +14,7 @@ For anyone, or any new session, picking this up. Last updated 29 December 2026.
 
 - Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round**, **Spoof** and **Hot to Trot**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
 - **Also next**: play Hot to Trot, Spoof and One More Round on real phones (see [Next](#next)).
-- **Waiting for the owner to choose**: new game types for [Spoof](games/spoof.md#game-types) and [Hot to Trot](games/hot-to-trot.md#game-types). They are proposals, and nothing is built.
+- **New game types**, 29 December 2026: All at Once and Old School in [Spoof](games/spoof.md#game-types), Dirty Tricks and Share the Prize in [Hot to Trot](games/hot-to-trot.md#game-types). Not yet played by real people. Every game now has at least three types.
 - **Hot to Trot** was published on 28 December 2026, before it had been tried on a real phone. See [its page](games/hot-to-trot.md).
 - **No style is waiting to be built.** Neon was published before it had been tried on a real phone, so do that first. See [styles/neon.md](styles/neon.md).
 
@@ -87,7 +87,7 @@ Add a part to the kit when a second game needs it, not before. Still inside Hogw
 3. List it in `src/games/index.js`. The full contract is written there.
 4. Run `npm test`. `test/games.test.js` checks it automatically: every part exists, every group size and length works, junk from other phones is ignored, it can always be moved on, and it uses only shared parts.
 5. Add tests for its rules in `test/`, and one full game in `e2e/play.spec.js`.
-6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs, `scripts/simulate-one-more-round.mjs` for choices made in secret, `scripts/simulate-spoof.mjs` for guesses made in turn, and `scripts/simulate-hot-to-trot.mjs` for prizes worked out from exact odds.
+6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs, `scripts/simulate-one-more-round.mjs` for choices made in secret, `scripts/simulate-spoof.mjs` for guesses made in turn, `scripts/simulate-hot-to-trot.mjs` for prizes worked out from exact odds, and `scripts/simulate-types.mjs` for comparing game types.
 7. Check its screens at 375x553, 390x664, 390x844 and 486x886 in every style it supports.
 
 **The sample game**, Lone Wolf, is a template and a test. It never reaches the live site. To see it, run `npm run dev` and add `?sample` to the address. It supports only Plain, to exercise a game that lacks the pub's style.
@@ -115,6 +115,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 - Connections between different networks over a long evening. The free relays promise no uptime.
 - Spoof with real people: the time limits, how fast the cups lift, and whether it feels like more than luck.
 - Hot to Trot with real people: whether a race feels too slow or too quick at 0.75 seconds a move, whether 15 seconds is enough for each choice, and whether so much luck stays fun over seven races. On a real phone: whether the pigs move smoothly, above all in Neon.
+- The four newest game types with real people: whether Dirty Tricks causes laughs or sulks, whether Share the Prize is clear, whether All at Once has enough clues, and whether Old School drags in a big group.
 - One More Round with real people: whether 15 seconds is enough to pick, 5 is enough to read the reveal, and the calls get used.
 - Version 2 of Pub board game on any real phone: smoothness, whether the QR code scans from the screen, and how the tinted leather looks on an older one. A computer reads the code from a picture of the lobby at all four sizes.
 - Deck of cards on a real, older phone: whether the rules scroll smoothly, and whether the QR code scans from the screen. A computer reads the code from a picture of the lobby at all three sizes.
@@ -136,7 +137,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 | Already made | Where | Could suit |
 |---|---|---|
 | Coins, coin pile, tip jar, winner's cup, in every style | `src/art/pieces.js` | Any game with a pot |
-| Upturned cups in a player's colour and icon, with 0 to 3 coins under them | `src/art/cups.js` | Liar's Dice |
+| Upturned cups in a player's colour and icon, with 0 to 4 coins under them | `src/art/cups.js` | Liar's Dice |
 | Taking turns to guess, each number only once | `src/games/spoof/` (`.numbers`) | Closest Wins |
 | Pigs in six poses and two colours, in every style | `src/art/pigs.js` | Any game with pigs |
 | The same pigs facing right, in numbered racing cloths | `src/art/racers.js` | Any race |

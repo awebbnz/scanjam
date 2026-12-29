@@ -20,7 +20,7 @@ All approved by the owner on 28 December 2026.
 | 1 | How you win | Points over a set number of rounds | The traditional knockout, where a right guess gets you out and the last one left loses. People who are out would have nothing to do |
 | 2 | Who guesses first | The leader first, last place last | Taking turns to start |
 | 3 | Something to do while waiting | Say how many coins the first guesser is hiding, for 1 point | Only watching |
-| 4 | Game types | One to begin with | Two or three, as the other games have |
+| 4 | Game types | One to begin with. Two more were added on 29 December 2026 | Two or three from the start |
 | 5 | Icons on the cups | Printed on the cup in dark ink | No icon, or an icon on a label |
 
 ## Rules
@@ -96,31 +96,55 @@ To watch with real people:
 
 ## Game types
 
-Only **Classic** is built. The rest are proposals from 29 December 2026. The owner hasn't chosen any.
+Three, built on 29 December 2026 at the owner's request. Everything above describes **Classic**. To add a type, edit `MODES` in `rules.js` and `ABOUT` in `view.js`.
 
-### Proposed: All at Once
+| Type | What's different |
+|---|---|
+| Classic | As above |
+| All at Once | Everyone guesses in secret at the same time |
+| Old School | Being spot on gets rid of one of your coins. First to have none left wins |
 
-- Everyone hides, then everyone guesses in secret at the same time. Two people can say the same number, and both are paid.
-- **From the second round, whoever is in the lead shows their coins before anyone guesses.** It's a clue for everyone else, and the way back for people behind. If several share the lead, they all show. It's left out with 2 players, where it would give away the total, and when everyone is level.
-- Points, the double last round and the extra round are as in Classic. There's no read of the first guesser, because nobody is first.
-- Every group plays the same number of rounds, because a round takes the same time however many are playing. The figures below use 8.
+### All at Once
 
-| 8 rounds, simulated | 2 players | 3 players | 5 players | 8 players |
+- Two people can say the same number, and both are paid. There's no read, because nobody guesses first.
+- **From the second round, whoever is in the lead shows their coins before the guessing.** It gives everyone else a clue. If the lead is shared, one of them shows, picked at random. Nobody shows with 2 players, where it would give the total away, or when everyone is level.
+- **The last round pays triple.** With double, last place before it won only 3% of 5-player games.
+- 5, 8 or 12 rounds, whatever the size of the group, because a round takes the same time however many are playing.
+
+### Old School
+
+The traditional game knocks people out, so the first one out of 8 would watch for about 6 minutes. This keeps its idea, that only an exact guess counts, and keeps everyone in.
+
+- Everyone starts with the same number of coins, and can hide only what they have left. As coins go, totals get smaller and easier to guess.
+- Spot on: lose one coin for good. Close gets nothing. There's no read, because there are no points.
+- If the rounds run out first, whoever has fewest left wins. If that's shared, there's an extra round, where the closest wins.
+
+| Coins each, and most rounds | Swift half | The usual | Lock-in |
+|---|---|---|---|
+| 2 to 4 players | 2 coins, 6 rounds | 3 coins, 10 rounds | 4 coins, 15 rounds |
+| 5 or 6 | 2 coins, 5 rounds | 3 coins, 8 rounds | 4 coins, 12 rounds |
+| 7 or 8 | 2 coins, 4 rounds | 3 coins, 6 rounds | 3 coins, 9 rounds |
+
+### Balance of the newer types
+
+From `node scripts/simulate-types.mjs spoof`, which plays the real rules with made-up players, at The usual. It isn't a forecast. Its players differ from the ones behind the Classic tables above, so don't compare the two.
+
+| | 2 players | 3 players | 5 players | 8 players |
 |---|---|---|---|---|
-| Rounds where someone is spot on | 44% | 62% | 59% | 55% |
-| Winner was in the lead before the last round | 83% | 59% | 58% | 54% |
-| The same, if the leader doesn't show | 84% | 75% | 67% | 63% |
-| Winner was in last place before the last round | 24% | 27% | 7% | 3% |
-| Games level at the end | 5% | 9% | 18% | 23% |
+| All at Once: minutes, a guess | 3.6 | 3.6 | 3.6 | 3.6 |
+| All at Once: someone is spot on | 53% | 57% | 54% | 54% |
+| All at Once: winner led before the last round | 69% | 57% | 57% | 58% |
+| All at Once: winner was last before it | 44% | 21% | 6% | 4% |
+| Old School: minutes, a guess | 3.0 | 4.0 | 5.5 | 6.4 |
+| Old School: rounds | 6.1 | 6.7 | 6.9 | 5.8 |
+| Old School: the rounds run out first | 2% | 4% | 33% | 77% |
+| Old School: extra rounds in a game | 0.01 | 0.03 | 0.26 | 0.39 |
 
-- **It's more about luck than Classic**, because there are fewer clues.
-- **Doubling the points for a number nobody else said** was tried and dropped. With 8 players, guessing oddly on purpose then won 20% of games, against an even share of 13%.
+- Guessing thoughtfully beats guessing any number in both types with 3 or more players. With 2, Old School is close to pure luck.
+- **Coming back in Old School is hard in a big group.** It's a race, so someone in last place going into the last round almost never wins with 5 or more.
+- **Dropped: double points for a number nobody else said.** With 8 players, guessing oddly on purpose then won 20% of games, against an even share of 13%.
 
-### Not recommended: Old School
-
-The traditional knockout: a right guess gets you out, and the last one left loses. From how often someone is spot on in Classic, a game with 8 players would take about 10 rounds and 7 minutes, and the first one out would watch for about 6 of them.
-
-These figures come from a quick trial with made-up players, not from the game's real rules. Work them out again when a type is built.
+[Pictures of both](../mockups/spoof-6-types.jpg), one style each.
 
 ## Screens
 
@@ -130,9 +154,9 @@ Hide, your guess, someone else's guess with the read below it, the cups lifting,
 - **Guessing takes two taps**: a number, then "Say 8". A slip can't be taken back, so it shouldn't be one tap.
 - **Everyone along the top is in guessing order.**
 - Pictures, drawn by the real game: [Pop art](../mockups/spoof-1-pop.jpg), [Pub board game](../mockups/spoof-2-pub.jpg), [Plain](../mockups/spoof-3-plain.jpg), [eight players on the smallest phone](../mockups/spoof-4-eight-players.jpg), [card and rules](../mockups/spoof-5-rules.jpg).
-- `node docs/mockups/spoof-mockups.mjs` draws them again and checks 567 combinations: nine moments, 2 to 8 players, three styles, at 375x553, 390x664 and 390x844. All fit without scrolling, apart from the shared winner screen, which scrolls when the list is long. Every button is at least 44px.
+- `node docs/mockups/spoof-mockups.mjs` draws them again and checks 4,536 combinations: nine moments, three types, 2 to 8 players, six styles, at 375x553, 390x664, 390x844 and 486x886. All fit without scrolling, apart from the shared winner screen, which scrolls when the list is long. Every button is at least 44px.
 - To open one, run `npm run dev` and go to `/docs/mockups/spoof-mockups.html?screen=guess&look=pub&players=8`.
-- With 8 players on the smallest phone, icons on lifted cups are tiny.
+- With 8 players on the smallest phone, icons on lifted cups are tiny. To fit there, Pop art leaves the names off the cups when there are 6 or more, and the heading goes when there are 25 numbers to pick from.
 
 ## How it's built
 
@@ -145,6 +169,7 @@ Hide, your guess, someone else's guess with the read below it, the cups lifting,
 - **Lifting the cups** is held in `view.js` (`lift`). Scores along the top stay as they were until the last cup is up. A phone opened or reloaded after that goes straight to the result, and so does one that asks for less motion.
 - **Art**: `src/art/cups.js`. It has its own bolder coin, because the ones in `pieces.js` get lost at this size.
 - **The winners' cups slide aside** on the result screen, so the points never cover an icon.
+- **If nobody guesses in an extra round**, luck decides. Otherwise phones that had all been put down would play extra rounds for ever.
 - **Pop-ups**: one `splash()` when someone is spot on.
 
 ## Watch for, with real people

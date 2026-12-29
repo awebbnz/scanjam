@@ -33,8 +33,9 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .run .racer { transition: left .42s cubic-bezier(.3, .1, .4, 1), margin .3s; }
-  .racer.go0 > svg { animation: trot0 .42s; } .racer.go1 > svg { animation: trot1 .42s; }
+  .racer.go0 > svg { animation: trot0 .42s; } .racer.go1 > svg { animation: trot1 .42s; } .racer.slip > svg { animation: slip .8s; }
 }
+@keyframes slip { 30% { transform: translateY(-12%) rotate(22deg); } 60% { transform: rotate(-14deg); } }
 /* Two the same, so a pig that moves twice running starts again */
 @keyframes trot0 { 25%, 75% { transform: translateY(-7%) rotate(-5deg); } 50% { transform: none; } }
 @keyframes trot1 { 25%, 75% { transform: translateY(-7%) rotate(-5deg); } 50% { transform: none; } }
@@ -45,7 +46,7 @@
   .pigrace:has(.sign) { --pig: 48px; } .pigrace .sign { margin-top: 0; }
 }
 @media (max-height: 600px) {
-  .pigrace { --pig: 44px; } .pigrace .board, .lanes { gap: 3px; } .pigrace.screen { gap: 7px; padding-top: 2px; } .pigrace .lane .who { height: 20px; }
+  .pigrace { --pig: 44px; } .pigrace .board, .lanes { gap: 3px; } .pigrace.screen { gap: 6px; padding-top: 2px; } .pigrace .lane .who { height: 20px; }
   .pigrace .actions.pair:has(:nth-child(3)) .btn { padding-block: 2px; }
   .pigrace:has(.sign) { --pig: 38px; } .pigrace:has(.sign) .lane .who { height: 19px; } .pigrace .sign h1 { font-size: 21px; padding-block: 5px; }
 }

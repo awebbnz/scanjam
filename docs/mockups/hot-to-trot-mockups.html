@@ -2,6 +2,7 @@
 <!-- Every moment of Hot to Trot, drawn by the real game with made-up races. Nothing here can be played.
      To look: npm run dev, then /docs/mockups/hot-to-trot-mockups.html?screen=half&look=pop&players=5
      screen: back, backed, race, half, switch, chosen, run, finish, away, level, decider, over, guide, card.
+     mode: classic, tricks, share. In Dirty Tricks, trip shows a pig being tripped.
      look: pop, pub, cards, wall, neon, plain. players: 2 to 8.
      To save the pictures and check every size: node docs/mockups/hot-to-trot-mockups.mjs -->
 <html lang="en">
@@ -35,7 +36,7 @@ import '/src/plain.css';
 import { html, render } from 'lit-html';
 import { cover } from '/src/art/covers.js';
 import { hotToTrot } from '/src/games/hot-to-trot/index.js';
-import { leadIn, MOVE_MS, pricesFrom, settings, skip } from '/src/games/hot-to-trot/rules.js';
+import { leadIn, MODES, MOVE_MS, pricesFrom, settings, skip, TRIP_MS } from '/src/games/hot-to-trot/rules.js';
 import { COLOURS } from '/src/profile.js';
 import { showTheme, startThemes } from '/src/themes.js';
 import { hideSplash } from '/src/ui/splash.js';
@@ -47,7 +48,7 @@ startThemes();
 // The race is played by hand here: each move waits until it's asked for.
 let moves = [];
 const wait = window.setTimeout.bind(window);
-window.setTimeout = (then, ms, ...more) => (ms === MOVE_MS ? moves.push(then) : wait(then, ms, ...more));
+window.setTimeout = (then, ms, ...more) => (ms === MOVE_MS || ms === TRIP_MS ? moves.push(then) : wait(then, ms, ...more));
 
 // One race: Pickle, Gravy, Biscuit and Crumpet, and every move they make.
 const START = [3, 2, 5, 0], HALF = [6, 9, 11, 3];
@@ -57,22 +58,24 @@ const HOME = [[0, 3], [1, 3], [3, 3], [0, 3], [2, 2], [3, 2], [2, 2], [1, 1], [1
 const PEOPLE = [['Mia', 1, 2, 47, 2, 'stick'], ['Sam', 0, 5, 31, 1, 'double'], ['Christopher', 5, 0, 38, 0, 'switch:2'], ['Tom', 2, 6, 26, 3, 'stick'], ['Ava', 3, 3, 22, 2, 'double'], ['Priya', 4, 7, 35, 1, 'stick'], ['Leo', 6, 4, 19, 0, 'stick'], ['Wwwwwwwwwwww', 7, 1, 28, 2, 'stick']];
 
 /** The state at each moment, and how many moves have been shown. me is p1. */
-function moment(screen, count) {
+function moment(screen, count, mode) {
+  const tricks = MODES[mode].move === 'trip';
   const ids = PEOPLE.slice(0, count).map((_, i) => `p${i}`), coins = PEOPLE.slice(0, count).map((p) => p[3]), low = Math.min(...coins);
-  const base = { ...hotToTrot.create(ids, { mode: 'classic', length: 'medium' }), race: 3, beat: 7, starts: START, prices: pricesFrom(START), scores: Object.fromEntries(ids.map((id, i) => [id, coins[i]])), free: ids.filter((_, i) => coins[i] === low) };
+  const base = { ...hotToTrot.create(ids, { mode, length: 'medium' }), race: 3, beat: 7, starts: START, prices: pricesFrom(START), scores: Object.fromEntries(ids.map((id, i) => [id, coins[i]])), free: ids.filter((_, i) => coins[i] === low) };
   const some = (list, value) => Object.fromEntries(ids.map((id, i) => [id, list.includes(id) ? value(i) : null]));
   if (screen === 'back') return [{ ...base, picks: some(['p0', 'p2'], (i) => PEOPLE[i][4]) }, 0];
   if (screen === 'backed') return [{ ...base, picks: some(ids.slice(0, count > 2 ? 3 : 2), (i) => PEOPLE[i][4]) }, 0];
   const half = { ...base, phase: 'half', beat: 8, picks: some(ids, (i) => PEOPLE[i][4]), leg: { from: START, moves: TO_HALF }, late: pricesFrom(HALF) };
   if (screen === 'race') return [half, 4];
   if (screen === 'half' || screen === 'switch') return [{ ...half, choices: some(['p0', 'p2', 'p3'], () => 'in') }, Infinity];
-  if (screen === 'chosen') return [{ ...half, choices: some(['p0', 'p1', 'p3'], () => 'double') }, Infinity];
+  if (screen === 'chosen') return [{ ...half, choices: some(['p0', 'p1', 'p3'], () => (tricks ? 2 : 'double')) }, Infinity];
   if (screen === 'away') return [{ ...half, picks: { ...half.picks, p1: null }, missed: { ...half.missed, p1: 2 } }, Infinity];
-  const choices = Object.fromEntries(ids.map((id, i) => [id, /\d/.test(PEOPLE[i][5]) ? 2 : PEOPLE[i][5]]));
+  const choices = Object.fromEntries(ids.map((id, i) => [id, /\d/.test(PEOPLE[i][5]) ? 2 : tricks && i !== 1 && PEOPLE[i][4] !== 2 ? 2 : PEOPLE[i][5]])); // with tricks, everyone else trips the front pig
   let end = { ...half, choices };
   // The rules pay everyone, as they would for this run home.
   const luck = HOME.flatMap(([pig, steps], n) => { const at = [...HALF]; HOME.slice(0, n).forEach(([p, s]) => { at[p] += s; }); const running = [0, 1, 2, 3].filter((p) => at[p] < 20); return [(running.indexOf(pig) + 0.5) / running.length, (steps - 0.5) / 3]; });
   end = { ...skip(end, () => luck.shift() ?? 0.99), beat: 9 };
+  if (screen === 'trip') return [end, 1];
   if (screen === 'run') return [end, 9];
   if (screen === 'finish') return [end, Infinity];
   const last = { ...end, race: 7, scores: Object.fromEntries(ids.map((id, i) => [id, [97, 124, 88, 71, 64, 102, 53, 80][i]])), best: { id: 'p1', coins: 108, pig: 1, race: 7 } };
@@ -81,14 +84,14 @@ function moment(screen, count) {
   return screen === 'level' ? [level, Infinity] : [{ ...skip(level, () => 0.4), beat: 10 }, 12];
 }
 
-window.show = async (screen, look, count) => {
+window.show = async (screen, look, count, mode = 'classic') => {
   hideSplash?.();
   showTheme(look, screen === 'card' ? undefined : hotToTrot);
   const app = document.getElementById('app'), players = PEOPLE.slice(0, count).map(([name, colour, icon], i) => ({ id: `p${i}`, name, colour, icon, hex: COLOURS[colour][1] }));
-  if (screen === 'guide') render(html`<main class="screen white">${hotToTrot.guide('classic', settings('classic', 'medium'))}</main>`, app);
+  if (screen === 'guide') render(html`<main class="screen white">${hotToTrot.guide(mode, settings(mode, 'medium'))}</main>`, app);
   else if (screen === 'card') render(html`<main class="screen yellow"><div class="games several"><button class="game" data-suit=${hotToTrot.suit} data-letter="H" style="--card:${hotToTrot.colour}">${cover(hotToTrot)}<h2>${hotToTrot.name}</h2><p>${hotToTrot.blurb}</p><ul class="tags"><li>2–8 players</li></ul></button></div></main>`, app);
   else {
-    const [state, upTo] = moment(screen, count);
+    const [state, upTo] = moment(screen, count, mode);
     let now = { ...state, phase: 'backing', beat: state.beat - 1 };
     const draw = () => render(hotToTrot.view({ state: now, me: 'p1', pub: 'The White Swan', players, isHost: true, act() {}, command() {}, redraw: draw, openGuide() {} }), app);
     moves = [];
@@ -102,7 +105,7 @@ window.show = async (screen, look, count) => {
   }
   lightPage();
 };
-window.show(ask.get('screen') ?? 'half', ask.get('look') ?? 'pop', Number(ask.get('players') ?? 5));
+window.show(ask.get('screen') ?? 'half', ask.get('look') ?? 'pop', Number(ask.get('players') ?? 5), ask.get('mode') ?? 'classic');
 document.fonts.ready.then(() => { document.body.dataset.ready = 'yes'; });
 </script>
 </body>

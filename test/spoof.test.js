@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { act, createGame, deadline, guesser, remove, settings, skip, upNext, visible } from '../src/games/spoof/rules.js';
+import { act, createGame, deadline, guesser, guessing, isDone, range, remove, settings, skip, upNext, visible } from '../src/games/spoof/rules.js';
 
 const seeded = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const game = (ids = ['a', 'b', 'c'], more = {}) => createGame(ids, { mode: 'classic', length: 'medium', ...more });
@@ -88,6 +88,11 @@ describe('running out of time', () => {
     expect(deadline(g).ms).toBe(5_000);
     expect(act(g, 'a', 'guess:3', g.beat).slow).toEqual([]);
   });
+  it.each(['classic', 'together', 'old'])('ends by itself if everyone has gone in %s', (mode) => {
+    let g = game(undefined, { mode });
+    for (let i = 0; i < 200 && g.phase !== 'over'; i++) g = skip(g, seeded(i + 1));
+    expect(g.phase).toBe('over');
+  });
   it('copes when nobody guesses', () => {
     const g = guess(skip(game()), null, null, null);
     expect(g).toMatchObject({ phase: 'result', result: { off: null, best: [], won: {} } });
@@ -124,10 +129,10 @@ describe('the whole game', () => {
     expect(next(done)).toMatchObject({ phase: 'over', winner: g.line[1] });
     expect(remove(g, 'a')).toMatchObject({ phase: 'over', winner: 'b' });
   });
-  it('survives anyone being removed at any moment', () => {
+  it.each(['classic', 'together', 'old'])('survives anyone being removed at any moment in %s', (mode) => {
     for (let seed = 1; seed <= 300; seed++) {
       const random = seeded(seed);
-      let g = game(['a', 'b', 'c', 'd', 'e'], { length: 'short' });
+      let g = game(['a', 'b', 'c', 'd', 'e'], { mode, length: 'short' });
       for (let i = 0; i < 400 && g.phase !== 'over'; i++) {
         const id = g.order[Math.floor(random() * g.order.length)];
         if (random() < 0.02) g = remove(g, id, random);
@@ -135,10 +140,82 @@ describe('the whole game', () => {
         else g = act(g, id, ['hide', 'guess', 'read'][Math.floor(random() * 3)] + `:${Math.floor(random() * 16)}`, g.beat, random);
         if (g.phase === 'result') g = next(g, seed);
         expect(new Set(g.order).size).toBe(g.order.length);
-        if (g.phase === 'guessing') expect(g.order).toContain(guesser(g));
+        if (g.phase === 'guessing') expect(g.order).toContain(guesser(g) ?? guessing(g)[0]);
       }
       while (g.phase !== 'over') g = skip(g, random);
       expect(g.order).toContain(g.winner);
     }
+  });
+});
+
+describe('All at Once', () => {
+  const together = (ids, more = {}) => ({ ...game(ids, { mode: 'together' }), ...more });
+  const say = (g, said) => Object.entries(said).reduce((s, [id, n]) => act(s, id, `guess:${n}`, g.beat), g);
+  it('takes guesses in any order, lets people say the same, and keeps them secret', () => {
+    let g = hideAll(together(), { a: 1, b: 1, c: 1 });
+    expect(g).toMatchObject({ phase: 'guessing', target: null });
+    g = say(g, { c: 3, a: 3 });
+    expect(act(g, 'c', 'guess:4', g.beat)).toBe(g);
+    expect(act(g, 'b', 'guess:8', g.beat)).toBe(g); // b hid one, so 7 at most
+    expect(visible(g, 'b').guesses).toEqual({ c: 'in', a: 'in' });
+    expect(guessing(g)).toEqual(['b']);
+    expect(say(g, { b: 5 })).toMatchObject({ phase: 'result', scores: { a: 5, b: 0, c: 5 } });
+  });
+  it('shows everyone the leader’s coins, and what that rules out', () => {
+    const ended = { ...guess(hideAll(game(), { a: 0, b: 0, c: 0 }), 1, 2, 0), mode: 'together' };
+    let g = next({ ...ended, scores: { a: 1, b: 9, c: 4 } });
+    expect(g.shown).toBe('b');
+    g = act(g, 'b', 'hide:2', g.beat);
+    expect(visible(g, 'a').coins.b).toBe('in'); // not until everyone has hidden
+    g = hideAll(g, { a: 1, c: 3 });
+    expect(visible(g, 'a').coins).toEqual({ a: 1, b: 2, c: 'in' });
+    expect([range(g, 'a'), range(g, 'b')]).toEqual([[3, 6], [2, 8]]);
+    expect(remove(g, 'b')).toMatchObject({ shown: null, stray: 2, phase: 'guessing' });
+    expect(next({ ...ended, scores: { a: 5, b: 5, c: 5 } }).shown).toBeNull();
+    const two = { ...hideAll(together(['a', 'b']), { a: 1, b: 1 }) };
+    expect(next({ ...skip(two), scores: { a: 5, b: 0 } }).shown).toBeNull();
+  });
+  it('counts when time runs out, or the last one to guess leaves', () => {
+    const g = say(hideAll(together(), { a: 1, b: 1, c: 1 }), { a: 4, b: 5 });
+    expect(skip(g)).toMatchObject({ phase: 'result', guesses: { c: null }, result: { best: ['a'] } });
+    expect(remove(g, 'c')).toMatchObject({ phase: 'result', result: { total: 3, best: ['a'] } });
+    const one = remove(say(hideAll(together(), { a: 1, b: 1, c: 1 }), { b: 5 }), 'a');
+    expect(one).toMatchObject({ phase: 'guessing', beat: g.beat }); // c's tap still counts
+  });
+  it('pays triple in the last round, and plays off a shared lead', () => {
+    const g = say(hideAll(together(undefined, { round: 8 }), { a: 1, b: 1, c: 1 }), { a: 3, b: 3, c: 5 });
+    expect(g).toMatchObject({ scores: { a: 15, b: 15, c: 0 }, level: ['a', 'b'] });
+    const extra = hideAll(next(g), { a: 1, b: 1, c: 1 });
+    expect(guessing(extra).sort()).toEqual(['a', 'b']);
+    expect(next(say(extra, { a: 3, b: 5 }))).toMatchObject({ phase: 'over', winner: 'a' });
+  });
+});
+
+describe('Old School', () => {
+  const old = (more = {}) => ({ ...game(undefined, { mode: 'old' }), ...more });
+  it('takes a coin from whoever is spot on, and nobody else', () => {
+    const g = guess(hideAll(old(), { a: 1, b: 1, c: 1 }), 4, 3, 5);
+    expect(g).toMatchObject({ target: null, hand: { a: 3, b: 2, c: 3 }, scores: { a: 0, b: 1, c: 0 } });
+    expect(guess(hideAll(old(), { a: 1, b: 1, c: 1 }), 4, 2, 5)).toMatchObject({ hand: { a: 3, b: 3, c: 3 }, result: { won: {} } });
+  });
+  it('lets nobody hide more than they have left, and narrows the total', () => {
+    let g = old({ hand: { a: 1, b: 3, c: 2 } });
+    expect(act(g, 'a', 'hide:2', g.beat)).toBe(g);
+    g = hideAll(g, { a: 1, b: 0, c: 2 });
+    expect(['a', 'b', 'c'].map((id) => range(g, id))).toEqual([[1, 6], [0, 3], [2, 6]]);
+    for (let seed = 1; seed < 30; seed++) expect(skip(old({ hand: { a: 1, b: 3, c: 2 } }), seeded(seed)).coins.a).toBeLessThan(2);
+  });
+  it('ends as soon as someone has none left', () => {
+    const g = guess(hideAll(old({ round: 4, hand: { a: 3, b: 1, c: 2 }, scores: { a: 0, b: 2, c: 1 } }), { a: 1, b: 1, c: 1 }), 4, 3, 5);
+    expect(isDone(g)).toBe(true);
+    expect(next(g)).toMatchObject({ phase: 'over', winner: 'b' });
+    expect(next(remove(g, 'b'))).toMatchObject({ phase: 'hiding', round: 5 }); // they left, so it goes on
+  });
+  it('is won by whoever has fewest when the rounds run out, with an extra round if they’re level', () => {
+    const last = (scores, hand) => guess(hideAll(old({ round: 10, scores, hand }), { a: 0, b: 0, c: 0 }), 1, 2, 3);
+    expect(next(last({ a: 0, b: 2, c: 1 }, { a: 3, b: 1, c: 2 }))).toMatchObject({ phase: 'over', winner: 'b' });
+    const g = hideAll(next(last({ a: 1, b: 1, c: 0 }, { a: 2, b: 2, c: 3 })), { a: 1, b: 1, c: 1 });
+    expect([...g.line].sort()).toEqual(['a', 'b']);
+    expect(next(guess(g, 3, 5))).toMatchObject({ phase: 'over', winner: g.line[0] });
   });
 });

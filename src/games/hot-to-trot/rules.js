@@ -12,8 +12,10 @@
 //   free              who's in last place, so chooses for nothing at halfway
 //   leg               { from, moves }: where the pigs were, and every move since as [pig, steps]. The host decides a whole
 //                     leg at once and each phone plays it out, so the end of it is already known while it shows
-//   late, choices     what each pig pays from halfway, and what each person chose there: 'stick', 'double' or a pig
-//   bets, won         { pig, prize, cost, kind } once the choices are in, and what each person was paid
+//   late, choices     what each pig pays from halfway, and what each person chose there: 'stick', 'double' or a pig,
+//                     to switch to or, in Dirty Tricks, to trip
+//   bets, won         { pig, prize, cost, kind } once the choices are in, and what each person was paid. In Dirty Tricks,
+//                     `trip` is the pig they tripped. In Share the Prize, `split` is how many are on their pig
 //   missed            choices missed in a row. After two, they sit out until they tap something
 //   level             in a decider, who is racing for the win
 //   best              { id, coins, pig, race }: the biggest prize so far
@@ -22,12 +24,21 @@ export const TRACK = 20, TROUGH = 10; // steps to the finish, and to the halfway
 export const STARTS = [0, 2, 3, 5]; // the head starts, shuffled between the pigs every race
 export const AVERAGE = 6; // coins an average bet wins
 export const COST = { double: 8, switch: 3 };
+// move: what the third choice at halfway does. cost: what the paid choices cost.
+export const MODES = {
+  classic: { name: 'Classic', move: 'switch', cost: COST },
+  tricks: { name: 'Dirty Tricks', move: 'trip', cost: { double: 12, trip: 1 } },
+  share: { name: 'Share the Prize', move: 'switch', cost: { double: 12, switch: 5 }, split: true },
+};
+export const TRIP = 5; // steps a tripped pig goes back
 export const START_COINS = 10;
 export const LAST = 3; // the last race: every prize and price, times this
 export const RACES = { short: 4, medium: 7, long: 10 };
 export const BACK_MS = 15_000;
 export const HALF_MS = 15_000;
 export const MOVE_MS = 750; // each move of a pig
+export const TRIP_MS = 2_000; // a pig being tripped, with time to read who did it
+export const moveMs = ([, steps]) => (steps < 0 ? TRIP_MS : MOVE_MS);
 const RESULT_MS = 20_000; // then the next race starts by itself
 const ASLEEP = 2; // choices missed in a row
 
@@ -36,9 +47,9 @@ export const pays = (g) => (g.race === g.races ? LAST : 1);
 export const asleep = (g, id) => g.missed[id] >= ASLEEP;
 /** Moves' worth of waiting before a leg sets off, to see who is on what. */
 export const leadIn = (g) => (g.phase === 'decider' ? 5 : 2);
-export const legMs = (g) => (leadIn(g) + g.leg.moves.length) * MOVE_MS;
+export const legMs = (g) => leadIn(g) * MOVE_MS + g.leg.moves.reduce((ms, move) => ms + moveMs(move), 0);
 /** What a choice costs someone. If they haven't enough, it takes what they have. */
-export const costOf = (g, id, kind) => (g.free.includes(id) ? 0 : Math.min(COST[kind] * pays(g), g.scores[id]));
+export const costOf = (g, id, kind) => (g.free.includes(id) ? 0 : Math.min(MODES[g.mode].cost[kind] * pays(g), g.scores[id]));
 
 // ---- the odds ----
 // One pig at a time moves 1 to 3 steps, and every pig is as likely as any other. That's the same as each pig
@@ -88,7 +99,9 @@ export function chances(places) {
 }
 export const worth = ({ first, second }) => first + second / 2; // second pays half
 /** What each pig pays for winning, from these places: always even, so half of it is whole. */
-export const pricesFrom = (places) => chances(places).map((c) => 2 * Math.round(AVERAGE / worth(c) / 2));
+export const pricesFrom = (places, times = 1) => chances(places).map((c) => 2 * Math.round(times * AVERAGE / worth(c) / 2));
+/** Prizes for this group. When they're split they start bigger, by the size of the group. */
+const priced = (g, places) => pricesFrom(places, MODES[g.mode].split ? 1 + (g.order.length - 1) / 6 : 1).map((p) => p * pays(g));
 
 // ---- a leg of the race ----
 /** Where the pigs are after some of a leg's moves, and who is home, in order. */
@@ -135,7 +148,7 @@ function line(g, random) {
   const starts = shuffle(STARTS, random), next = { ...g, race: g.race + 1 };
   const coins = g.order.map((id) => g.scores[id]), low = Math.min(...coins);
   return {
-    ...next, phase: 'backing', beat: g.beat + 1, starts, prices: pricesFrom(starts).map((p) => p * pays(next)),
+    ...next, phase: 'backing', beat: g.beat + 1, starts, prices: priced(next, starts),
     free: next.race > 1 && low < Math.max(...coins) ? g.order.filter((id) => g.scores[id] === low) : [],
     picks: forAll(g.order, null), dealt: [], leg: null, late: null, choices: forAll(g.order, null), bets: {}, won: {}, level: [], ready: [],
   };
@@ -151,21 +164,32 @@ function setOff(g, random) {
   const dealt = deciding(g);
   const leg = race(g.starts, random, (places) => Math.max(...places) >= TROUGH);
   return {
-    ...g, phase: 'half', beat: g.beat + 1, dealt, missed: miss(g, dealt), leg, late: pricesFrom(after(leg).places).map((p) => p * pays(g)),
+    ...g, phase: 'half', beat: g.beat + 1, dealt, missed: miss(g, dealt), leg, late: priced(g, after(leg).places),
     picks: { ...g.picks, ...Object.fromEntries(dealt.map((id) => [id, Math.floor(random() * PIGS.length)])) },
   };
 }
 
+/** A prize split between everyone on the pig, rounded up. */
+export const share = (prize, split = 1) => Math.ceil(prize / split);
+
 /** Everyone has chosen, or run out of time. The run home, until two pigs have finished. */
 function runHome(g, random) {
-  const leg = race(after(g.leg).places, random, (_, home) => home.length === 2), { home } = after(leg);
+  const { move, split } = MODES[g.mode], from = after(g.leg).places, racing = g.order.filter((id) => g.picks[id] !== null);
+  // Tripped pigs go back first, as moves like any other. Once each, however many people trip them.
+  const trips = move === 'trip' ? [...new Set(racing.map((id) => g.choices[id]).filter(Number.isInteger))].map((pig) => [pig, -Math.min(TRIP, from[pig])]).filter(([, steps]) => steps) : [];
+  const leg = { from, moves: [...trips, ...race(after({ from, moves: trips }).places, random, (_, home) => home.length === 2).moves] }, { home } = after(leg);
   const bets = {}, won = {}, scores = { ...g.scores };
   let best = g.best;
-  for (const id of g.order.filter((one) => g.picks[one] !== null)) {
+  for (const id of racing) {
     const pig = g.picks[id], choice = g.choices[id] ?? 'stick';
-    const bet = bets[id] = Number.isInteger(choice) ? { pig: choice, prize: g.late[choice], cost: costOf(g, id, 'switch'), kind: 'switch' }
+    bets[id] = Number.isInteger(choice) && move === 'trip' ? { pig, prize: g.prices[pig], cost: costOf(g, id, 'trip'), kind: 'trip', trip: choice }
+      : Number.isInteger(choice) ? { pig: choice, prize: g.late[choice], cost: costOf(g, id, 'switch'), kind: 'switch' }
       : { pig, prize: g.prices[pig] * (choice === 'double' ? 2 : 1), cost: choice === 'double' ? costOf(g, id, 'double') : 0, kind: choice };
-    won[id] = bet.pig === home[0] ? bet.prize : bet.pig === home[1] ? bet.prize / 2 : 0;
+  }
+  for (const id of racing) {
+    const bet = bets[id];
+    if (split) bet.split = racing.filter((other) => bets[other].pig === bet.pig).length;
+    won[id] = home.includes(bet.pig) ? share(bet.pig === home[0] ? bet.prize : bet.prize / 2, bet.split) : 0;
     scores[id] += won[id] - bet.cost;
     if (won[id] > (best?.coins ?? 0)) best = { id, coins: won[id], pig: bet.pig, race: g.race };
   }
@@ -213,11 +237,11 @@ function check(g, random) {
 
 export function act(g, player, action, at, random = Math.random) {
   if (g.phase === 'over' || !g.order.includes(player) || at !== g.beat) return g;
-  const [, verb, digit] = /^(back|switch):([0-3])$/.exec(typeof action === 'string' ? action : '') ?? [];
+  const [, verb, digit] = /^(back|switch|trip):([0-3])$/.exec(typeof action === 'string' ? action : '') ?? [];
   const pig = Number(digit), awake = { ...g, missed: { ...g.missed, [player]: 0 } };
   if (verb === 'back' && g.phase === 'backing' && g.picks[player] === null) return check({ ...awake, picks: { ...g.picks, [player]: pig } }, random);
   if (g.phase === 'half' && deciding(g).includes(player)) {
-    const choice = action === 'stick' || action === 'double' ? action : verb === 'switch' && pig !== g.picks[player] ? pig : null;
+    const choice = action === 'stick' || action === 'double' ? action : verb === MODES[g.mode].move && pig !== g.picks[player] ? pig : null;
     if (choice !== null) return check({ ...awake, choices: { ...g.choices, [player]: choice } }, random);
   }
   if (action === 'next' && (g.phase === 'finish' || g.phase === 'decider') && !g.ready.includes(player)) return check({ ...awake, ready: [...g.ready, player] }, random);

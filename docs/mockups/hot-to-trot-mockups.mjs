@@ -1,6 +1,6 @@
 // Saves pictures of every moment of Hot to Trot, drawn by the real game, and checks that every screen fits every phone size.
 // Run: node docs/mockups/hot-to-trot-mockups.mjs [folder]   (the pictures go in docs/mockups unless you name a folder)
-//      add --check to only check, or --pictures to only save
+//      add --check to only check, --pictures to only save, or --types to only save the newer types
 import { chromium } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
@@ -8,6 +8,8 @@ import { createServer } from 'vite';
 const flags = process.argv.slice(2).filter((a) => a.startsWith('--')), [out = fileURLToPath(new URL('.', import.meta.url))] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const LOOKS = { pop: 'Pop art', pub: 'Pub board game', cards: 'Deck of cards', wall: 'Wallpaper', neon: 'Neon', plain: 'Plain' };
 const MOMENTS = { back: '1. Back a pig', race: '2. The race', half: '3. Halfway', switch: '4. If you switch', run: '5. The run home', finish: '6. The finish', over: '7. The winner', card: 'In the game list', guide: 'The rules', decider: 'Level at the end', away: 'Sitting out', backed: 'Waiting' };
+const CLASSIC = ['back', 'backed', 'race', 'half', 'switch', 'chosen', 'run', 'finish', 'away', 'level', 'decider'];
+const SCREENS = { classic: CLASSIC, tricks: ['half', 'switch', 'chosen', 'trip', 'run', 'finish'], share: ['back', 'backed', 'race', 'half', 'switch', 'chosen', 'run', 'finish'] };
 const SMALL = [375, 553], MAIN = [390, 664], TALL = [390, 844], WIDE = [486, 886];
 const server = await createServer({ root: fileURLToPath(new URL('../..', import.meta.url)), server: { port: 5209 }, logLevel: 'error' });
 await server.listen();
@@ -22,21 +24,21 @@ async function open(size, scale) {
   await page.waitForSelector('body[data-ready]');
   return page;
 }
-async function show(page, screen, look, players) {
+async function show(page, screen, look, players, mode = 'classic') {
   await page.evaluate(async (args) => {
     window.show(...args);
     await document.fonts.ready;
     await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-  }, [screen, look, players]);
+  }, [screen, look, players, mode]);
 }
 
 // ---- does everything fit? ----
 async function check(size) {
   const page = await open(size, 1), bad = [];
   let count = 0;
-  for (const look of Object.keys(LOOKS)) for (const players of [2, 3, 4, 5, 6, 7, 8]) for (const screen of ['back', 'backed', 'race', 'half', 'switch', 'chosen', 'run', 'finish', 'away', 'level', 'decider']) {
-    await show(page, screen, look, players);
+  for (const look of Object.keys(LOOKS)) for (const players of [2, 3, 4, 5, 6, 7, 8]) for (const [mode, screens] of Object.entries(SCREENS)) for (const screen of screens) {
+    await show(page, screen, look, players, mode);
     count++;
     const found = await page.evaluate(() => {
       const say = [], wide = document.documentElement.scrollWidth - innerWidth, tall = document.documentElement.scrollHeight - innerHeight;
@@ -50,7 +52,7 @@ async function check(size) {
       }
       return [...new Set(say)];
     });
-    if (found.length) bad.push(`${look} ${screen} ${players}p at ${size.join('x')}: ${found.join(', ')}`);
+    if (found.length) bad.push(`${mode} ${look} ${screen} ${players}p at ${size.join('x')}: ${found.join(', ')}`);
   }
   await page.close();
   return { bad, count };
@@ -61,14 +63,15 @@ if (!flags.includes('--pictures')) {
 }
 
 // ---- pictures ----
-/** One picture of several phones, each with a label. shots: rows of [screen, look, size, players, label]. */
+/** One picture of several phones, each with a label. shots: rows of [screen, look, size, players, label, mode]. */
 async function sheet(name, title, rows) {
+  if (flags.includes('--types') && !name.endsWith('types')) return;
   const pictures = [];
   for (const row of rows) {
     const done = [];
-    for (const [screen, look, size, players, label] of row) {
+    for (const [screen, look, size, players, label, mode] of row) {
       const page = await open(size, 2);
-      await show(page, screen, look, players);
+      await show(page, screen, look, players, mode);
       await page.waitForTimeout(look === 'neon' ? 400 : 120);
       done.push({ label, width: size[0], src: (await page.screenshot({ fullPage: screen === 'guide' })).toString('base64') });
       await page.close();
@@ -84,6 +87,10 @@ async function sheet(name, title, rows) {
 if (!flags.includes('--check')) {
   const styles = Object.entries(LOOKS);
   await Promise.all([
+    sheet('hot-to-trot-6-types', 'Dirty Tricks and Share the Prize', [
+      ['half', 'switch', 'trip', 'finish', 'guide'].map((s, i) => [s, styles[i][0], MAIN, 5, `Dirty Tricks: ${styles[i][1]}`, 'tricks']),
+      ['back', 'half', 'run', 'finish', 'guide'].map((s, i) => [s, styles[5 - i][0], MAIN, 5, `Share the Prize: ${styles[5 - i][1]}`, 'share']),
+    ]),
     sheet('hot-to-trot-1-a-race', 'Hot to Trot: one race, 5 players, Pop art', [['back', 'race', 'half', 'switch'], ['run', 'finish', 'over', 'guide']].map((row) => row.map((s) => [s, 'pop', MAIN, 5, MOMENTS[s]]))),
     sheet('hot-to-trot-2-styles', 'The run home, in every style', [styles.slice(0, 3), styles.slice(3)].map((row) => row.map(([look, label]) => ['run', look, MAIN, 5, label]))),
     sheet('hot-to-trot-5-covers', 'In the game list, and the winner', ['card', 'over'].map((s) => styles.map(([look, label]) => [s, look, s === 'card' ? [390, 250] : MAIN, 5, label]))),

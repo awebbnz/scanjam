@@ -6,6 +6,8 @@ Status: **locked 27 December 2026**. Mock-ups: https://claude.ai/artifact/9MepSX
 
 A website for playing party games on phones in the same room. One person starts a room, the others scan a QR code, the host picks a game. There is no app, account or install. The first game is Hogwash, which plays like Pass the Pigs.
 
+The tagline is “Phones out, pub’s open, pigs on the loose.” The owner asked for something silly that joins phones, pubs and pigs.
+
 ## Locked decisions
 
 | # | Decision | Choice | Why |

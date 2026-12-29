@@ -200,7 +200,7 @@ const homeScreen = () => {
   const saved = savedRoom();
   return html`<main class="screen yellow">
     <div class="grow"></div>${pigArt('feet', 'hero')}
-    ${heading(NAME, 'logo')}<p class="centre lead">Party games for the phones already in the room.</p>
+    ${heading(NAME, 'logo')}<p class="centre lead">Phones out, pub’s open, pigs on the loose.</p>
     <div class="grow"></div>
     ${saved ? html`<button class="btn" @click=${() => openRoom(saved)}>Back to ${saved.pub}</button>` : nothing}
     <button class="btn ${saved ? 'light' : ''}" @click=${() => { setHash('new'); set({ view: 'profile', role: 'host' }); }}>Open a pub</button>
