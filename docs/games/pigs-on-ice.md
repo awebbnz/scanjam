@@ -1,6 +1,6 @@
 # Pigs on Ice
 
-Status: **built, 30 December 2026. Not published, and not yet tried on a real phone.** It's on the branch `claude/pig-action-3d`.
+Status: **built and published**, 30 December 2026, before it had been tried on a real phone.
 
 Pictures, drawn by the real game: [a go](../mockups/pigs-on-ice-1-a-go.jpg), [other sizes and the flat version](../mockups/pigs-on-ice-2-sizes-and-flat.jpg).
 

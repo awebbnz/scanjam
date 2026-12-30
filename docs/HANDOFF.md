@@ -12,9 +12,9 @@ For anyone, or any new session, picking this up. Last updated 30 December 2026.
 
 ## Where things stand
 
-- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round**, **Spoof**, **Hot to Trot**, **Liar's Dice** and **Higher / Lower**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
+- Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round**, **Spoof**, **Hot to Trot**, **Liar's Dice** and **Higher / Lower**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain. **Pigs on Ice** is live too, in Pop art only.
 - **Liar's Dice** was published on 29 December 2026, before real people had played it. See [its page](games/liars-dice.md). It's the first game with a smaller group: 3 to 5 players.
-- **Pigs on Ice is built but not published**, 30 December 2026, on the branch `claude/pig-action-3d`. It's the first game in 3D, and the first in one style only, Pop art. It has not been tried on a real phone, so do that before publishing. See [its page](games/pigs-on-ice.md). The owner chose it from [three ideas](games/pigs-3d.md).
+- **Pigs on Ice** was published on 30 December 2026, before it had been tried on a real phone. It's the first game in 3D, and the first in one style only, Pop art. See [its page](games/pigs-on-ice.md). The owner chose it from [three ideas](games/pigs-3d.md).
 - **Browsing**, 30 December 2026: a host with nobody in yet can look through the games and their rules, on their own phone only. `browsing` and `go()` in `src/main.js`.
 - **Too many people**: a game is greyed out when the pub holds more than it allows, with "For up to 5 players". Before, it started without the extras.
 - **Higher / Lower** was published on 29 December 2026, before real people had played it. It's for 3 to 8 players. See [its page](games/higher-lower.md). It has 50 checked facts, so a second game repeats most subjects.
@@ -151,7 +151,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 
 ## Next
 
-0. **Try Pigs on Ice on real phones**, an older one if possible, then decide whether to publish it. What to watch for is on [its page](games/pigs-on-ice.md#only-a-real-phone-and-real-people-can-tell).
+0. **Try Pigs on Ice on real phones**, an older one if possible. What to watch for is on [its page](games/pigs-on-ice.md#only-a-real-phone-and-real-people-can-tell).
 1. **Try Deck of cards on a real phone**: scan the lobby's QR code, and scroll the rules on an older one. Do the same for version 2 of Pub board game.
 2. **Try version 2 of Pop art on a real phone**, an iPhone and an Android if possible: the turning rays, scrolling and the lobby's QR code. Do the same for Wallpaper, and see how long its pictures take on a slow connection. Try Neon on an older phone and a newer one, then set `SLOW_MS` in `src/ui/backdrop.js` from what they show.
 3. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
