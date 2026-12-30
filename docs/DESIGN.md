@@ -22,7 +22,7 @@ Remaining choices are made without check-ins, unless one would cost money, need 
 ## Flow
 
 1. **Home**: open a pub or join one. The host enters their name and the pub's name, and picks a colour and an icon.
-2. **Lobby** (host): pub sign, QR code, four-character room code, players appearing as they join, and a swipeable game length. Guests see the length too.
+2. **Lobby** (host): pub sign, QR code, four-character room code, players appearing as they join, and a swipeable game length. Guests see the length too. Until someone joins, the host can **browse the games**: the list, each game's types and its rules, with nothing greyed out. Only the host's phone moves. Everyone else's stays in the lobby with the code, and the host sees how many are in. Once there are enough people, "Choose this game" brings every phone to its rules.
 3. **Join** (guest): scanning opens this screen with the room filled in. Enter a name, pick a colour and an icon.
 4. **Pick a game** from the launcher, then a **game type** (host picks, others see it). A game with only one type skips that step. A game that the pub has too few or too many people for is greyed out and says so: "Needs 3 players" or "For up to 5 players". The type's rules page shows on every phone until the host starts.
 5. **Play**, then **winner**, then play again or return to the games.
@@ -43,7 +43,7 @@ The pub handles everything that isn't the game itself, so no game asks for any o
 
 ## Styles
 
-The host picks a style in the lobby, and every phone in the pub follows. A guest's phone changes when they go in, not while they fill in the join form. The choice is remembered on the host's phone. A game lists the styles it has artwork for. If the pub's style isn't one of them, that game uses its own first style, and the pub's style returns afterwards. Its card in the game list names the style, and the next screen says why every phone changed. All four games come in every style, so this only matters for a new game that starts with fewer.
+The host picks a style in the lobby, and every phone in the pub follows. A guest's phone changes when they go in, not while they fill in the join form. The choice is remembered on the host's phone. A game lists the styles it has artwork for. If the pub's style isn't one of them, that game uses its own first style, and the pub's style returns afterwards. Its card in the game list names the style, and the next screen says why every phone changed. All the games come in every style, so this only matters for a new game that starts with fewer.
 
 | Style | State | Look |
 |---|---|---|

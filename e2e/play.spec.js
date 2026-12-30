@@ -628,6 +628,44 @@ test('Higher / Lower keeps answers and votes secret, survives a reload, and lets
   for (const p of [...all, late]) expect(p.errors).toEqual([]);
 });
 
+test('a host alone can browse the games, and nobody else’s phone moves until one is chosen', async ({ browser }) => {
+  const [host, mia, tom] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
+  const link = await openRoom(host);
+  await host.getByRole('button', { name: 'Browse the games' }).click();
+  await expect(host.locator('button.game')).toHaveCount(6);
+  for (const game of await host.locator('button.game').all()) await expect(game).toBeEnabled();
+  await host.getByRole('button', { name: 'Look at Hogwash' }).click();
+  await host.getByRole('button', { name: 'Classic' }).click(); // a type, then its rules
+  await expect(host.getByRole('button', { name: 'Needs 2 players' })).toBeDisabled();
+  await host.getByRole('button', { name: 'Back to game types' }).click();
+  await host.getByRole('button', { name: 'Back to games' }).click();
+  await host.getByRole('button', { name: 'Look at Liar’s Dice' }).click();
+  await expect(host.getByRole('button', { name: 'Needs 3 players' })).toBeDisabled();
+
+  await join(mia, link, 'Mia');
+  await expect(mia.locator('svg.qr')).toBeVisible(); // still the lobby
+  await expect(host.getByText('The last player with dice wins.')).toBeVisible(); // and the host hasn't been moved
+  await host.getByRole('button', { name: 'Back to games' }).click();
+  await expect(host.getByText('2 in the pub')).toBeVisible();
+  await host.getByRole('button', { name: 'Look at Liar’s Dice' }).click();
+  await join(tom, link, 'Tom');
+  await host.getByRole('button', { name: 'Choose this game' }).click();
+  for (const p of [mia, tom]) await expect(p.getByText('The last player with dice wins.')).toBeVisible();
+  await host.getByRole('button', { name: 'Start the game' }).click();
+  await expect(mia.getByText('Round 1', { exact: true })).toBeVisible();
+  for (const p of [host, mia, tom]) expect(p.errors).toEqual([]);
+});
+
+test('browsing goes back to the lobby', async ({ browser }) => {
+  const host = await phone(browser);
+  await openRoom(host);
+  await host.getByRole('button', { name: 'Browse the games' }).click();
+  await host.getByRole('button', { name: 'Back to the lobby' }).click();
+  await expect(host.locator('svg.qr')).toBeVisible();
+  await expect(host.getByRole('button', { name: 'Browse the games' })).toBeVisible();
+  expect(host.errors).toEqual([]);
+});
+
 test('a game for up to five can’t start with six, and says so', async ({ browser }) => {
   const all = await Promise.all(Array.from({ length: 6 }, () => phone(browser)));
   const [host, ...guests] = all, link = await openRoom(host);

@@ -14,6 +14,7 @@ For anyone, or any new session, picking this up. Last updated 29 December 2026.
 
 - Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round**, **Spoof**, **Hot to Trot**, **Liar's Dice** and **Higher / Lower**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
 - **Liar's Dice** was published on 29 December 2026, before real people had played it. See [its page](games/liars-dice.md). It's the first game with a smaller group: 3 to 5 players.
+- **Browsing**, 30 December 2026: a host with nobody in yet can look through the games and their rules, on their own phone only. `browsing` and `go()` in `src/main.js`.
 - **Too many people**: a game is greyed out when the pub holds more than it allows, with "For up to 5 players". Before, it started without the extras.
 - **Higher / Lower** was published on 29 December 2026, before real people had played it. It's for 3 to 8 players. See [its page](games/higher-lower.md). It has 50 checked facts, so a second game repeats most subjects.
 - **Also next**: play Hot to Trot, Spoof and One More Round on real phones (see [Next](#next)).

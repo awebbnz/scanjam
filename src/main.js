@@ -68,6 +68,7 @@ const app = {
   detail: '', // guest only: the route in use, or why it failed, to help work out problems
   info: null, // guest only: colours taken, room full
   joining: false,
+  browse: null, // host only: looking through the games before enough people are in, { screen, choice }. Only on this phone
   ended: null,
   form: { name: load('profile')?.name ?? '', colour: load('profile')?.colour ?? 0, icon: cleanIcon(load('profile')?.icon), pub: load('pub') ?? PUB_IDEAS[Math.floor(Math.random() * PUB_IDEAS.length)], code: '' },
 };
@@ -84,7 +85,7 @@ function goHome() {
   net = host = null;
   setHash('');
   document.querySelector('dialog')?.close();
-  set({ view: 'home', role: null, code: null, room: null, me: null, status: null, info: null, joining: false });
+  set({ view: 'home', role: null, code: null, room: null, me: null, status: null, info: null, joining: false, browse: null });
 }
 
 function end(title, text) {
@@ -174,6 +175,28 @@ function submitProfile(e) {
 }
 
 const command = (name, ...args) => host?.[name](...args);
+
+// While the host waits for people, they can look through the games. Their phone goes ahead alone, and everyone
+// else's stays in the lobby, with the code to scan, until a game is chosen.
+const browsing = {
+  showLobby: () => set({ browse: null }),
+  showGames: () => set({ browse: { screen: 'pick', choice: null } }),
+  showModes(game) {
+    const { modes } = games[game];
+    set({ browse: modes.length === 1 ? { screen: 'rules', choice: { game, mode: modes[0].id } } : { screen: 'modes', choice: { game, mode: null } } });
+  },
+  showRules: (mode) => set({ browse: { screen: 'rules', choice: { ...app.browse.choice, mode } } }),
+  startGame() { // enough people are in now, so everyone sees the rules
+    const { game, mode } = app.browse.choice;
+    app.browse = null;
+    command('showModes', game);
+    command('showRules', mode);
+  },
+};
+/** Moves between the lobby, the games and their rules: on every phone, or just this one while browsing. */
+const go = (name, ...args) => (app.browse ? browsing[name](...args) : command(name, ...args));
+/** What this phone shows of the room. */
+const shown = () => ({ ...app.room, ...app.browse });
 const act = (action, at) => (app.role === 'host' ? host.act(app.me, action, at) : net.send({ t: 'act', action, at }));
 const removePlayer = (p) => { if (confirm(`Take ${p.name} out of the pub?`)) host.removePlayer(p.id); };
 
@@ -337,10 +360,10 @@ const lobbyScreen = (players, isHost) => {
     ${people(players, app.me, isHost ? removePlayer : null)}</div>
     ${isHost ? routeCheck() : nothing}
     <div class="grow"></div>
-    ${isHost ? html`<div class="actions">${lengthPicker(online)}<button class="btn" ?disabled=${online < 2} @click=${() => command('showGames')}>${online < 2 ? 'Waiting for players' : 'Choose a game'}</button>
+    ${isHost ? html`<div class="actions">${lengthPicker(online)}<button class="btn" @click=${online < 2 ? browsing.showGames : () => command('showGames')}>${online < 2 ? 'Browse the games' : 'Choose a game'}</button>
       <p class="centre small" role="status">${app.status === 'offline'
         ? 'Can’t reach the connection service. New players can’t join until it’s back.'
-        : 'Keep this phone open. It runs the pub.'}</p></div>`
+        : online < 2 ? 'Have a look while people come in.' : 'Keep this phone open. It runs the pub.'}</p></div>`
     : html`<p class="centre">Waiting for ${hostName} to choose a game.</p>
       <p class="centre small">${lengthNote(online)}</p>
       <p class="centre small">Connected ${app.detail === 'relay' ? 'through the relay' : 'directly'}.</p>`}
@@ -350,12 +373,15 @@ const lobbyScreen = (players, isHost) => {
 /** Why a game can't start with this many people, or null if it can. */
 const wrongSize = (game, online) => (online < game.min ? `Needs ${game.min} players` : online > game.max ? `For up to ${game.max} players` : null);
 
+/** Who's in so far, for a host who has wandered off to look at the games. */
+const stillIn = (online) => html`<p class="centre" role="status">${online} in the pub. Code: <b>${app.code}</b></p>`;
+
 const pickScreen = (players, isHost) => {
   const online = players.filter((p) => p.online).length;
   const hostName = players.find((p) => p.id === app.room.hostId)?.name;
   const list = Object.values(games);
   const several = list.length > 1;
-  const choose = (game) => () => command('showModes', game.id);
+  const choose = (game) => () => go('showModes', game.id);
   const about = (game) => html`${cover(game)}<h2>${game.name}</h2><p>${game.blurb}</p>
     <ul class="tags"><li>${game.min}–${game.max} players</li>${game.tags.map((t) => html`<li>${t}</li>`)}
     ${game.themes.includes(app.room.look) ? nothing : html`<li>${themeName(game.themes[0])} style</li>`}</ul>`;
@@ -363,19 +389,20 @@ const pickScreen = (players, isHost) => {
   const card = (game) => {
     const wrong = wrongSize(game, online);
     if (several && isHost) {
-      return html`<button class="game" data-suit=${game.suit ?? 'spade'} data-letter=${game.name[0]} style="--card:${game.colour}" aria-label="Choose ${game.name}" ?disabled=${wrong !== null} @click=${choose(game)}>
+      return html`<button class="game" data-suit=${game.suit ?? 'spade'} data-letter=${game.name[0]} style="--card:${game.colour}" aria-label="${app.browse ? 'Look at' : 'Choose'} ${game.name}" ?disabled=${wrong !== null && !app.browse} @click=${choose(game)}>
         ${about(game)}${wrong ? html`<span class="tag">${wrong}</span>` : nothing}</button>`;
     }
     return html`<section class="game" data-suit=${game.suit ?? 'spade'} data-letter=${game.name[0]} style="--card:${game.colour}">${about(game)}
-      ${isHost ? html`<button class="btn" ?disabled=${wrong !== null} @click=${choose(game)}>${wrong ?? 'Choose'}</button>` : nothing}</section>`;
+      ${isHost ? html`<button class="btn" ?disabled=${wrong !== null && !app.browse} @click=${choose(game)}>${app.browse ? 'Look' : wrong ?? 'Choose'}</button>` : nothing}</section>`;
   };
   return html`<main class="screen yellow">
-    ${topBar(app.room.pub, isHost ? backButton('Back to the lobby', () => command('showLobby')) : backButton('Leave the pub', leaveRoom))}
-    ${heading('Pick a game')}
+    ${topBar(app.room.pub, isHost ? backButton('Back to the lobby', () => go('showLobby')) : backButton('Leave the pub', leaveRoom))}
+    ${heading(app.browse ? 'Have a look' : 'Pick a game')}
+    ${app.browse ? stillIn(online) : nothing}
     <div class="games ${several ? 'several' : ''}">${list.map(card)}</div>
     ${several ? nothing : html`<div class="soon">More games will land here</div>`}
     <div class="grow"></div>
-    <p class="centre small">${isHost ? 'Only you can pick. Everyone else sees this screen and waits.' : `${hostName} is picking.`}</p>
+    <p class="centre small">${app.browse ? 'Only you can see this. Tap a game for its rules.' : isHost ? 'Only you can pick. Everyone else sees this screen and waits.' : `${hostName} is picking.`}</p>
   </main>`;
 };
 
@@ -383,16 +410,16 @@ const styleNote = (game) => (game.themes.includes(app.room.look) ? nothing
   : html`<p class="card note">${game.name} doesn’t come in ${themeName(app.room.look)}, so every phone changes to ${themeName(game.themes[0])} for this game. Your pub’s style comes back afterwards.</p>`);
 
 const modesScreen = (players, isHost) => {
-  const game = games[app.room.choice.game];
+  const game = games[shown().choice.game];
   const hostName = players.find((p) => p.id === app.room.hostId)?.name;
   const online = players.filter((p) => p.online).length;
   const card = (m) => html`<h2>${m.name}</h2><span class="tag">${game.tag(game.settings(m.id, app.room.length, online))}</span><p>${m.blurb}</p>`;
   return html`<main class="screen yellow">
-    ${topBar(app.room.pub, isHost ? backButton('Back to games', () => command('showGames')) : backButton('Leave the pub', leaveRoom))}
-    ${heading(isHost ? 'Which game type?' : game.name)}
+    ${topBar(app.room.pub, isHost ? backButton('Back to games', () => go('showGames')) : backButton('Leave the pub', leaveRoom))}
+    ${heading(app.browse ? game.name : isHost ? 'Which game type?' : game.name)}
     ${styleNote(game)}
     <ul class="modes">${game.modes.map((m) => html`<li>${isHost
-      ? html`<button class="card" @click=${() => command('showRules', m.id)}>${card(m)}</button>`
+      ? html`<button class="card" @click=${() => go('showRules', m.id)}>${card(m)}</button>`
       : html`<div class="card">${card(m)}</div>`}</li>`)}</ul>
     <div class="grow"></div>
     <p class="centre small">${isHost ? 'Tap one to see its rules before you start.' : `${hostName} is choosing.`}</p>
@@ -400,19 +427,19 @@ const modesScreen = (players, isHost) => {
 };
 
 const rulesScreen = (players, isHost) => {
-  const { game: id, mode } = app.room.choice;
+  const { game: id, mode } = shown().choice;
   const game = games[id];
   const online = players.filter((p) => p.online).length;
   const wrong = wrongSize(game, online);
   const hostName = players.find((p) => p.id === app.room.hostId)?.name;
   return html`<main class="screen white">
-    ${topBar(app.room.pub, isHost ? (game.modes.length > 1 ? backButton('Back to game types', () => command('showModes', id)) : backButton('Back to games', () => command('showGames'))) : backButton('Leave the pub', leaveRoom))}
+    ${topBar(app.room.pub, isHost ? (game.modes.length > 1 ? backButton('Back to game types', () => go('showModes', id)) : backButton('Back to games', () => go('showGames'))) : backButton('Leave the pub', leaveRoom))}
     ${game.modes.length > 1 ? nothing : styleNote(game)}
     ${game.guide(mode, game.settings(mode, app.room.length, online))}
     <div class="grow"></div>
     <div class="actions">${isHost
-      ? html`<button class="btn" ?disabled=${wrong !== null} @click=${() => command('startGame')}>
-          ${wrong ?? 'Start the game'}</button>`
+      ? html`<button class="btn" ?disabled=${wrong !== null} @click=${() => go('startGame')}>
+          ${wrong ?? (app.browse ? 'Choose this game' : 'Start the game')}</button>`
       : html`<p class="centre">Have a read. ${hostName} will start the game.</p>`}</div>
   </main>`;
 };
@@ -478,18 +505,18 @@ const screen = () => {
   if (app.view !== 'room') return homeScreen();
   const isHost = app.role === 'host';
   const players = app.room.players.map((p) => ({ ...p, hex: COLOURS[p.colour][1] }));
-  const by = { lobby: lobbyScreen, pick: pickScreen, modes: modesScreen, rules: rulesScreen, game: gameScreen }[app.room.screen];
+  const by = { lobby: lobbyScreen, pick: pickScreen, modes: modesScreen, rules: rulesScreen, game: gameScreen }[shown().screen];
   return by(players, isHost);
 };
 
 let lastScreen = '';
 function draw() {
-  const now = [app.view, app.room?.screen, app.room?.game?.state.phase, app.room?.game?.state.turn].join();
+  const now = [app.view, shown().screen, app.browse?.choice?.game, app.room?.game?.state.phase, app.room?.game?.state.turn].join();
   if (now !== lastScreen) scrollTo(0, 0);
   lastScreen = now;
   // The host chooses the look for the whole pub. Outside one, use this phone's last choice. That
   // includes the join form: restyling it when the pub is found would move it under someone's finger.
-  const inGame = app.room && ['modes', 'rules', 'game'].includes(app.room.screen) && games[app.room.choice?.game];
+  const inGame = app.room && ['modes', 'rules', 'game'].includes(shown().screen) && games[shown().choice?.game];
   showTheme(themeFor(app.room?.look ?? load('look'), inGame), inGame || undefined);
   render(html`${screen()}${connectionNotice()}`, document.getElementById('app'));
   const bg = document.querySelector('main.screen');
