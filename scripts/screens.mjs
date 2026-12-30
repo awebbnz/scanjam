@@ -13,6 +13,7 @@ import * as hog from '../src/games/hogwash/rules.js';
 import * as liars from '../src/games/liars-dice/rules.js';
 import * as omr from '../src/games/one-more-round/rules.js';
 import * as pigRace from '../src/games/hot-to-trot/rules.js';
+import * as ice from '../src/games/pigs-on-ice/rules.js';
 import * as spoof from '../src/games/spoof/rules.js';
 
 const [folder, styles, wanted = '', sizes = '390x844,390x664,375x553', scale = 1] = process.argv.slice(2);
@@ -58,6 +59,15 @@ const raced = (steps, players = FIVE, more = {}) => (g) => {
   for (let i = 0; i < steps; i++) s = pigRace.skip(s, random);
   return s;
 };
+const onIce = play('pigs-on-ice', ice, 'classic');
+/** Partway through: a few goes by themselves, then whatever is wanted. */
+const slid = (goes, more = {}, seed = 5) => (g) => {
+  const random = luck(seed);
+  const fling = (s, id) => { const { x, z } = s.spots[id], a = Math.atan2(-z, -x) / (2 * Math.PI) + (random() - 0.5) * 0.12; return `fling:${Math.round(((a + 1) % 1) * ice.TURN) % ice.TURN}:${Math.round(350 + random() * 450)}`; };
+  let s = { ...g, go: 11 - Math.ceil(goes) - 1, scores: Object.fromEntries(g.order.map((id, i) => [id, [21, 24, 18, 17, 15, 104, 9, 0][i]])), ...more };
+  for (let i = 0; i < goes; i++) { for (const id of g.order) s = ice.act(s, id, fling(s, id), s.beat); if (i + 1 <= goes) s = ice.skip(s); }
+  return s;
+};
 const on = { night: 3, beat: 9, scores: FIVE_SCORES, seen: ['sing', 'dog'], prizes: 2, pocket: 9, jar: 12, card: { name: 'raffle', plus: 5 } };
 const picks = (...list) => Object.fromEntries(list.map((p, i) => [`p${i + 1}`, p]));
 const total = (players) => (g) => ({ coins: scores(...ids(players).map((_, i) => [2, 0, 3, 1, 2, 3, 0, 1][i])), round: 3, scores: players === FIVE ? FIVE_SCORES : EIGHT_SCORES, beat: 9, opened: 5, order: g.order, line: g.order });
@@ -71,7 +81,7 @@ const SCREENS = {
   lobby: room('lobby'), 'lobby-guest': { ...room('lobby'), guest: true }, 'lobby-two': room('lobby', { players: FIVE.slice(0, 2) }), 'lobby-eight': room('lobby', { players: EIGHT, pub: LONG_PUB }),
   styles: { ...room('lobby'), click: ['Style'] }, 'browse-games': { ...room('lobby', { players: FIVE.slice(0, 1) }), click: ['Browse the games'] }, 'browse-types': { ...room('lobby', { players: FIVE.slice(0, 1) }), click: ['Browse the games', 'Look at Hogwash'] }, 'browse-rules': { ...room('lobby', { players: FIVE.slice(0, 1) }), click: ['Browse the games', 'Look at Liar’s Dice'] }, 'lobby-one': room('lobby', { players: FIVE.slice(0, 1) }), games: room('pick'), 'games-guest': { ...room('pick'), guest: true },
   'modes-hogwash': room('modes', { game: 'hogwash' }), 'modes-round': room('modes', { game: 'one-more-round' }), 'modes-spoof': room('modes', { game: 'spoof' }), 'modes-pigs': room('modes', { game: 'hot-to-trot' }),
-  'rules-hogwash': room('rules', { game: 'hogwash', mode: 'scratchings' }), 'rules-round': room('rules', { game: 'one-more-round', mode: 'sneak' }), 'rules-pigs': room('rules', { game: 'hot-to-trot', mode: 'classic' }), 'rules-spoof': room('rules', { game: 'spoof', mode: 'classic' }), 'rules-dice': room('rules', { game: 'liars-dice', mode: 'classic' }), 'rules-hilo': room('rules', { game: 'higher-lower', mode: 'classic' }), 'rules-dice-eight': room('rules', { game: 'liars-dice', mode: 'classic' }, EIGHT),
+  'rules-hogwash': room('rules', { game: 'hogwash', mode: 'scratchings' }), 'rules-round': room('rules', { game: 'one-more-round', mode: 'sneak' }), 'rules-pigs': room('rules', { game: 'hot-to-trot', mode: 'classic' }), 'rules-spoof': room('rules', { game: 'spoof', mode: 'classic' }), 'rules-dice': room('rules', { game: 'liars-dice', mode: 'classic' }), 'rules-hilo': room('rules', { game: 'higher-lower', mode: 'classic' }), 'rules-ice': room('rules', { game: 'pigs-on-ice', mode: 'classic' }), 'rules-dice-eight': room('rules', { game: 'liars-dice', mode: 'classic' }, EIGHT),
 
   'spoof-hide': cups({ round: 3, scores: FIVE_SCORES }), 'spoof-hidden': cups({ round: 3, scores: FIVE_SCORES, coins: scores(2, 1, null, null, 3) }),
   'spoof-guess': { ...cups((g) => ({ ...total(FIVE)(g), phase: 'guessing', line: ['p2', 'p1', 'p3', 'p4', 'p5'], turn: 1, target: 'p2', guesses: { p2: 10 } })), click: ['8'] },
@@ -99,6 +109,12 @@ const SCREENS = {
   'pigs-level': races((g) => ({ ...raced(2)(g), race: 7, scores: scores(40, 40, 18, 17, 15) })), 'pigs-extra': races((g) => pigRace.skip({ ...raced(2)(g), race: 7, scores: scores(40, 40, 18, 17, 15) }, luck())),
   'pigs-over': races((g) => pigRace.skip({ ...raced(2)(g), race: 7 })), 'pigs-over-eight': races((g) => pigRace.skip({ ...raced(2, EIGHT)(g), race: 7 }), EIGHT, { pub: LONG_PUB }),
   'pigs-guide': { ...races({ race: 3, scores: FIVE_SCORES }), click: ['How scoring works'] },
+
+  'ice-start': onIce({}), 'ice-aim': onIce(slid(2)), 'ice-aim-two': onIce(slid(2), FIVE.slice(0, 2)), 'ice-aim-eight': onIce(slid(2), EIGHT), 'ice-in': onIce((g) => ['p1', 'p3'].reduce((s, id) => ice.act(s, id, 'stay', s.beat), slid(2)(g))),
+  'ice-points': onIce(slid(1.5)), 'ice-points-eight': onIce(slid(1.5), EIGHT), 'ice-fell': onIce((g) => ice.skip(ice.act({ ...g, scores: FIVE_SCORES, go: 4 }, 'p1', 'fling:900:900', g.beat))), 'ice-last': onIce(slid(2, { go: 8 })),
+  'ice-tie': onIce((g) => ice.skip(ice.skip({ ...g, go: 10, scores: scores(20, 20, 18, 17, 15) }))), 'ice-tie-watch': onIce((g) => ice.skip(ice.skip({ ...g, go: 10, scores: scores(12, 20, 20, 17, 15) }))),
+  'ice-late': onIce(() => ice.createGame(['p2', 'p3', 'p4', 'p5'], { mode: 'classic', length: 'medium' })),
+  'ice-over': onIce({ phase: 'over', winner: 'p2', scores: FIVE_SCORES }), 'ice-over-eight': onIce({ phase: 'over', winner: 'p6', tries: 1, scores: EIGHT_SCORES }, EIGHT, { pub: LONG_PUB }), 'ice-guide': { ...onIce({}), click: ['How scoring works'] },
 
   'round-opening': night({ phase: 'opening', beat: 2, seen: ['dog'], prizes: 0, pocket: 0, jar: 0, card: { name: 'dog', plus: null } }),
   'round-pick': night({ ...on, phase: 'picking', inn: ['p1', 'p2', 'p3', 'p5'], home: { p4: 7 }, picks: picks(null, 'in', null, null, null) }),
@@ -136,7 +152,7 @@ const pretend = { name: 'pretend', enforce: 'pre', transform(code, id) {
 } };
 const server = await createServer({ plugins: [pretend], server: { port: PORT, hmr: false }, optimizeDeps: { entries: ['index.html'] }, logLevel: 'error' });
 await server.listen();
-const browser = await chromium.launch({ args: styles.includes('neon') ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [] }); // Neon needs graphics, drawn in software
+const browser = await chromium.launch({ args: styles.includes('neon') || !wanted || wanted.includes('ice') ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [] }); // Neon and 3D need graphics, drawn in software
 
 /** What a machine can check, as a list of complaints. */
 const audit = () => {
@@ -185,6 +201,7 @@ async function shoot(page, style, size, name) {
   if (splash) await page.evaluate(async (s) => { (await import('/src/ui/splash.js')).splash(s); }, splash);
   await page.waitForTimeout(splash ? 60 : 80);
   const settled = async () => { if (style.startsWith('neon')) { await page.waitForTimeout(60); await page.waitForSelector('.backdrop:not([data-stale])', { state: 'attached', timeout: 60000 }); await page.waitForTimeout(60); } }; // the wall is lit just after the page changes
+  if (name.startsWith('ice-') && await page.locator('main.ice').count()) { await page.waitForSelector('canvas.in3d', { state: 'attached', timeout: 30000 }).catch(() => console.log(`${page.now}: no 3D`)); await page.waitForTimeout(700); }
   await settled();
   const { found, over } = await page.evaluate(audit);
   // A tall screen is saved whole, with its first page as people see it.

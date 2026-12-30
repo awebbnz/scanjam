@@ -94,7 +94,7 @@ export function hangComic() {
   for (const name of ['menu', 'win']) put(`wheel-${name}`, image(600, 600, beams(300, 300, SCENES[name].rays, SCENES[name].ray, 420)));
   for (const [name, colour, dot] of [['red', RED, '#a50f2a'], ['yellow', YELLOW, '#ff9a00'], ['blue', BLUE, '#0a5fc4'], ['white', '#fff', '#ffc2e1']]) put(`slab-${name}`, slab(colour, dot));
   for (const [name, ...how] of [['red', '#8e0a1c'], ['navy', '#07407f'], ['grey', '#c9c2d0'], ['blue', BLUE, 160], ['orange', '#ffb400', 290, 11]]) put(`fade-${name}`, fade(...how));
-  for (const [name, ...colours] of [['hogwash', BLUE, '#8fe2ff', '#0a5fc4'], ['one-more-round', '#ff4fa3', '#ff9fcf', '#a3127a'], ['spoof', '#7be04a', '#c4f58a', '#0f8f52'], ['hot-to-trot', '#ffb400', '#ffe07a', '#e86a00'], ['liars-dice', '#a273ff', '#d3bbff', '#4a1fb0'], ['higher-lower', '#1fc9c0', '#8ff0e6', '#08747c'], ['bad', RED, '#ff7a3d', '#9a0a24']]) put(`panel-${name}`, panel(...colours));
+  for (const [name, ...colours] of [['hogwash', BLUE, '#8fe2ff', '#0a5fc4'], ['one-more-round', '#ff4fa3', '#ff9fcf', '#a3127a'], ['spoof', '#7be04a', '#c4f58a', '#0f8f52'], ['hot-to-trot', '#ffb400', '#ffe07a', '#e86a00'], ['liars-dice', '#a273ff', '#d3bbff', '#4a1fb0'], ['higher-lower', '#1fc9c0', '#8ff0e6', '#08747c'], ['pigs-on-ice', '#5b7cff', '#a9bcff', '#1f35b8'], ['bad', RED, '#ff7a3d', '#9a0a24']]) put(`panel-${name}`, panel(...colours));
   for (const [name, colour, under, points, inner] of [['boom', YELLOW, '#ff8a00', 15, 0.78], ['pick', RED, YELLOW, 11, 0.72], ['shout', '#fff', BLUE, 10, 0.78], ['active', YELLOW, RED, 12, 0.84]]) {
     put(name, image(200, 200, burst(98, 98, 88, 88, points, colour, under, { seed: 5, line: 6, inner }), 'preserveAspectRatio="none"'));
   }

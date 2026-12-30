@@ -43,7 +43,7 @@ The pub handles everything that isn't the game itself, so no game asks for any o
 
 ## Styles
 
-The host picks a style in the lobby, and every phone in the pub follows. A guest's phone changes when they go in, not while they fill in the join form. The choice is remembered on the host's phone. A game lists the styles it has artwork for. If the pub's style isn't one of them, that game uses its own first style, and the pub's style returns afterwards. Its card in the game list names the style, and the next screen says why every phone changed. All the games come in every style, so this only matters for a new game that starts with fewer.
+The host picks a style in the lobby, and every phone in the pub follows. A guest's phone changes when they go in, not while they fill in the join form. The choice is remembered on the host's phone. A game lists the styles it has artwork for. If the pub's style isn't one of them, that game uses its own first style, and the pub's style returns afterwards. Its card in the game list names the style, and the next screen says why every phone changed. Pigs on Ice comes only in Pop art, by the owner's choice. All the others come in every style.
 
 | Style | State | Look |
 |---|---|---|

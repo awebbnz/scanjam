@@ -632,7 +632,7 @@ test('a host alone can browse the games, and nobody else’s phone moves until o
   const [host, mia, tom] = await Promise.all([phone(browser), phone(browser), phone(browser)]);
   const link = await openRoom(host);
   await host.getByRole('button', { name: 'Browse the games' }).click();
-  await expect(host.locator('button.game')).toHaveCount(6);
+  await expect(host.locator('button.game')).toHaveCount(7);
   for (const game of await host.locator('button.game').all()) await expect(game).toBeEnabled();
   await host.getByRole('button', { name: 'Look at Hogwash' }).click();
   await host.getByRole('button', { name: 'Classic' }).click(); // a type, then its rules
@@ -998,4 +998,51 @@ test('Dirty Tricks shows everyone who tripped which pig', async ({ browser }) =>
   await expect(host.locator('.run .hop')).toContainText('−');
   await expect(host.locator('.sign h1')).toContainText('wins!', { timeout: 60_000 });
   for (const p of [host, mia]) expect(p.errors).toEqual([]);
+});
+
+/** Pulls back from the middle of the ice, by this many pixels, and lets go. */
+async function pullBack(page, dx, dy) {
+  const box = await page.locator('.arena').boundingBox({ timeout: 1000 }), x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx / 2, y + dy / 2);
+  await page.mouse.move(x + dx, y + dy);
+  await page.mouse.up();
+}
+
+test('three phones, two without 3D, play a whole game of Pigs on Ice, and every phone changes to Pop art', async ({ browser }) => {
+  test.setTimeout(150_000);
+  const all = await Promise.all([phone(browser), phone(browser, { viewport: { width: 375, height: 553 } }), phone(browser)]);
+  const [host, mia, tom] = all;
+  const link = await openRoom(host, 'Sam', 'The White Swan', '/?scene=still'); // draws it flat, as a phone without WebGL2 does
+  await join(mia, link.replace(/(\?[^#]*)?#/, '?scene=still#'), 'Mia');
+  await join(tom, link, 'Tom');
+  await host.getByRole('button', { name: 'Style' }).click();
+  await host.getByRole('radio', { name: 'Neon' }).click();
+  await host.getByRole('button', { name: 'Done' }).click();
+  await host.getByRole('button', { name: 'Shorter' }).click();
+  await host.getByRole('button', { name: 'Choose a game' }).click();
+  await host.getByRole('button', { name: 'Choose Pigs on Ice' }).click(); // it has one type, so the rules are next
+  await expect(host.getByText(/doesn’t come in Neon/)).toBeVisible();
+  await host.getByRole('button', { name: 'Start the game' }).click();
+  for (const p of all) await expect(p.locator('html')).toHaveAttribute('data-look', 'pop');
+  for (const p of [host, mia]) await expect(p.locator('main.ice > canvas:not(.in3d)')).toHaveCount(1);
+  const over = host.getByRole('button', { name: 'Play again' });
+  const deadline = Date.now() + 130_000;
+  while (!(await over.isVisible()) && Date.now() < deadline) {
+    for (const p of all) {
+      if (!(await p.getByText('Pull back, let go.').isVisible())) continue;
+      if (p === tom) await p.getByRole('button', { name: 'Stay put' }).click({ timeout: 1000 }).catch(() => {});
+      else await pullBack(p, p === host ? 0 : 6, p === host ? 98 : 60).catch(() => {});
+      expect(await p.evaluate(() => [scrollY, document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth])).toEqual([0, 0, 0]);
+    }
+    await host.waitForTimeout(100);
+  }
+  for (const p of all) await expect(p.getByText(/wins?!/).first()).toBeVisible();
+  const scores = await Promise.all(all.map((p) => p.locator('.ranks').innerText()));
+  expect(new Set(scores).size).toBe(1);
+  expect(scores[0]).not.toMatch(/^1\nTom/m); // staying on the edge never wins
+  for (const p of all) expect(p.errors).toEqual([]);
+  await host.getByRole('button', { name: 'Back to games' }).click();
+  await expect(mia.locator('html')).toHaveAttribute('data-look', 'neon');
 });

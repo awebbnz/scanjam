@@ -3,6 +3,7 @@ import { arrows } from './arrows.js';
 import { INK, inked, RED, YELLOW } from './comic.js';
 import { comicPig } from './comic-pigs.js';
 import { twoDice } from './dice.js';
+import { iceCover } from './ice.js';
 import { raceCover } from './racers.js';
 
 const EDGE = '#ff9a00';
@@ -58,6 +59,7 @@ const COVERS = {
   'hot-to-trot': () => raceCover(),
   'liars-dice': twoDice,
   'higher-lower': arrows,
+  'pigs-on-ice': () => iceCover('pop'),
   'one-more-round': () => cover(inked([
     [path('M58 30H142L131 130H69Z', '#bfeeff'), '', null],
     [path('M61 48H139L130 126H70Z', '#ffb400'), path('M72 62L77 114H85L81 62Z', '#fff'), 'comic-amber'],

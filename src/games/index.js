@@ -27,6 +27,7 @@
 import { higherLower } from './higher-lower/index.js';
 import { hogwash } from './hogwash/index.js';
 import { liarsDice } from './liars-dice/index.js';
+import { pigsOnIce } from './pigs-on-ice/index.js';
 import { oneMoreRound } from './one-more-round/index.js';
 import { hotToTrot } from './hot-to-trot/index.js';
 import { sample } from './sample/index.js';
@@ -35,4 +36,4 @@ import { spoof } from './spoof/index.js';
 // The sample is a template and a test of the launcher. Add ?sample to the address in `npm run dev`.
 const withSample = import.meta.env?.DEV && globalThis.location?.search === '?sample';
 
-export const games = Object.fromEntries([hogwash, oneMoreRound, spoof, hotToTrot, liarsDice, higherLower, ...(withSample ? [sample] : [])].map((game) => [game.id, game]));
+export const games = Object.fromEntries([hogwash, oneMoreRound, spoof, hotToTrot, liarsDice, higherLower, pigsOnIce, ...(withSample ? [sample] : [])].map((game) => [game.id, game]));

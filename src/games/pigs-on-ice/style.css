@@ -1,0 +1,14 @@
+/* Layout only. How it looks in pop art, the one style it has, is in src/pop.css. */
+.ice { height: 100dvh; min-height: 0; overflow: hidden; gap: 8px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+.ice > canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.ice > .bar { position: relative; z-index: 2; }
+.arena { flex: 1; min-height: 0; margin-inline: calc(-1 * var(--side) + 8px); touch-action: none; cursor: grab; position: relative; z-index: 1; }
+.ice-foot { display: flex; flex-direction: column; gap: 9px; position: relative; z-index: 2; }
+.ice-gap { height: 18px; } /* where the clock goes, so the ice doesn't move */
+.ice-row { display: flex; gap: 12px; align-items: stretch; height: 62px; }
+.ice-tip { flex: 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; align-items: center; column-gap: 7px; padding: 3px 10px; font-size: 16px; line-height: 1.25; text-align: center; margin-right: 4px; background: #fff; }
+.ice-tip b { font: 21px/1.2 var(--display); }
+.ice-row .btn { width: auto; flex: none; min-height: 50px; font-size: 23px; padding: 4px 16px; }
+.ice-mark { width: 56px; height: 56px; overflow: visible; }
+.pow { position: fixed; z-index: 5; translate: -50% -50%; pointer-events: none; white-space: nowrap; font: 27px/1 var(--display); }
+@media (max-height: 600px) { .ice { gap: 6px; } .ice .whosin { padding-block: 3px 1px; } .ice .whosin small { line-height: 1.1; } }

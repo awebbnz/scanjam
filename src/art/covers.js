@@ -16,7 +16,7 @@ import { championMedal, medal } from './table.js';
 import { sign } from './tubes.js';
 
 const COVERS = {
-  pop: { hogwash: () => comicCover('hogwash'), 'one-more-round': () => comicCover('one-more-round'), spoof: () => comicCover('spoof'), 'hot-to-trot': () => comicCover('hot-to-trot'), 'liars-dice': () => comicCover('liars-dice'), 'higher-lower': () => comicCover('higher-lower') },
+  pop: { hogwash: () => comicCover('hogwash'), 'one-more-round': () => comicCover('one-more-round'), spoof: () => comicCover('spoof'), 'hot-to-trot': () => comicCover('hot-to-trot'), 'liars-dice': () => comicCover('liars-dice'), 'higher-lower': () => comicCover('higher-lower'), 'pigs-on-ice': () => comicCover('pigs-on-ice') },
   pub: { hogwash: () => medal('hogwash'), 'one-more-round': () => medal('one-more-round'), spoof: () => medal('spoof'), 'hot-to-trot': () => medal('hot-to-trot'), 'liars-dice': () => medal('liars-dice'), 'higher-lower': () => medal('higher-lower') },
   cards: { hogwash: () => courtPig('feet', 'pink', 'width="100%"'), 'one-more-round': pint, spoof: cupAndCoins, 'hot-to-trot': raceCover, 'liars-dice': twoDice, 'higher-lower': arrows },
   wall: { hogwash: () => papered('hogwash'), 'one-more-round': () => papered('one-more-round'), spoof: () => papered('spoof'), 'hot-to-trot': () => papered('hot-to-trot'), 'liars-dice': () => papered('liars-dice'), 'higher-lower': () => papered('higher-lower') },
@@ -31,7 +31,7 @@ export const cover = (game) => {
 /** The picture of a style where the host picks one. The pub's is a small medal and Wallpaper's a small painting, so the other styles don't fetch their pigs. */
 export const sampleOf = (style) => html`${unsafeHTML(style === 'pub' ? medal('hogwash') : style === 'wall' ? roundel('hogwash') : pigSVG('feet', 'pink', 'width="100%"', style))}`;
 
-const SHOUTS = { hogwash: 'Oink!', 'one-more-round': 'Cheers!', spoof: 'Clink!', 'hot-to-trot': 'Snort!', 'liars-dice': 'Honest!', 'higher-lower': 'Higher!' };
+const SHOUTS = { hogwash: 'Oink!', 'one-more-round': 'Cheers!', spoof: 'Clink!', 'hot-to-trot': 'Snort!', 'liars-dice': 'Honest!', 'higher-lower': 'Higher!', 'pigs-on-ice': 'Wheee!' };
 /** What the winner of the game that's on gets: the game's own picture, unless the style has something better. */
 export const prize = (art) => {
   const { game } = document.documentElement.dataset;

@@ -1,6 +1,6 @@
 # A 3D pig game
 
-Status: **mock-up, 30 December 2026. Nothing here is agreed.** Three ideas to choose from. None of it is in `src`, and the live site hasn't changed.
+Status: **decided, 30 December 2026.** The owner chose Pigs on Ice, which is now [built](pigs-on-ice.md). This page is the record of the three ideas. Hog in One and Pigs Might Fly exist only as mock-ups.
 
 **[The one to play](../mockups/pigs-3d-play.html)** has all three, against pretend people. Pictures: [Pigs on Ice](../mockups/pigs-3d-1-ice.jpg), [Hog in One](../mockups/pigs-3d-2-golf.jpg), [Pigs Might Fly](../mockups/pigs-3d-3-fly.jpg), [the smallest phone and a tall one](../mockups/pigs-3d-4-sizes.jpg).
 
@@ -82,4 +82,4 @@ The computer that made this has no graphics chip. It can check pictures, sizes a
 
 ## The mock-up's files
 
-In `docs/mockups/pigs-3d/`. `node docs/mockups/pigs-3d/pictures.mjs` makes the pictures and the file to play. It also checks 32 screens at four phone sizes, plays each game to its winner, and tests losing the graphics. Add `play`, `fit`, `end` or `pack` for one part. Three.js is listed in `package.json` for development only.
+In `docs/mockups/pigs-3d/`. `node docs/mockups/pigs-3d/pictures.mjs` makes the pictures and the file to play. It also checks 32 screens at four phone sizes, plays each game to its winner, and tests losing the graphics. Add `play`, `fit`, `end` or `pack` for one part. The real game has its own copies of what it needed, in `src/kit/3d/` and `src/games/pigs-on-ice/`.

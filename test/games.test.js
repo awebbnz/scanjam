@@ -13,7 +13,7 @@ const { isTheme, themeFor } = await import('../src/themes.js');
 const PARTS = ['settings', 'tag', 'create', 'act', 'skip', 'remove', 'waitingOn', 'visible', 'deadline', 'art', 'view', 'guide'];
 const everyone = Array.from({ length: MAX_PLAYERS }, (_, i) => `p${i + 1}`);
 
-it('lists the sample game only when asked', () => expect(Object.keys(games)).toEqual(['hogwash', 'one-more-round', 'spoof', 'hot-to-trot', 'liars-dice', 'higher-lower', 'sample']));
+it('lists the sample game only when asked', () => expect(Object.keys(games)).toEqual(['hogwash', 'one-more-round', 'spoof', 'hot-to-trot', 'liars-dice', 'higher-lower', 'pigs-on-ice', 'sample']));
 
 describe.each(Object.values(games))('$name', (game) => {
   const start = (n = game.min, mode = game.modes[0].id, length = 'medium') => game.create(everyone.slice(0, n), { mode, length, first: 0 });
@@ -81,6 +81,23 @@ describe('the shared baseline', () => {
   });
 });
 
+describe('3D', () => {
+  // Three.js is as big as the rest of the site put together. It stays in one folder, and only a game's scene.js reaches that,
+  // through import(), so nobody downloads it until they open a game that needs it.
+  const all = readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => [f.replaceAll('\\', '/'), readFileSync(`src/${f}`, 'utf8')]);
+  const imports = (code) => [...code.matchAll(/(?:from|import)\s*(\(?)\s*['"]([^'"]+)['"]/g)].map(([, late, from]) => ({ late: Boolean(late), from }));
+  it('imports Three.js in src/kit/3d and nowhere else', () => {
+    expect(all.filter(([, code]) => imports(code).some(({ from }) => /^three(\/|$)/.test(from))).map(([f]) => f.replace(/[^/]+$/, ''))).toEqual(expect.arrayContaining(['kit/3d/']));
+    for (const [file, code] of all) if (!file.startsWith('kit/3d/')) for (const { from } of imports(code)) expect(from, file).not.toMatch(/^three(\/|$)/);
+  });
+  it('reaches it only from a scene.js that is loaded when it’s needed', () => {
+    for (const [file, code] of all) for (const { from, late } of imports(code)) {
+      if (/kit\/3d\/(?!coats)/.test(from)) expect(file).toMatch(/^games\/[^/]+\/scene\.js$/);
+      if (/^games\//.test(file) && from === './scene.js') expect(late, file).toBe(true);
+    }
+  });
+});
+
 describe('styles', () => {
   it('uses the pub’s style, or the game’s own if it can’t', () => {
     expect(themeFor('pop', games.hogwash)).toBe('pop');
@@ -96,6 +113,7 @@ describe('styles', () => {
     for (const id of ['hogwash', 'one-more-round', 'spoof', 'hot-to-trot', 'liars-dice', 'higher-lower']) expect(themeFor('wall', games[id])).toBe('wall');
     for (const id of ['hogwash', 'one-more-round', 'spoof', 'hot-to-trot', 'liars-dice', 'higher-lower']) expect(themeFor('neon', games[id])).toBe('neon');
     for (const id of ['wall', 'neon']) expect(themeFor(id, games.sample)).toBe('plain');
+    for (const id of ['pop', 'pub', 'plain', 'cards', 'wall', 'neon']) expect(themeFor(id, games['pigs-on-ice'])).toBe('pop');
   });
 });
 

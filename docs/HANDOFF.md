@@ -14,7 +14,7 @@ For anyone, or any new session, picking this up. Last updated 30 December 2026.
 
 - Live at https://awebbnz.github.io/scanjam/ with **Hogwash**, **One More Round**, **Spoof**, **Hot to Trot**, **Liar's Dice** and **Higher / Lower**, all in six styles: Pop art, Pub board game, Deck of cards, Wallpaper, Neon and Plain.
 - **Liar's Dice** was published on 29 December 2026, before real people had played it. See [its page](games/liars-dice.md). It's the first game with a smaller group: 3 to 5 players.
-- **A 3D pig game is a mock-up**, 30 December 2026, on the branch `claude/pig-action-3d`. Three ideas, all playable: sliding on ice, golf and darts. It's waiting for the owner to choose, and nothing in `src` has changed. See [its page](games/pigs-3d.md).
+- **Pigs on Ice is built but not published**, 30 December 2026, on the branch `claude/pig-action-3d`. It's the first game in 3D, and the first in one style only, Pop art. It has not been tried on a real phone, so do that before publishing. See [its page](games/pigs-on-ice.md). The owner chose it from [three ideas](games/pigs-3d.md).
 - **Browsing**, 30 December 2026: a host with nobody in yet can look through the games and their rules, on their own phone only. `browsing` and `go()` in `src/main.js`.
 - **Too many people**: a game is greyed out when the pub holds more than it allows, with "For up to 5 players". Before, it started without the extras.
 - **Higher / Lower** was published on 29 December 2026, before real people had played it. It's for 3 to 8 players. See [its page](games/higher-lower.md). It has 50 checked facts, so a second game repeats most subjects.
@@ -38,6 +38,7 @@ The host's phone runs everything. It holds the room, applies every action and se
 | `src/themes.js` | The styles, and which one shows |
 | `src/baseline.js` | What a phone must be able to do |
 | `src/kit/` | Parts for game screens |
+| `src/kit/3d/` | 3D: the canvas, the comic shading and the pigs. The only place that imports Three.js |
 | `src/art/` | Drawings more than one game can use |
 | `src/ui/` | Building blocks behind the launcher and the kit |
 | `src/games/` | One folder per game, listed in `index.js` |
@@ -47,7 +48,7 @@ The host's phone runs everything. It holds the room, applies every action and se
 A phone that can run one game can run them all. `src/baseline.js` holds the one list of what's required. The launcher checks it once, before anyone opens or joins a pub, and tells people with an older browser to update.
 
 - **Required**: secure random numbers and encryption, live connections (WebSocket), saved settings, pop-up pages, copying data, and current CSS layout. In practice that means Safari 16.4, Chrome 111 or Firefox 121, or newer.
-- **Optional, always with a fallback**: direct connections (falls back to the relay), motion sensor (tap to roll, and the home screen drifts by itself), drawing on the graphics chip with WebGL2 (Neon shows saved pictures), staying awake and vibration (nothing happens).
+- **Optional, always with a fallback**: direct connections (falls back to the relay), motion sensor (tap to roll, and the home screen drifts by itself), drawing on the graphics chip with WebGL2 (Neon shows saved pictures, and a 3D game is drawn flat), staying awake and vibration (nothing happens).
 - **Not used**: camera, microphone, location, notifications, sound, accounts, or anything that needs an install.
 
 A game can't touch phone features itself. `test/games.test.js` fails if it tries. If a game needs something new, add it to the baseline or give it a fallback in shared code, and record the decision here.
@@ -80,6 +81,15 @@ Built once, and right in every style. Import from `src/kit/index.js`.
 | `calm.matches` | True when the phone asks for less motion |
 | `remembered(key)` | One small thing to remember on this phone |
 
+**3D** isn't in `index.js`, because it brings Three.js with it: 149KB zipped, about as much as the rest of the code. A game reaches it only from its own `scene.js`, which its screens load with `import()`. A test checks both. In `src/kit/3d/`:
+
+| Part | Use |
+|---|---|
+| `stage.js` | The one canvas, which lies behind the page. `open(changed)`, `look(from, points, box)` to fit things into a free space, `draw(scene)`, and `onPage`/`onGround` to go between the two. `open` gives null on a phone without WebGL2, so a game needs a flat version too |
+| `toon.js` | Flat colour, printer's dots, an ink outline and a white edge: `piece`, `join`, `solid`, `picture`, `flat`, `shadow` |
+| `pig.js` | `makePig(hex)`: a pig in a player's colour, with a happy and a knocked face, and a crown |
+| `coats.js` | The pigs' colours. No Three.js in it, so any file may use it |
+
 The `.numbers` class is a set of number buttons, six to a row, with `.cant` for one that's gone. Used by Spoof and Higher / Lower.
 
 The `.board` class is the panel a game is played on, in every style.
@@ -98,7 +108,7 @@ Add a part to the kit when a second game needs it, not before. Still inside Hogw
 3. List it in `src/games/index.js`. The full contract is written there.
 4. Run `npm test`. `test/games.test.js` checks it automatically: every part exists, every group size and length works, junk from other phones is ignored, it can always be moved on, and it uses only shared parts.
 5. Add tests for its rules in `test/`, and one full game in `e2e/play.spec.js`.
-6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs, `scripts/simulate-one-more-round.mjs` for choices made in secret, `scripts/simulate-spoof.mjs` for guesses made in turn, `scripts/simulate-hot-to-trot.mjs` for prizes worked out from exact odds, `scripts/simulate-types.mjs` for comparing game types, and `scripts/simulate-liars-dice.mjs` for trying out rules before a game is built, then checking the real ones. `scripts/simulate-higher-lower.mjs` does the same with real questions.
+6. If luck or betting matters, simulate it. `scripts/simulate.mjs` shows how for the pigs, `scripts/simulate-one-more-round.mjs` for choices made in secret, `scripts/simulate-spoof.mjs` for guesses made in turn, `scripts/simulate-hot-to-trot.mjs` for prizes worked out from exact odds, `scripts/simulate-types.mjs` for comparing game types, and `scripts/simulate-liars-dice.mjs` for trying out rules before a game is built, then checking the real ones. `scripts/simulate-higher-lower.mjs` does the same with real questions, and `scripts/simulate-pigs-on-ice.mjs` with aiming.
 7. Check its screens at 375x553, 390x664, 390x844 and 486x886 in every style it supports.
 
 **The sample game**, Lone Wolf, is a template and a test. It never reaches the live site. To see it, run `npm run dev` and add `?sample` to the address. It supports only Plain, to exercise a game that lacks the pub's style.
@@ -121,6 +131,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 
 ## Not yet proven
 
+- **Pigs on Ice on any real phone**: smoothness, heat, how pulling back feels, and Safari.
 - How it plays on real phones: smoothness, shaking twice in a row, swiping the length, the 15-second bet window.
 - The phone check, on a browser that really is too old. It has only been tested by removing a feature from a current one.
 - Connections between different networks over a long evening. The free relays promise no uptime.
@@ -140,6 +151,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 
 ## Next
 
+0. **Try Pigs on Ice on real phones**, an older one if possible, then decide whether to publish it. What to watch for is on [its page](games/pigs-on-ice.md#only-a-real-phone-and-real-people-can-tell).
 1. **Try Deck of cards on a real phone**: scan the lobby's QR code, and scroll the rules on an older one. Do the same for version 2 of Pub board game.
 2. **Try version 2 of Pop art on a real phone**, an iPhone and an Android if possible: the turning rays, scrolling and the lobby's QR code. Do the same for Wallpaper, and see how long its pictures take on a slow connection. Try Neon on an older phone and a newer one, then set `SLOW_MS` in `src/ui/backdrop.js` from what they show.
 3. **Play Spoof on real phones**, ideally with 5 or more people. What to watch for is on [its page](games/spoof.md).
@@ -161,6 +173,7 @@ Pushing to `main` runs the tests, plays games in real browsers, then publishes. 
 | Cards with ten pictures, and a card back | `src/art/pub-cards.js` | Any card game |
 | Secret picks against a clock, with the reveal once everyone's in | `src/games/one-more-round/rules.js` (`picks`, `visible`, `deadline`) | Most Likely To |
 | Bets with a time limit | `src/games/hogwash/rules.js` (Pork Scratchings) | Any game with bets |
+| Things that slide and bump, worked out once by the host and replayed the same on every phone | `slide.js` and `replay.js` in `src/games/pigs-on-ice/` | Golf, marbles, shuffleboard |
 | Dice with a pig on the 1, in every style | `src/art/dice.js` | Any dice game |
 | Taking from a shared pile at the same time, with nobody's tap going out of date | `tap()` in `src/games/higher-lower/rules.js`, and `taps` in its `view.js` | Any game with a live grab |
 | 50 checked facts with numbers | `src/games/higher-lower/facts.js` | Any quiz |

@@ -19,6 +19,7 @@ const REQUIRED = {
 // motion sensor -> tap instead of shake (src/ui/shake.js)
 // tilt -> the home screen drifts by itself (src/ui/sway.js)
 // drawing on the graphics chip (WebGL2) -> Neon shows saved pictures instead of its full scene (src/ui/backdrop.js)
+// 3D, also WebGL2 -> Pigs on Ice is drawn flat, from above (src/kit/3d/stage.js)
 // staying awake, vibration -> nothing happens
 
 /** The names of anything this phone lacks. Empty means good to go. */
